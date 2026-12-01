@@ -15,8 +15,10 @@ input:focus{outline:none}
 @keyframes ti-blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .ti-exit{white-space:nowrap;height:34px;padding:0 14px;border-radius:999px;background:rgba(13,13,13,.06);color:#0d0d0d;text-decoration:none;font-size:13px;font-weight:500;display:inline-flex;align-items:center}
-.ti-exit:hover{background:rgba(13,13,13,.12)}
+.ti-exit:hover{background:rgba(13,13,13,.12);color:#0d0d0d}
 .ti-cta{height:46px;padding:0 22px;border-radius:999px;background:#181818;color:#fff;text-decoration:none;font-size:15px;font-weight:500;display:inline-flex;align-items:center}
+.ti-cta:hover{background:#000;color:#fff}
+.ti-cta:focus-visible,.ti-exit:focus-visible{outline-color:#181818}
 .ti-cta:hover{background:#000}
 .ti-again{height:46px;padding:0 20px;border:0;border-radius:999px;background:rgba(13,13,13,.06);color:#0d0d0d;font-size:15px;font-weight:500}
 .ti-again:hover{background:rgba(13,13,13,.12)}
