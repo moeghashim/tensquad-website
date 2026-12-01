@@ -12,11 +12,10 @@ const CARD = {
 export function Pricing() {
   const { c, href, lh, ls } = useHome()
   return (
-    <section id="pricing" aria-label={c.aria.pricing} style={{ padding: '0 24px 96px' }}>
+    <section id="pricing" aria-label={c.aria.pricing} style={{ paddingBlock: '0 96px' }}>
       <div
+        className="hm-wrap"
         style={{
-          maxWidth: 1440,
-          margin: '0 auto',
           display: 'flex',
           flexDirection: 'column',
           gap: 32,
@@ -29,8 +28,8 @@ export function Pricing() {
           <h2
             style={{
               margin: '8px 0 0',
-              fontSize: 40,
-              lineHeight: lh('46px', '58px'),
+              fontSize: 'clamp(28px,4vw,40px)',
+              lineHeight: lh(1.15, 1.4),
               fontWeight: 700,
               letterSpacing: ls('-0.03em'),
               color: '#0d0d0d',

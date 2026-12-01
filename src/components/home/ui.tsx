@@ -3,7 +3,7 @@ import { ALL, mascot } from './agents'
 
 // Shared mockup primitives. Each one reproduces an inline-style pattern from the design verbatim.
 
-export const MONO = "'JetBrains Mono',monospace"
+export const MONO = "'JetBrains Mono','IBM Plex Sans Arabic',monospace"
 export const SHADOW_WIN = '0 0 0 1px rgba(13,13,13,.08),0 18px 40px rgba(13,13,13,.12)'
 export const SHADOW_PILL = '0 0 0 1px rgba(13,13,13,.08),0 8px 20px rgba(13,13,13,.1)'
 

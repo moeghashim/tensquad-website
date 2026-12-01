@@ -1,9 +1,9 @@
 // Presentational pieces of the Petra interview. Used by both the scripted
 // flow (Interview.tsx) and the OpenUI renderers (openui-library.tsx), so the
 // live layer keeps the exact design styles. No window access during render.
-import { createContext, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { DIR } from '../../lib/locale'
-import { LIGHT, copy as localeCopy, mascotSrc, type AgentId, type Copy } from './data'
+import { LIGHT, RING, copy as localeCopy, mascotSrc, type AgentId, type Copy } from './data'
 import { BRAND, LOGO, LOGO_ALT, logoSize, wordSize } from '../../lib/brand'
 
 // Runs after DOM mutations on the client; a no-op effect on the server.
@@ -60,23 +60,89 @@ function Caret() {
   return <span aria-hidden="true" style={caretStyle} />
 }
 
+const INTERVIEW_CSS = `
+.ti-main{flex:1;padding:16px 24px 36px;display:flex;align-items:flex-start}
+.ti-layout{width:100%;max-width:1120px;margin-inline:auto;display:flex;flex-wrap:nowrap;gap:32px 56px;align-items:flex-start}
+.ti-card{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:28px;box-shadow:0 0 0 1px rgba(13,13,13,.05),0 24px 60px -28px rgba(13,13,13,.14);padding:clamp(20px,3vw,32px);gap:18px;box-sizing:border-box;max-height:calc(100svh - 114px);overflow:hidden}
+.ti-side{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ti-transcript{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-inline-end:4px;overscroll-behavior:contain}
+.ti-stage{flex:none;display:flex;flex-direction:column;gap:18px}
+.ti-stage-divider{border-top:1px solid rgba(13,13,13,.06);padding-top:18px}
+.ti-bar{display:none}
+.ti-bar-avatars{display:flex;align-items:center;flex:1;min-width:0;overflow-x:auto;padding-block:2px;scrollbar-width:none}
+.ti-bar-avatars::-webkit-scrollbar{display:none}
+.ti-chip{background:rgba(13,13,13,.06);color:#0d0d0d;box-shadow:inset 0 0 0 1px transparent;transition:background .15s,color .15s,box-shadow .15s}
+.ti-chip:hover{background:rgba(13,13,13,.11);box-shadow:inset 0 0 0 1px rgba(13,13,13,.1)}
+.ti-chip[data-selected="true"]{background:#181818;color:#fff;box-shadow:inset 0 0 0 1px #181818}
+.ti-chip[data-selected="true"]:hover{background:#000}
+@media (max-width:899px){
+  .ti-main{padding:8px 16px 32px}
+  .ti-layout{flex-direction:column;gap:12px}
+  .ti-bar{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:10px;background:#fff;border-radius:18px;box-shadow:0 0 0 1px rgba(13,13,13,.05),0 10px 28px -18px rgba(13,13,13,.14);padding:8px 14px}
+  .ti-side{display:none}
+  .ti-card{flex:none;width:100%;box-sizing:border-box;max-height:none;overflow:visible;border-radius:24px;padding:20px}
+  .ti-transcript{flex:none;overflow-y:visible;padding-inline-end:0}
+}
+`
+
 export function Frame({
   copy,
   stepLabel,
+  progress,
+  hasHistory,
+  isFinal,
+  scrollKey,
   history,
   stage,
   seats,
-  rowAlign,
+  compactSeats,
   squadLabel,
 }: {
   copy: Copy
   stepLabel: string
+  progress: number
+  hasHistory: boolean
+  isFinal: boolean
+  scrollKey: number
   history: ReactNode
   stage: ReactNode
   seats: ReactNode
-  rowAlign: 'center' | 'flex-end'
+  compactSeats: ReactNode
   squadLabel: string
 }) {
+  const transcriptRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (scrollKey <= 0) return
+    const tr = transcriptRef.current
+    const st = stageRef.current
+    if (tr) {
+      if (isFinal && st) {
+        tr.scrollTo({ top: st.offsetTop, behavior: 'smooth' })
+      } else {
+        tr.scrollTo({ top: tr.scrollHeight, behavior: 'smooth' })
+      }
+    }
+    if (st && typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches) {
+      st.scrollIntoView({ behavior: 'smooth', block: isFinal ? 'start' : 'nearest' })
+    }
+  }, [scrollKey, isFinal])
+
+  // The stage below the transcript grows while the question types in, which shrinks
+  // the transcript after the scroll above. Keep the latest answer in view as it shrinks.
+  useEffect(() => {
+    const tr = transcriptRef.current
+    if (!tr || isFinal || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      tr.scrollTop = tr.scrollHeight
+    })
+    ro.observe(tr)
+    return () => ro.disconnect()
+  }, [hasHistory, isFinal])
+
+  const pct = Math.max(0, Math.min(100, Math.round(progress * 100)))
+
   return (
     <div
       dir={DIR}
@@ -85,13 +151,14 @@ export function Frame({
         boxSizing: 'border-box',
         background: '#f4f4f3',
         color: '#282828',
-        fontFamily: "Inter,'IBM Plex Sans Arabic',system-ui,sans-serif",
+        fontFamily: DIR === 'rtl' ? "'IBM Plex Sans Arabic',Inter,system-ui,sans-serif" : 'Inter,system-ui,sans-serif',
         fontSize: 15,
         lineHeight: '22px',
         display: 'flex',
         flexDirection: 'column',
       }}
     >
+      <style>{INTERVIEW_CSS}</style>
       <header style={{ padding: '14px 24px', display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
         <a
           href="/"
@@ -105,33 +172,38 @@ export function Frame({
         </a>
       </header>
 
-      <main style={{ flex: 1, padding: '24px 24px 56px', display: 'flex', alignItems: 'center' }}>
-        <div
-          style={{
-            width: '100%',
-            maxWidth: 1120,
-            margin: '0 auto',
-            display: 'flex',
-            flexWrap: 'wrap-reverse',
-            gap: '32px 56px',
-            alignItems: rowAlign,
-          }}
-        >
-          <div
-            style={{
-              flex: '1 1 400px',
-              minWidth: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 20,
-              background: '#fff',
-              borderRadius: 28,
-              boxShadow: '0 0 0 1px rgba(13,13,13,.05), 0 24px 60px -28px rgba(13,13,13,.14)',
-              padding: 'clamp(20px,3vw,36px)',
-            }}
-          >
-            {history}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <main className="ti-main">
+        <div className="ti-layout">
+          <div className="ti-bar" aria-label={squadLabel}>
+            {compactSeats}
+          </div>
+          <div className="ti-card">
+            <div
+              role="progressbar"
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={stepLabel || undefined}
+              style={{
+                flex: 'none',
+                width: '100%',
+                height: 3,
+                borderRadius: 999,
+                background: 'rgba(13,13,13,.08)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: `${pct}%`,
+                  borderRadius: 999,
+                  background: '#181818',
+                  transition: 'width .35s cubic-bezier(.2,.9,.25,1)',
+                }}
+              />
+            </div>
+            <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 10 }}>
               <span
                 style={{
                   width: 44,
@@ -144,30 +216,40 @@ export function Frame({
               <span style={{ fontSize: 13, color: '#5d5d5d' }}>
                 <strong style={{ color: '#0d0d0d', fontWeight: 600 }}>{copy.petra}</strong> · {copy.master}
               </span>
-              <span
-                style={{
-                  marginInlineStart: 'auto',
-                  fontFamily: "'JetBrains Mono',monospace",
-                  fontSize: 12,
-                  color: '#767676',
-                }}
-              >
-                {stepLabel}
-              </span>
+              {stepLabel ? (
+                <span
+                  style={{
+                    marginInlineStart: 'auto',
+                    fontFamily: "'JetBrains Mono',monospace",
+                    fontSize: 12,
+                    color: '#767676',
+                  }}
+                >
+                  {stepLabel}
+                </span>
+              ) : null}
             </div>
-            {stage}
+            {isFinal ? (
+              <div ref={transcriptRef} className="ti-transcript">
+                {history}
+                <div ref={stageRef} className={hasHistory ? 'ti-stage ti-stage-divider' : 'ti-stage'}>
+                  {stage}
+                </div>
+              </div>
+            ) : (
+              <>
+                {hasHistory ? (
+                  <div ref={transcriptRef} className="ti-transcript">
+                    {history}
+                  </div>
+                ) : null}
+                <div ref={stageRef} className={hasHistory ? 'ti-stage ti-stage-divider' : 'ti-stage'}>
+                  {stage}
+                </div>
+              </>
+            )}
           </div>
-          <div
-            className="ti-side"
-            style={{
-              flex: '1 1 320px',
-              minWidth: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
+          <div className="ti-side">
             {seats}
             <span style={{ marginTop: 16, fontSize: 13, fontWeight: 500, color: '#5d5d5d' }}>{squadLabel}</span>
           </div>
@@ -258,19 +340,14 @@ export function History({ items }: { items: Array<{ q: string; a: string }> }) {
   )
 }
 
-function chipStyle(on: boolean): CSSProperties {
-  return {
-    minHeight: 42,
-    padding: '8px 16px',
-    border: 0,
-    borderRadius: 999,
-    fontSize: 15,
-    fontWeight: 500,
-    textAlign: 'start',
-    transition: 'background .15s, color .15s',
-    background: on ? '#181818' : 'rgba(13,13,13,.06)',
-    color: on ? '#fff' : '#0d0d0d',
-  }
+const chipBaseStyle: CSSProperties = {
+  minHeight: 42,
+  padding: '8px 16px',
+  border: 0,
+  borderRadius: 999,
+  fontSize: 15,
+  fontWeight: 500,
+  textAlign: 'start',
 }
 
 export function Choices({
@@ -292,9 +369,11 @@ export function Choices({
           <button
             key={o.value}
             type="button"
+            className="ti-chip"
+            data-selected={on ? 'true' : undefined}
             onClick={() => onPick(o.value)}
             aria-pressed={multi ? on : undefined}
-            style={chipStyle(on)}
+            style={chipBaseStyle}
           >
             {o.label}
           </button>
@@ -319,6 +398,7 @@ export function ContinueBar({
     <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
       <button
         type="button"
+        disabled={!canSend}
         onClick={onSend}
         style={{
           height: 46,
@@ -328,8 +408,10 @@ export function ContinueBar({
           fontSize: 15,
           fontWeight: 500,
           color: '#fff',
-          transition: 'background .15s',
+          transition: 'background .15s, opacity .15s',
           background: canSend ? '#181818' : '#afafaf',
+          cursor: canSend ? 'pointer' : 'default',
+          opacity: canSend ? 1 : 0.6,
         }}
       >
         {label}
@@ -383,7 +465,7 @@ export function TextField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') onSubmit()
+            if (e.key === 'Enter' && canSend) onSubmit()
           }}
           placeholder={placeholder}
           aria-label={placeholder}
@@ -401,6 +483,7 @@ export function TextField({
         />
         <button
           type="button"
+          disabled={!canSend}
           onClick={onSubmit}
           aria-label={sendLabel}
           style={{
@@ -412,9 +495,11 @@ export function TextField({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            transition: 'background .15s',
+            transition: 'background .15s, opacity .15s',
             background: canSend ? '#181818' : '#afafaf',
             color: '#fff',
+            cursor: canSend ? 'pointer' : 'default',
+            opacity: canSend ? 1 : 0.6,
           }}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -462,11 +547,13 @@ export function TeamPanel({
                   background: `${LIGHT[id]} url(${mascotSrc(id)}) center bottom / auto 36px no-repeat`,
                 }}
               />
-              <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: 15, fontWeight: 600, color: '#0d0d0d' }}>{name}</span>
+              <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 15, fontWeight: 600, color: '#0d0d0d' }}>{name}</span>
+                  <span style={{ fontSize: 12, fontWeight: 500, color: '#767676' }}>{role}</span>
+                </div>
                 <span style={{ fontSize: 13, lineHeight: '18px', color: '#5d5d5d' }}>{does}</span>
               </div>
-              <span style={{ flex: 'none', fontSize: 12, fontWeight: 500, color: '#5d5d5d' }}>{role}</span>
             </div>
           )
         })}
@@ -485,21 +572,49 @@ export function TeamPanel({
   )
 }
 
+export function TableBar({ squad, copy }: { squad: AgentId[]; copy: Copy }) {
+  const joined: AgentId[] = ['petra', ...RING.filter((id) => squad.includes(id))]
+  const total = 1 + RING.length
+  return (
+    <>
+      <div className="ti-bar-avatars">
+        {joined.map((id, i) => (
+          <span
+            key={id}
+            role="img"
+            aria-label={copy.ag[id][0]}
+            title={copy.ag[id][0]}
+            style={{
+              width: 28,
+              height: 28,
+              flex: 'none',
+              borderRadius: 999,
+              background: `${LIGHT[id]} url(${mascotSrc(id)}) center bottom / auto 24px no-repeat`,
+              boxShadow: '0 0 0 2px #fff',
+              marginInlineStart: i ? -6 : 0,
+              position: 'relative',
+              zIndex: i === 0 ? 20 : i,
+            }}
+          />
+        ))}
+      </div>
+      <span
+        style={{
+          marginInlineStart: 'auto',
+          flex: 'none',
+          fontFamily: "'JetBrains Mono',monospace",
+          fontSize: 12,
+          fontWeight: 500,
+          color: '#5d5d5d',
+        }}
+      >
+        {copy.of(joined.length, total)}
+      </span>
+    </>
+  )
+}
+
 export function SeatRing({ squad, copy }: { squad: AgentId[]; copy: Copy }) {
-  const ring: AgentId[] = [
-    'machu',
-    'alexandria',
-    'angkor',
-    'venice',
-    'rio',
-    'giza',
-    'pisa',
-    'kyoto',
-    'zurich',
-    'delphi',
-    'greenwich',
-    'sydney',
-  ]
   return (
     <div
       style={{
@@ -523,11 +638,12 @@ export function SeatRing({ squad, copy }: { squad: AgentId[]; copy: Copy }) {
         alt=""
         style={{ position: 'absolute', left: '36%', top: '32%', width: '28%', animation: 'ti-bob 2.6s ease-in-out infinite' }}
       />
-      {ring.map((id, i) => {
+      {RING.map((id, i) => {
         const ang = ((-75 + 30 * i) * Math.PI) / 180
         const on = squad.includes(id)
         const x = 50 + 40 * Math.cos(ang)
         const y = 50 + 40 * Math.sin(ang)
+        const topHalf = y < 50
         return (
           <div
             key={id}
@@ -570,7 +686,7 @@ export function SeatRing({ squad, copy }: { squad: AgentId[]; copy: Copy }) {
               style={{
                 position: 'absolute',
                 left: '50%',
-                top: '100%',
+                ...(topHalf ? { bottom: '100%', marginBottom: 2 } : { top: '100%', marginTop: 2 }),
                 transform: 'translateX(-50%)',
                 whiteSpace: 'nowrap',
                 fontSize: 11,

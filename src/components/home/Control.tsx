@@ -4,15 +4,15 @@ import { useHome } from './context'
 export function Control() {
   const { c, lh, ls } = useHome()
   return (
-    <section id="control" aria-label={c.aria.control} style={{ padding: '0 24px 96px' }}>
-      <div style={{ maxWidth: 1440, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: 48, alignItems: 'center' }}>
+    <section id="control" aria-label={c.aria.control} style={{ paddingBlock: '0 96px' }}>
+      <div className="hm-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: 48, alignItems: 'center' }}>
         <div style={{ flex: '1 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: '#0169cc' }}>{c.control.eyebrow}</span>
           <h2
             style={{
               margin: 0,
-              fontSize: 40,
-              lineHeight: lh('46px', '58px'),
+              fontSize: 'clamp(28px,4vw,40px)',
+              lineHeight: lh(1.15, 1.4),
               fontWeight: 700,
               letterSpacing: ls('-0.03em'),
               color: '#0d0d0d',

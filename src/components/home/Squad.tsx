@@ -1,13 +1,14 @@
 import type { CSSProperties } from 'react'
 import { ALL, TILTS, mascot } from './agents'
 import { agentText, useHome } from './context'
+import { MONO } from './ui'
 
 export function Squad() {
   const { c, lh, ls } = useHome()
   const tiles = ALL.map((a, i) => ({ ...a, ...agentText(c, a.slug), tilt: `rotate(${TILTS[i % 5]}deg)` }))
   return (
-    <section id="squad" aria-label={c.aria.agents} style={{ padding: '72px 24px 96px' }}>
-      <div style={{ maxWidth: 1440, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 48 }}>
+    <section id="squad" aria-label={c.aria.agents} style={{ paddingBlock: '72px 96px' }}>
+      <div className="hm-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 48 }}>
         <div>
           <h2
             style={{
@@ -47,7 +48,7 @@ export function Squad() {
                 }
               />
               <span style={{ fontSize: 20, lineHeight: '26px', fontWeight: 600, color: '#0d0d0d' }}>{a.name}</span>
-              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12, lineHeight: '18px', color: '#5d5d5d' }}>
+              <span style={{ fontFamily: MONO, fontSize: 12, lineHeight: '18px', color: '#5d5d5d' }}>
                 {a.role}
               </span>
             </div>
@@ -77,7 +78,7 @@ export function Squad() {
                   padding: '0 10px',
                   borderRadius: 999,
                   background: 'rgba(13,13,13,.06)',
-                  fontFamily: "'JetBrains Mono',monospace",
+                  fontFamily: MONO,
                   fontSize: 12,
                   color: '#282828',
                   display: 'inline-flex',
@@ -110,7 +111,7 @@ export function Squad() {
                       borderRadius: 999,
                       background: 'rgba(255,255,255,.8)',
                       boxShadow: '0 0 0 1px rgba(13,13,13,.06)',
-                      fontFamily: "'JetBrains Mono',monospace",
+                      fontFamily: MONO,
                       fontSize: 12,
                       color: '#282828',
                       display: 'inline-flex',

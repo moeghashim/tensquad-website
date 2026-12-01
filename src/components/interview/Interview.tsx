@@ -23,6 +23,7 @@ import {
   InterviewContext,
   QuestionBlock,
   SeatRing,
+  TableBar,
   TeamPanel,
   TextField,
 } from './parts'
@@ -242,9 +243,8 @@ export function Interview() {
     )
   }
 
-  const history = isFinal
-    ? null
-    : answers.slice(-2).filter((a) => a.question).map((a) => ({ q: a.question, a: a.label }))
+  const history = answers.filter((a) => a.question).map((a) => ({ q: a.question, a: a.label }))
+  const progress = isFinal ? 1 : (step + 1) / STEP_KEYS.length
 
   const stage =
     mode === 'live' && liveText !== null ? (
@@ -266,10 +266,14 @@ export function Interview() {
       <Frame
         copy={copy}
         stepLabel={isFinal ? '' : copy.of(step + 1, STEP_KEYS.length)}
-        history={history ? <History items={history} /> : null}
+        progress={progress}
+        hasHistory={history.length > 0}
+        isFinal={isFinal}
+        scrollKey={answers.length}
+        history={history.length > 0 ? <History items={history} /> : null}
         stage={stage}
         seats={<SeatRing squad={table} copy={copy} />}
-        rowAlign={isFinal ? 'flex-end' : 'center'}
+        compactSeats={<TableBar squad={table} copy={copy} />}
         squadLabel={copy.squad(table.length)}
       />
     </InterviewContext.Provider>
