@@ -15,6 +15,7 @@ import {
   type StepKey,
 } from './data'
 import { getInterviewLibrary } from './openui-library'
+import { Simulation } from './Simulation'
 import {
   Choices,
   ContinueBar,
@@ -24,7 +25,6 @@ import {
   QuestionBlock,
   SeatRing,
   TableBar,
-  TeamPanel,
   TextField,
 } from './parts'
 
@@ -48,6 +48,8 @@ export function Interview() {
   const [streaming, setStreaming] = useState(false)
   const [draft, setDraft] = useState('')
   const [sel, setSel] = useState<string[]>([])
+  const [wide, setWide] = useState(false)
+  const [simTick, setSimTick] = useState(0)
 
   const liveDown = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
@@ -125,7 +127,7 @@ export function Interview() {
       answersRef.current = next
       setDraft('')
       setSel([])
-      if (!liveDown.current) requestTurn(next)
+      if (!liveDown.current && next.length < STEP_KEYS.length) requestTurn(next)
     },
     [requestTurn],
   )
@@ -158,7 +160,7 @@ export function Interview() {
     [],
   )
 
-  const restart = () => {
+  const restart = useCallback(() => {
     abortRef.current?.abort()
     answersRef.current = []
     setAnswers([])
@@ -166,18 +168,25 @@ export function Interview() {
     setJoinedNow([])
     setDraft('')
     setSel([])
+    setWide(false)
+    setSimTick(0)
     if (liveDown.current) {
       setLiveText(null)
       setMode('scripted')
     } else {
       requestTurn([])
     }
-  }
+  }, [requestTurn])
+
+  const onSimAdvance = useCallback(() => {
+    setSimTick((t) => t + 1)
+  }, [])
 
   // Scripted layer: the design's own copy and inputs, one step at a time.
   const map = answerMap(answers)
-  const scriptedQuestion = (joinedNow.length ? copy.joined(joinedNow.map((id) => copy.ag[id][0])) : '') +
-    (isFinal ? copy.q[6](map) : copy.q[step](map))
+  const scriptedQuestion =
+    (joinedNow.length ? copy.joined(joinedNow.map((id) => copy.ag[id][0])) : '') +
+    (isFinal ? copy.q[STEP_KEYS.length](map) : copy.q[step](map))
 
   const scriptedKey = STEP_KEYS[Math.min(step, STEP_KEYS.length - 1)]
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
@@ -214,16 +223,15 @@ export function Interview() {
           onSuggest={setDraft}
         />
       )
-    } else if (scriptedKey === 'channels' || scriptedKey === 'pains') {
-      const list = scriptedKey === 'channels' ? copy.channels : copy.pains
+    } else if (scriptedKey === 'pains') {
       scriptedInput = (
         <>
-          <Choices options={list.map(([value, label]) => ({ value, label }))} selected={sel} multi onPick={toggle} />
+          <Choices options={copy.pains.map(([value, label]) => ({ value, label }))} selected={sel} multi onPick={toggle} />
           <ContinueBar
             label={copy.next}
             picked={copy.picked(sel.length)}
             canSend={sel.length > 0}
-            onSend={() => sel.length && commit(scriptedKey, sel, scriptedQuestion)}
+            onSend={() => sel.length && commit('pains', sel, scriptedQuestion)}
           />
         </>
       )
@@ -232,34 +240,32 @@ export function Interview() {
         <Choices options={copy.mode.map(([value, label]) => ({ value, label }))} onPick={(v) => commit('mode', v, scriptedQuestion)} />
       )
     }
-  } else {
-    scriptedInput = (
-      <TeamPanel
-        team={team}
-        copy={copy}
-        modeLine={copy.modeLine[(map.mode as keyof typeof copy.modeLine) ?? 'ask'] ?? ''}
-        onRestart={restart}
-      />
-    )
   }
 
   const history = answers.filter((a) => a.question).map((a) => ({ q: a.question, a: a.label }))
   const progress = isFinal ? 1 : (step + 1) / STEP_KEYS.length
 
-  const stage =
-    mode === 'live' && liveText !== null ? (
-      <Renderer
-        response={liveText}
-        library={getInterviewLibrary()}
-        isStreaming={streaming}
-        onAction={onLiveAction}
-        onParseResult={onParse}
-      />
-    ) : (
-      <QuestionBlock key={`s${step}-${joinedNow.join()}`} text={scriptedQuestion}>
-        {scriptedInput}
-      </QuestionBlock>
-    )
+  const stage = isFinal ? (
+    <Simulation
+      answers={map}
+      team={team}
+      onRestart={restart}
+      onPreviewVisible={setWide}
+      onAdvance={onSimAdvance}
+    />
+  ) : mode === 'live' && liveText !== null ? (
+    <Renderer
+      response={liveText}
+      library={getInterviewLibrary()}
+      isStreaming={streaming}
+      onAction={onLiveAction}
+      onParseResult={onParse}
+    />
+  ) : (
+    <QuestionBlock key={`s${step}-${joinedNow.join()}`} text={scriptedQuestion}>
+      {scriptedInput}
+    </QuestionBlock>
+  )
 
   return (
     <InterviewContext.Provider value={{ team, restart }}>
@@ -269,7 +275,9 @@ export function Interview() {
         progress={progress}
         hasHistory={history.length > 0}
         isFinal={isFinal}
+        wide={wide}
         scrollKey={answers.length}
+        simTick={simTick}
         history={history.length > 0 ? <History items={history} /> : null}
         stage={stage}
         seats={<SeatRing squad={table} copy={copy} />}

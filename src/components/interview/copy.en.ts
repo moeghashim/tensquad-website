@@ -11,30 +11,26 @@ export const EN: Copy = {
   start: 'Get started',
   again: 'Start over',
   fine: 'Cancel from the dashboard',
-  ph: ['Your name', '', 'e.g. Handmade ceramics on Etsy'],
+  ph: ['Your name', '', 'e.g. A specialty café with matcha and karak'],
   kind: [
     ['new', 'New business'],
     ['existing', 'Existing business'],
   ],
-  what: ['Date-seed coffee, caffeine-free', 'Handmade ceramics on Etsy', 'A print-on-demand streetwear brand'],
-  channels: [
-    ['site', 'My own website'],
-    ['shopify', 'Shopify'],
-    ['etsy', 'Etsy'],
-    ['amazon', 'Amazon'],
-    ['insta', 'Instagram'],
-    ['shop', 'A physical shop'],
+  what: [
+    'A specialty café with matcha and karak',
+    'A smash-burger spot',
+    'A Mexican cantina with birria tacos',
   ],
   pains: [
-    ['pisa', 'Packing and shipping orders'],
-    ['kyoto', 'Answering customers'],
-    ['rio', 'Ads and social'],
-    ['zurich', 'Bookkeeping'],
-    ['giza', 'Stock and suppliers'],
-    ['alexandria', 'Product listings'],
-    ['delphi', 'Knowing the numbers'],
-    ['sydney', 'Hiring'],
-    ['machu', 'Watching competitors'],
+    ['pisa', 'Taking and tracking orders'],
+    ['kyoto', 'Answering guests and messages'],
+    ['rio', 'Ads and social media'],
+    ['zurich', 'Costs and bookkeeping'],
+    ['giza', 'Ingredients and suppliers'],
+    ['alexandria', 'Keeping the menu updated'],
+    ['delphi', 'Knowing the daily numbers'],
+    ['sydney', 'Hiring and shifts'],
+    ['machu', 'Watching nearby spots'],
   ],
   mode: [
     ['ask', 'Ask me first on everything'],
@@ -63,12 +59,11 @@ export const EN: Copy = {
   },
   q: [
     () => "Hi, I'm Petra. I put squads together. First, what should I call you?",
-    (a) => `Good to meet you, ${a.name}. Is this a new business, or one that is already running?`,
-    (a) => (a.kind === 'new' ? 'What do you want to sell, and to whom?' : 'What do you sell, and to whom?'),
+    (a) => `Good to meet you, ${a.name}. Is this a new spot, or one that is already running?`,
     (a) =>
       a.kind === 'new'
-        ? 'Where do you plan to sell it? Pick every place that applies.'
-        : 'Where do you sell it? Pick every place that applies.',
+        ? 'What kind of food or drink spot do you want to open?'
+        : 'What kind of food or drink spot do you run?',
     () => 'What takes up most of your week? Pick as many as you like.',
     () => 'Last one. How much should the squad do without asking you first?',
     (a) => `That is all I need, ${a.name}. Here is your squad.`,

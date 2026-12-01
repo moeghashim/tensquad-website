@@ -27,6 +27,7 @@
     "@openuidev/react-lang": "1.1.1",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-start": "^1.169.5",
+    "@tensquads/ui": "github:moeghashim/tensquads-ui#287f019a20de4f9d7651995669d17e99bba5a31a",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"

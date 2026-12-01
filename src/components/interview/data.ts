@@ -59,8 +59,8 @@ export const LIGHT: Record<AgentId, string> = {
   sydney: '#D4F1FB',
 }
 
-/** The six answered steps, in order. Step index === number of answers given. */
-export const STEP_KEYS = ['name', 'kind', 'what', 'channels', 'pains', 'mode'] as const
+/** The five answered steps, in order. Step index === number of answers given. */
+export const STEP_KEYS = ['name', 'kind', 'what', 'pains', 'mode'] as const
 export type StepKey = (typeof STEP_KEYS)[number]
 
 export const KIND_IDS = ['new', 'existing'] as const
@@ -69,7 +69,7 @@ export type ModeId = (typeof MODE_IDS)[number]
 
 export interface Answer {
   key: StepKey
-  /** Stored value: string for name/what/kind/mode, string[] for channels/pains. */
+  /** Stored value: string for name/what/kind/mode, string[] for pains. */
   value: string | string[]
   /** Human-readable label for the history line. */
   label: string
@@ -81,7 +81,6 @@ export interface AnswerMap {
   name?: string
   kind?: string
   what?: string
-  channels?: string[]
   pains?: string[]
   mode?: string
 }
@@ -89,7 +88,7 @@ export interface AnswerMap {
 export function answerMap(answers: Answer[]): AnswerMap {
   const m: AnswerMap = {}
   for (const a of answers) {
-    if (a.key === 'channels' || a.key === 'pains') m[a.key] = a.value as string[]
+    if (a.key === 'pains') m[a.key] = a.value as string[]
     else m[a.key] = a.value as string
   }
   return m
@@ -109,7 +108,6 @@ export interface Copy {
   ph: string[]
   kind: Pair[]
   what: string[]
-  channels: Pair[]
   pains: Pair[]
   mode: Pair[]
   modeLine: Record<ModeId, string>
@@ -129,7 +127,6 @@ export const copy: Copy = LOCALE === 'ar' ? AR : EN
 export function optionsFor(key: StepKey): Pair[] {
   const c = copy
   if (key === 'kind') return c.kind
-  if (key === 'channels') return c.channels
   if (key === 'pains') return c.pains
   if (key === 'mode') return c.mode
   if (key === 'what') return c.what.map((x) => [x, x] as const)
@@ -146,14 +143,12 @@ export function ruleSquad(a: AnswerMap, step: number): AgentId[] {
     add('machu')
     add('angkor')
   }
-  if (a.channels) {
+  if (a.what) {
+    add('angkor')
     add('pisa')
-    if (a.channels.includes('site')) add('angkor')
-    if (a.channels.includes('shop')) add('greenwich')
-    if (a.channels.length > 1) add('venice')
   }
   for (const p of a.pains ?? []) if (isAgentId(p)) add(p)
-  if (step >= 6 && s.length < 2) {
+  if (step >= STEP_KEYS.length && s.length < 2) {
     add('pisa')
     add('kyoto')
   }
@@ -191,7 +186,7 @@ export function normaliseValue(key: StepKey, raw: unknown): string | string[] | 
 export function labelFor(key: StepKey, value: string | string[]): string {
   if (key === 'name' || key === 'what') return value as string
   const c = copy
-  const list = key === 'kind' ? c.kind : key === 'mode' ? c.mode : key === 'channels' ? c.channels : c.pains
+  const list = key === 'kind' ? c.kind : key === 'mode' ? c.mode : c.pains
   const find = (id: string) => list.find(([x]) => x === id)?.[1] ?? id
   if (Array.isArray(value)) return value.map(find).join(LOCALE === 'ar' ? '، ' : ', ')
   return find(value)

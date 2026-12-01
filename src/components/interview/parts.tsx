@@ -63,6 +63,8 @@ function Caret() {
 const INTERVIEW_CSS = `
 .ti-main{flex:1;padding:16px 24px 36px;display:flex;align-items:flex-start}
 .ti-layout{width:100%;max-width:1120px;margin-inline:auto;display:flex;flex-wrap:nowrap;gap:32px 56px;align-items:flex-start}
+.ti-layout-wide .ti-side{display:none}
+.ti-layout-wide .ti-card{flex:1 1 100%;max-width:100%}
 .ti-card{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:28px;box-shadow:0 0 0 1px rgba(13,13,13,.05),0 24px 60px -28px rgba(13,13,13,.14);padding:clamp(20px,3vw,32px);gap:18px;box-sizing:border-box;max-height:calc(100svh - 114px);overflow:hidden}
 .ti-side{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
 .ti-transcript{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-inline-end:4px;overscroll-behavior:contain}
@@ -91,7 +93,9 @@ export function Frame({
   progress,
   hasHistory,
   isFinal,
+  wide = false,
   scrollKey,
+  simTick = 0,
   history,
   stage,
   seats,
@@ -103,7 +107,9 @@ export function Frame({
   progress: number
   hasHistory: boolean
   isFinal: boolean
+  wide?: boolean
   scrollKey: number
+  simTick?: number
   history: ReactNode
   stage: ReactNode
   seats: ReactNode
@@ -118,16 +124,16 @@ export function Frame({
     const tr = transcriptRef.current
     const st = stageRef.current
     if (tr) {
-      if (isFinal && st) {
+      if (isFinal && st && simTick === 0) {
         tr.scrollTo({ top: st.offsetTop, behavior: 'smooth' })
       } else {
         tr.scrollTo({ top: tr.scrollHeight, behavior: 'smooth' })
       }
     }
-    if (st && typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches) {
+    if (st && simTick === 0 && typeof window !== 'undefined' && window.matchMedia('(max-width: 899px)').matches) {
       st.scrollIntoView({ behavior: 'smooth', block: isFinal ? 'start' : 'nearest' })
     }
-  }, [scrollKey, isFinal])
+  }, [scrollKey, isFinal, simTick])
 
   // The stage below the transcript grows while the question types in, which shrinks
   // the transcript after the scroll above. Keep the latest answer in view as it shrinks.
@@ -146,6 +152,7 @@ export function Frame({
   return (
     <div
       dir={DIR}
+      data-theme="light"
       style={{
         minHeight: '100vh',
         boxSizing: 'border-box',
@@ -173,7 +180,7 @@ export function Frame({
       </header>
 
       <main className="ti-main">
-        <div className="ti-layout">
+        <div className={wide ? 'ti-layout ti-layout-wide' : 'ti-layout'}>
           <div className="ti-bar" aria-label={squadLabel}>
             {compactSeats}
           </div>

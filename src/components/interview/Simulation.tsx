@@ -1,0 +1,556 @@
+// Scripted, deterministic launch simulation shown after the final interview answer.
+// Uses @tensquads/ui/react components and the Storefront preview. No network/AI calls.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Badge,
+  Bars,
+  Button,
+  Card,
+  ChatAssistantMessage,
+  ChatLog,
+  ChatStep,
+  ChatWorking,
+  StatTile,
+} from '@tensquads/ui/react'
+import { DIR, LOCALE } from '../../lib/locale'
+import { Storefront, themeFor, type StorefrontTheme } from '../storefront/Storefront'
+import { LIGHT, copy, mascotSrc, type AgentId, type AnswerMap, type ModeId } from './data'
+import { TeamPanel } from './parts'
+import { SIM_AR } from './sim.ar'
+import { SIM_EN, type SimCopy } from './sim.en'
+
+const simCopy: SimCopy = LOCALE === 'ar' ? SIM_AR : SIM_EN
+
+const STEP_MS = {
+  research: 800,
+  plan: 780,
+  build: 720,
+} as const
+
+/** Derive a clean ASCII subdomain slug from owner + theme. */
+function deriveSlug(owner: string, theme: StorefrontTheme): string {
+  const ascii = owner
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)[0]
+    ?.replace(/[^a-z0-9]/g, '')
+  const suffix = theme === 'burgers' ? 'burgers' : theme === 'cantina' ? 'cantina' : 'cafe'
+  if (ascii && ascii.length >= 2) return `${ascii}-${suffix}`
+  return `my-${suffix}`
+}
+
+function AgentGlyph({ id, size = 24 }: { id: AgentId; size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        width: size,
+        height: size,
+        flex: 'none',
+        borderRadius: Math.round(size * 0.3),
+        background: `${LIGHT[id]} url(${mascotSrc(id)}) center bottom / auto ${Math.round(size * 0.88)}px no-repeat`,
+        display: 'inline-block',
+      }}
+    />
+  )
+}
+
+function PetraLine({ text, badge }: { text: string; badge?: string }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: '#5d5d5d' }}>
+          <img src={mascotSrc('petra')} alt="" width={16} height={20} style={{ objectFit: 'contain' }} />
+          {copy.petra}
+        </span>
+        {badge ? <Badge>{badge}</Badge> : null}
+      </div>
+      <ChatAssistantMessage
+        style={{
+          maxWidth: '92%',
+          padding: '10px 16px',
+          borderRadius: 18,
+          borderStartStartRadius: 6,
+          background: '#f1f1f0',
+          color: '#282828',
+          fontSize: 15,
+          lineHeight: '22px',
+        }}
+      >
+        {text}
+      </ChatAssistantMessage>
+    </div>
+  )
+}
+
+export interface SimulationProps {
+  answers: AnswerMap
+  team: AgentId[]
+  onRestart: () => void
+  onPreviewVisible?: (visible: boolean) => void
+  onAdvance?: () => void
+}
+
+export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvance }: SimulationProps) {
+  const owner = answers.name?.trim() || (LOCALE === 'ar' ? 'صديقنا' : 'friend')
+  const what = answers.what ?? ''
+  const kind = answers.kind ?? 'new'
+  const mode: ModeId = (answers.mode as ModeId) ?? 'ask'
+  const theme = useMemo(() => themeFor(what), [what])
+  const data = simCopy.themes[theme]
+  const businessName = useMemo(() => simCopy.deriveBusinessName(owner, theme), [owner, theme])
+  const previewUrl = useMemo(() => `${deriveSlug(owner, theme)}.tensquads.site`, [owner, theme])
+
+  const firstPainLabel = useMemo(() => {
+    const first = answers.pains?.[0]
+    if (!first) return undefined
+    return copy.pains.find(([id]) => id === first)?.[1]
+  }, [answers.pains])
+
+  const findingsList = useMemo(() => data.findings(kind, firstPainLabel), [data, kind, firstPainLabel])
+
+  // Phase 0: Research, Phase 1: Launch plan, Phase 2: Build website
+  const [phase, setPhase] = useState<0 | 1 | 2>(0)
+  // Number of revealed items in each phase
+  const [rCount, setRCount] = useState(0)
+  const [pCount, setPCount] = useState(0)
+  const [bCount, setBCount] = useState(0)
+  const [fullScreen, setFullScreen] = useState(false)
+
+  const openBtnRef = useRef<HTMLButtonElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const wasFullScreen = useRef(false)
+
+  const rTotal = data.researchSteps.length + 1 // steps + findings
+  const pTotal = data.plan.length + 1 // 4 weeks + mode line
+  const bTotal = data.buildSteps.length + 1 // 5 build steps + storefront preview
+
+  const rDone = rCount >= rTotal
+  const pDone = pCount >= pTotal
+  const bDone = bCount >= bTotal
+
+  // Phase 0 progressive reveal
+  useEffect(() => {
+    if (phase !== 0 || rDone) return
+    const id = setTimeout(() => setRCount((n) => Math.min(rTotal, n + 1)), STEP_MS.research)
+    return () => clearTimeout(id)
+  }, [phase, rCount, rDone, rTotal])
+
+  // Phase 1 progressive reveal
+  useEffect(() => {
+    if (phase !== 1 || pDone) return
+    const id = setTimeout(() => setPCount((n) => Math.min(pTotal, n + 1)), STEP_MS.plan)
+    return () => clearTimeout(id)
+  }, [phase, pCount, pDone, pTotal])
+
+  // Phase 2 progressive reveal
+  useEffect(() => {
+    if (phase !== 2 || bDone) return
+    const id = setTimeout(() => setBCount((n) => Math.min(bTotal, n + 1)), STEP_MS.build)
+    return () => clearTimeout(id)
+  }, [phase, bCount, bDone, bTotal])
+
+  // Notify parent when Phase C preview is ready (widens desktop layout)
+  useEffect(() => {
+    onPreviewVisible?.(phase === 2 && bDone)
+  }, [phase, bDone, onPreviewVisible])
+
+  // Notify parent to keep transcript scrolled as steps appear
+  useEffect(() => {
+    onAdvance?.()
+  }, [phase, rCount, pCount, bCount, onAdvance])
+
+  // Full-screen overlay keyboard + focus management + scroll lock
+  useEffect(() => {
+    if (fullScreen) {
+      wasFullScreen.current = true
+      const prevOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+      closeBtnRef.current?.focus()
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setFullScreen(false)
+      }
+      window.addEventListener('keydown', onKey)
+      return () => {
+        document.body.style.overflow = prevOverflow
+        window.removeEventListener('keydown', onKey)
+      }
+    } else if (wasFullScreen.current) {
+      wasFullScreen.current = false
+      openBtnRef.current?.focus()
+    }
+  }, [fullScreen])
+
+  const skipCurrent = () => {
+    if (phase === 0) setRCount(rTotal)
+    else if (phase === 1) setPCount(pTotal)
+    else if (phase === 2) setBCount(bTotal)
+  }
+
+  const goPlan = () => {
+    setPhase(1)
+    setPCount(1)
+  }
+
+  const goBuild = () => {
+    setPhase(2)
+    setBCount(1)
+  }
+
+  const buildCompletedSteps = Math.min(bCount, data.buildSteps.length)
+  const buildPct = Math.round((buildCompletedSteps / data.buildSteps.length) * 100)
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <ChatLog style={{ padding: 0, overflow: 'visible' }}>
+        {/* PHASE A: RESEARCH */}
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <PetraLine text={simCopy.researchIntro(owner, kind)} badge={simCopy.phaseBadges.research} />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {data.researchSteps.slice(0, Math.min(rCount + (rDone ? 0 : 1), data.researchSteps.length)).map((step, i) => {
+              const isDone = i < rCount
+              const [agentName] = copy.ag[step.agent]
+              return (
+                <ChatStep
+                  key={`${step.agent}-${i}`}
+                  name={agentName}
+                  glyph={<AgentGlyph id={step.agent} />}
+                  status={isDone ? step.done : step.working}
+                  running={!isDone}
+                />
+              )
+            })}
+          </div>
+
+          {!rDone ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <ChatWorking label={simCopy.workingResearch} locale={LOCALE} />
+              <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
+                {simCopy.skip}
+              </Button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, animation: 'ti-in .35s ease-out' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: 10,
+                }}
+              >
+                {data.stats.map((s) => (
+                  <StatTile
+                    key={s.label}
+                    label={s.label}
+                    value={s.value}
+                    unit={s.unit}
+                    foot={s.foot}
+                    delta={s.delta}
+                  />
+                ))}
+              </div>
+
+              <Card title={data.barsTitle} subtitle={data.barsSubtitle}>
+                <Bars rows={data.competitors} style="ranked" caption={data.barsCaption} />
+              </Card>
+
+              <Card title={data.findingsTitle} variant="inset">
+                <ul
+                  style={{
+                    margin: 0,
+                    paddingInlineStart: 18,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                    fontSize: 14,
+                    lineHeight: '20px',
+                    color: '#282828',
+                  }}
+                >
+                  {findingsList.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              </Card>
+
+              {phase === 0 ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 2 }}>
+                  <Button variant="solid" size="md" pill onClick={goPlan}>
+                    {simCopy.continueToPlan}
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </section>
+
+        {/* PHASE B: LAUNCH PLAN */}
+        {phase >= 1 ? (
+          <section
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              borderTop: '1px solid rgba(13,13,13,.06)',
+              paddingTop: 20,
+            }}
+          >
+            <PetraLine text={simCopy.planIntro(businessName)} badge={simCopy.phaseBadges.plan} />
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {data.plan.slice(0, Math.min(pCount, data.plan.length)).map((item) => {
+                const [agentName] = copy.ag[item.agent]
+                return (
+                  <Card key={item.week} variant="inset" style={{ animation: 'ti-in .3s ease-out' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <Badge tone="info">{item.week}</Badge>
+                          <strong style={{ fontSize: 14, fontWeight: 600, color: '#0d0d0d' }}>{item.title}</strong>
+                        </div>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500, color: '#5d5d5d' }}>
+                          <AgentGlyph id={item.agent} size={22} />
+                          {agentName}
+                        </span>
+                      </div>
+                      <p style={{ margin: 0, fontSize: 13.5, lineHeight: '20px', color: '#414141' }}>{item.desc}</p>
+                    </div>
+                  </Card>
+                )
+              })}
+            </div>
+
+            {!pDone ? (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <ChatWorking label={simCopy.workingPlan} locale={LOCALE} />
+                <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
+                  {simCopy.skip}
+                </Button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, animation: 'ti-in .3s ease-out' }}>
+                <div
+                  style={{
+                    fontSize: 14,
+                    lineHeight: '20px',
+                    color: '#414141',
+                    background: '#f7f7f6',
+                    borderRadius: 12,
+                    padding: '10px 14px',
+                  }}
+                >
+                  {copy.modeLine[mode]}
+                </div>
+                {phase === 1 ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <Button variant="solid" size="md" pill onClick={goBuild}>
+                      {simCopy.continueToBuild}
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </section>
+        ) : null}
+
+        {/* PHASE C: BUILD THE WEBSITE */}
+        {phase >= 2 ? (
+          <section
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              borderTop: '1px solid rgba(13,13,13,.06)',
+              paddingTop: 20,
+            }}
+          >
+            <PetraLine text={simCopy.buildIntro(businessName)} badge={simCopy.phaseBadges.build} />
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {data.buildSteps.slice(0, Math.min(bCount + (bDone ? 0 : 1), data.buildSteps.length)).map((step, i) => {
+                const isDone = i < bCount
+                return (
+                  <ChatStep
+                    key={step.label}
+                    name={copy.ag.angkor[0]}
+                    glyph={<AgentGlyph id="angkor" />}
+                    status={isDone ? step.done : step.working}
+                    running={!isDone}
+                  />
+                )
+              })}
+            </div>
+
+            {!bDone ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <Bars
+                  style="progress"
+                  rows={[
+                    {
+                      label: simCopy.buildProgressLabel(buildCompletedSteps, data.buildSteps.length),
+                      value: Math.max(8, buildPct),
+                      display: `${buildPct}%`,
+                      tone: 'info',
+                    },
+                  ]}
+                />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                  <ChatWorking label={simCopy.workingBuild} locale={LOCALE} />
+                  <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
+                    {simCopy.skip}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 22, animation: 'ti-in .35s ease-out' }}>
+                {/* Browser-style preview frame */}
+                <div
+                  style={{
+                    borderRadius: 16,
+                    border: '1px solid rgba(13,13,13,.1)',
+                    background: '#fff',
+                    overflow: 'hidden',
+                    boxShadow: '0 16px 40px -24px rgba(13,13,13,.18)',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '10px 14px',
+                      background: '#f5f5f4',
+                      borderBottom: '1px solid rgba(13,13,13,.07)',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div aria-hidden="true" style={{ display: 'inline-flex', gap: 6, flex: 'none' }}>
+                      <span style={{ width: 9, height: 9, borderRadius: 999, background: 'rgba(13,13,13,.16)' }} />
+                      <span style={{ width: 9, height: 9, borderRadius: 999, background: 'rgba(13,13,13,.16)' }} />
+                      <span style={{ width: 9, height: 9, borderRadius: 999, background: 'rgba(13,13,13,.16)' }} />
+                    </div>
+                    <div
+                      dir="ltr"
+                      style={{
+                        flex: '1 1 180px',
+                        minWidth: 0,
+                        background: '#fff',
+                        border: '1px solid rgba(13,13,13,.08)',
+                        borderRadius: 999,
+                        padding: '4px 12px',
+                        fontSize: 12,
+                        fontFamily: "'JetBrains Mono',monospace",
+                        color: '#5d5d5d',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        textAlign: 'center',
+                      }}
+                    >
+                      {previewUrl}
+                    </div>
+                    <Button
+                      ref={openBtnRef}
+                      variant="outline"
+                      size="sm"
+                      pill
+                      onClick={() => setFullScreen(true)}
+                    >
+                      {simCopy.openFullScreen}
+                    </Button>
+                  </div>
+                  <div style={{ width: '100%', overflowX: 'auto' }}>
+                    <Storefront theme={theme} business={businessName} owner={owner} compact />
+                  </div>
+                </div>
+
+                {/* Final squad screen appended after the website */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 16,
+                    borderTop: '1px solid rgba(13,13,13,.06)',
+                    paddingTop: 20,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: 'clamp(20px,2.2vw,26px)',
+                      lineHeight: 1.3,
+                      fontWeight: 600,
+                      color: '#0d0d0d',
+                    }}
+                  >
+                    {simCopy.finalHeading(owner)}
+                  </div>
+                  <TeamPanel
+                    team={team}
+                    copy={copy}
+                    modeLine={copy.modeLine[mode] ?? ''}
+                    onRestart={onRestart}
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+        ) : null}
+      </ChatLog>
+
+      {/* Full-viewport Storefront overlay */}
+      {fullScreen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={businessName}
+          dir={DIR}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: '#fff',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div
+            style={{
+              flex: 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              padding: '10px 18px',
+              background: '#f5f5f4',
+              borderBottom: '1px solid rgba(13,13,13,.08)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+              <Badge tone="success">{simCopy.previewReady(businessName)}</Badge>
+              <span
+                dir="ltr"
+                style={{
+                  fontFamily: "'JetBrains Mono',monospace",
+                  fontSize: 12,
+                  color: '#5d5d5d',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {previewUrl}
+              </span>
+            </div>
+            <Button ref={closeBtnRef} variant="solid" size="sm" pill onClick={() => setFullScreen(false)}>
+              {simCopy.closeFullScreen}
+            </Button>
+          </div>
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+            <Storefront theme={theme} business={businessName} owner={owner} compact={false} />
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}

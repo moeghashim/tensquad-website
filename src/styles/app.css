@@ -1,3 +1,7 @@
+@layer ui-sdk, tensquads;
+@import "@tensquads/ui/tokens.css";
+@import "@tensquads/ui/styles.css";
+
 body{margin:0;background:#fcfcfc}
 a{color:#0169cc}a:hover{color:#004f99}
 button,input{font-family:inherit}

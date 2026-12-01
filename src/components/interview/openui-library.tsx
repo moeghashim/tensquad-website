@@ -49,7 +49,7 @@ const Choices = defineComponent({
 const MultiChoices = defineComponent({
   name: 'MultiChoices',
   description:
-    'Multi-select chips with a Continue button. Use for "channels" and "pains" questions. The user must pick at least one.',
+    'Multi-select chips with a Continue button. Use for the "pains" question. The user must pick at least one.',
   props: z.object({
     options: z.array(Option).describe('3 to 9 options'),
   }),
@@ -108,7 +108,7 @@ const TextAnswer = defineComponent({
 const Squad = defineComponent({
   name: 'Squad',
   description:
-    'The final team list with the mode line and the start button. Use only as the input of the last question, after all six answers.',
+    'The final team list with the mode line and the start button. Use only as the input of the last question, after all five answers.',
   props: z.object({
     mode: z.enum(['ask', 'some', 'auto']).describe('The autonomy mode the user picked'),
     members: z.array(AgentId).optional().describe('Squadmates Petra recruits, besides Petra'),

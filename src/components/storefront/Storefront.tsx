@@ -1,0 +1,204 @@
+import { useState, type CSSProperties } from 'react'
+import { DIR, LOCALE } from '../../lib/locale'
+import { BurgersView } from './BurgersView'
+import { CafeView } from './CafeView'
+import { CantinaView } from './CantinaView'
+import { COPY } from './data'
+import { IconBag, IconRotate } from './icons'
+import { CafeTipStage, ConfirmedStage, OrderPanel } from './OrderPanel'
+import { STOREFRONT_CSS, THEME_TOKENS } from './styles'
+import type {
+  CheckoutStage,
+  OrderLineItem,
+  StorefrontProps,
+  StorefrontTheme,
+  TipPercent,
+} from './types'
+
+export type { StorefrontTheme, StorefrontProps }
+
+/** Pick a theme from the interview's "what do you sell" answer. */
+export function themeFor(what: string): StorefrontTheme {
+  const s = what.toLowerCase()
+  if (/burger|grill|smash|bbq|steak|fries|برغر|برجر|مشويات|شواء|مشوي/.test(s)) return 'burgers'
+  if (/taco|mexic|cantina|burrito|guac|elote|churro|تاكو|مكسيك|كانتينا|بوريتو|ناتشو/.test(s)) {
+    return 'cantina'
+  }
+  if (/caf[eé]|coffee|tea|matcha|espresso|latte|bakery|roast|قهوة|مقهى|كافيه|شاي|ماتشا|لاتيه|كرك/.test(s)) {
+    return 'cafe'
+  }
+  return 'cafe'
+}
+
+function StorefrontInner({ theme, business, owner, compact = false }: StorefrontProps) {
+  const [items, setItems] = useState<OrderLineItem[]>([])
+  const [stage, setStage] = useState<CheckoutStage>('ordering')
+  const [tipPercent, setTipPercent] = useState<TipPercent | null>(null)
+  const [orderNumber, setOrderNumber] = useState(42)
+
+  const tokens = THEME_TOKENS[theme]
+  const themeCopy = COPY.themes[theme]
+  const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0)
+  const totalCount = items.reduce((sum, i) => sum + i.quantity, 0)
+
+  const addLine = (line: Omit<OrderLineItem, 'quantity'>) => {
+    setItems((prev) => {
+      const idx = prev.findIndex((x) => x.configKey === line.configKey)
+      if (idx >= 0) {
+        return prev.map((x, i) => (i === idx ? { ...x, quantity: x.quantity + 1 } : x))
+      }
+      return [...prev, { ...line, quantity: 1 }]
+    })
+  }
+
+  const incrementLine = (configKey: string) => {
+    setItems((prev) =>
+      prev.map((x) => (x.configKey === configKey ? { ...x, quantity: x.quantity + 1 } : x)),
+    )
+  }
+
+  const decrementLine = (configKey: string) => {
+    setItems((prev) =>
+      prev
+        .map((x) => (x.configKey === configKey ? { ...x, quantity: x.quantity - 1 } : x))
+        .filter((x) => x.quantity > 0),
+    )
+  }
+
+  const removeLine = (configKey: string) => {
+    setItems((prev) => prev.filter((x) => x.configKey !== configKey))
+  }
+
+  const handleCheckout = () => {
+    if (items.length === 0) return
+    if (theme === 'cafe') {
+      setStage('tip')
+    } else {
+      setOrderNumber((n) => (n >= 99 ? 12 : n + 1))
+      setStage('confirmed')
+    }
+  }
+
+  const handleSelectTip = (pct: TipPercent) => {
+    setTipPercent(pct)
+    setOrderNumber((n) => (n >= 99 ? 12 : n + 1))
+    setStage('confirmed')
+  }
+
+  const resetOrder = () => {
+    setItems([])
+    setTipPercent(null)
+    setStage('ordering')
+  }
+
+  const rootStyle = {
+    '--sf-bg': tokens.bg,
+    '--sf-surface': tokens.surface,
+    '--sf-surface-raised': tokens.surfaceRaised,
+    '--sf-accent': tokens.accent,
+    '--sf-accent-text': tokens.accentText,
+    '--sf-accent-gold': tokens.accentGold,
+    '--sf-accent-soft': tokens.accentSoft,
+    '--sf-accent-border': tokens.accentBorder,
+    '--sf-border': tokens.border,
+    '--sf-text': tokens.text,
+    '--sf-text-secondary': tokens.textSecondary,
+    '--sf-text-muted': tokens.textMuted,
+    '--sf-success': tokens.success,
+    '--sf-font':
+      LOCALE === 'ar'
+        ? "'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif"
+        : "'Inter', system-ui, sans-serif",
+  } as CSSProperties
+
+  return (
+    <div
+      className="sf-root"
+      dir={DIR}
+      data-theme={theme}
+      data-compact={compact ? 'true' : 'false'}
+      style={rootStyle}
+    >
+      <style>{STOREFRONT_CSS}</style>
+
+      {/* Themed Header */}
+      <header className="sf-header">
+        <div className="sf-brand-wrap">
+          <div className="sf-brand-row">
+            <span className="sf-brand-dot" aria-hidden="true" />
+            <span className="sf-brand">{business}</span>
+          </div>
+          <p className="sf-tagline">{themeCopy.tagline}</p>
+        </div>
+
+        <div className="sf-header-actions">
+          {totalCount > 0 && stage === 'ordering' && (
+            <>
+              <span className="sf-cart-badge">
+                <IconBag size={12} />
+                <span className="sf-mono">{totalCount}</span>
+              </span>
+              <button type="button" className="sf-pill-btn" onClick={resetOrder}>
+                <IconRotate size={11} />
+                <span>{COPY.ui.clear}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </header>
+
+      {/* Hero */}
+      {stage === 'ordering' && (
+        <section className="sf-hero">
+          {owner && owner.trim() && (
+            <span className="sf-greeting">{COPY.greeting(owner.trim())}</span>
+          )}
+          <h1 className="sf-hero-title">{themeCopy.heroTitle}</h1>
+          <p className="sf-hero-sub">{themeCopy.heroSub}</p>
+        </section>
+      )}
+
+      {/* Main Content */}
+      <div className="sf-body">
+        {stage === 'tip' ? (
+          <CafeTipStage
+            subtotal={subtotal}
+            onSelectTip={handleSelectTip}
+            onBack={() => setStage('ordering')}
+          />
+        ) : stage === 'confirmed' ? (
+          <ConfirmedStage
+            theme={theme}
+            orderNumber={orderNumber}
+            items={items}
+            subtotal={subtotal}
+            tipPercent={tipPercent}
+            onReset={resetOrder}
+          />
+        ) : (
+          <div className="sf-layout">
+            <div>
+              {theme === 'burgers' && <BurgersView onAddLine={addLine} compact={compact} />}
+              {theme === 'cafe' && <CafeView onAddLine={addLine} compact={compact} />}
+              {theme === 'cantina' && <CantinaView onAddLine={addLine} compact={compact} />}
+            </div>
+
+            <OrderPanel
+              theme={theme}
+              items={items}
+              subtotal={subtotal}
+              onIncrement={incrementLine}
+              onDecrement={decrementLine}
+              onRemove={removeLine}
+              onCheckout={handleCheckout}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function Storefront(props: StorefrontProps) {
+  return <StorefrontInner key={props.theme} {...props} />
+}
