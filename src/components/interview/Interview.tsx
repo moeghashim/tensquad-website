@@ -16,6 +16,7 @@ import {
 } from './data'
 import { getInterviewLibrary } from './openui-library'
 import { Simulation } from './Simulation'
+import { LOCALE } from '../../lib/locale'
 import {
   Choices,
   ContinueBar,
@@ -27,6 +28,9 @@ import {
   TableBar,
   TextField,
 } from './parts'
+
+const DEMO_THEMES = ['cafe', 'burgers', 'cantina'] as const
+type DemoTheme = (typeof DEMO_THEMES)[number]
 
 // Parses a finished live turn on the client, so the stream-end check does not
 // depend on when the renderer's callbacks run.
@@ -107,7 +111,25 @@ export function Interview() {
   )
 
   // Probe on mount. Until it answers, the scripted first question is shown.
+  // ?demo=cafe|burgers|cantina skips the questions with demo answers and opens the simulation.
   useEffect(() => {
+    const demo = DEMO_THEMES.indexOf(new URLSearchParams(window.location.search).get('demo') as DemoTheme)
+    if (demo >= 0) {
+      const values: [StepKey, string | string[]][] = [
+        ['name', LOCALE === 'ar' ? 'سارة' : 'Sara'],
+        ['kind', 'new'],
+        ['what', copy.what[demo]],
+        ['pains', ['pisa', 'kyoto']],
+        ['mode', 'some'],
+      ]
+      const demoAnswers: Answer[] = values.map(([key, value]) => ({ key, value, label: labelFor(key, value), question: '' }))
+      liveDown.current = true
+      answersRef.current = demoAnswers
+      setAnswers(demoAnswers)
+      setMode('scripted')
+      setLiveText(null)
+      return
+    }
     requestTurn([])
     return () => abortRef.current?.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
