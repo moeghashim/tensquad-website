@@ -1,14 +1,16 @@
 import { useState } from 'react'
+import { LOCALE, type Locale } from '../../lib/locale'
 import {
   ALL_TOPPINGS,
   BUN_OPTIONS,
   CHEESE_OPTIONS,
-  COPY,
   HEAT_OPTIONS,
   PATTY_OPTIONS,
   formatPrice,
   getBurgerImage,
   getBurgerPrice,
+  getStorefrontCopy,
+  type StorefrontCopy,
 } from './data'
 import { IconFlame, IconPlus, IconSparkles, IconStar, IconX } from './icons'
 import type { BurgerConfig, BurgerMenuId, BurgerMenuItem, OrderLineItem, SideMenuItem } from './types'
@@ -16,12 +18,17 @@ import type { BurgerConfig, BurgerMenuId, BurgerMenuItem, OrderLineItem, SideMen
 interface BurgersViewProps {
   onAddLine: (line: Omit<OrderLineItem, 'quantity'>) => void
   compact?: boolean
+  locale?: Locale
 }
 
-function buildBurgerLine(menu: BurgerMenuItem, cfg: BurgerConfig): Omit<OrderLineItem, 'quantity'> {
+function buildBurgerLine(
+  menu: BurgerMenuItem,
+  cfg: BurgerConfig,
+  copy: StorefrontCopy,
+): Omit<OrderLineItem, 'quantity'> {
   const sortedToppings = [...cfg.toppings].sort()
   const configKey = `burger:${menu.id}:${cfg.patties}:${cfg.cheese}:${cfg.heat}:${cfg.bun}:${sortedToppings.join(',')}`
-  const bl = COPY.burgerLabels
+  const bl = copy.burgerLabels
   const core = [
     bl.patties[cfg.patties],
     bl.cheese[cfg.cheese],
@@ -31,7 +38,7 @@ function buildBurgerLine(menu: BurgerMenuItem, cfg: BurgerConfig): Omit<OrderLin
   const tops =
     sortedToppings.length > 0
       ? sortedToppings.map((t) => bl.toppings[t]).join(', ')
-      : COPY.ui.plainNoToppings
+      : copy.ui.plainNoToppings
   return {
     configKey,
     title: menu.name,
@@ -41,10 +48,11 @@ function buildBurgerLine(menu: BurgerMenuItem, cfg: BurgerConfig): Omit<OrderLin
   }
 }
 
-export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
+export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersViewProps) {
+  const copy = getStorefrontCopy(locale)
   const [configs, setConfigs] = useState<Record<BurgerMenuId, BurgerConfig>>(() => {
     const init = {} as Record<BurgerMenuId, BurgerConfig>
-    for (const b of COPY.burgers) {
+    for (const b of copy.burgers) {
       init[b.id] = { ...b.defaults, toppings: [...b.defaults.toppings] }
     }
     return init
@@ -82,17 +90,17 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
   }
 
   const reviewBurger = reviewBurgerId
-    ? COPY.burgers.find((b) => b.id === reviewBurgerId) ?? null
+    ? copy.burgers.find((b) => b.id === reviewBurgerId) ?? null
     : null
-  const reviewBuzz = reviewBurgerId ? COPY.burgerBuzz[reviewBurgerId] : null
+  const reviewBuzz = reviewBurgerId ? copy.burgerBuzz[reviewBurgerId] : null
 
   return (
     <div>
       {/* Burgers grid */}
       <div className="sf-grid">
-        {COPY.burgers.map((burger) => {
+        {copy.burgers.map((burger) => {
           const cfg = configs[burger.id]
-          const buzz = COPY.burgerBuzz[burger.id]
+          const buzz = copy.burgerBuzz[burger.id]
           const photoSrc = getBurgerImage(burger.id, cfg)
           const livePrice = getBurgerPrice(burger, cfg)
           const imgScale = cfg.patties === 'triple' ? 1.06 : cfg.patties === 'single' ? 0.94 : 1
@@ -108,7 +116,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                   type="button"
                   className="sf-star-btn"
                   onClick={() => setReviewBurgerId(burger.id)}
-                  aria-label={`${COPY.ui.readRaves} · ${burger.name}`}
+                  aria-label={`${copy.ui.readRaves} · ${burger.name}`}
                 >
                   <IconStar size={10} style={{ color: 'var(--sf-accent)' }} />
                   <span>{buzz.rating.toFixed(1)}</span>
@@ -128,15 +136,15 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
 
               <div className="sf-card-head">
                 <h3 className="sf-card-title">{burger.name}</h3>
-                <span className="sf-price sf-mono">{formatPrice(livePrice)}</span>
+                <span className="sf-price sf-mono">{formatPrice(livePrice, locale)}</span>
               </div>
               <p className="sf-card-desc">{burger.tagline}</p>
 
               {/* Customizers */}
               <div className="sf-controls">
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.patties}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.patties}>
+                  <span className="sf-control-label">{copy.ui.patties}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.patties}>
                     {PATTY_OPTIONS.map((opt) => (
                       <button
                         key={opt}
@@ -145,15 +153,15 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                         aria-pressed={cfg.patties === opt}
                         onClick={() => patchConfig(burger.id, { patties: opt })}
                       >
-                        {COPY.burgerLabels.patties[opt]}
+                        {copy.burgerLabels.patties[opt]}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.cheese}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.cheese}>
+                  <span className="sf-control-label">{copy.ui.cheese}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.cheese}>
                     {CHEESE_OPTIONS.map((opt) => (
                       <button
                         key={opt}
@@ -162,15 +170,15 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                         aria-pressed={cfg.cheese === opt}
                         onClick={() => patchConfig(burger.id, { cheese: opt })}
                       >
-                        {COPY.burgerLabels.cheese[opt]}
+                        {copy.burgerLabels.cheese[opt]}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.heat}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.heat}>
+                  <span className="sf-control-label">{copy.ui.heat}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.heat}>
                     {HEAT_OPTIONS.map((opt) => (
                       <button
                         key={opt}
@@ -179,15 +187,15 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                         aria-pressed={cfg.heat === opt}
                         onClick={() => patchConfig(burger.id, { heat: opt })}
                       >
-                        {COPY.burgerLabels.heat[opt]}
+                        {copy.burgerLabels.heat[opt]}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.bun}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.bun}>
+                  <span className="sf-control-label">{copy.ui.bun}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.bun}>
                     {BUN_OPTIONS.map((opt) => (
                       <button
                         key={opt}
@@ -196,7 +204,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                         aria-pressed={cfg.bun === opt}
                         onClick={() => patchConfig(burger.id, { bun: opt })}
                       >
-                        {COPY.burgerLabels.bun[opt]}
+                        {copy.burgerLabels.bun[opt]}
                       </button>
                     ))}
                   </div>
@@ -215,7 +223,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                       aria-pressed={active}
                       onClick={() => toggleTopping(burger.id, topping)}
                     >
-                      {active ? `✓ ${COPY.burgerLabels.toppings[topping]}` : `+ ${COPY.burgerLabels.toppings[topping]}`}
+                      {active ? `✓ ${copy.burgerLabels.toppings[topping]}` : `+ ${copy.burgerLabels.toppings[topping]}`}
                     </button>
                   )
                 })}
@@ -225,11 +233,11 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                 <button
                   type="button"
                   className="sf-add-btn"
-                  onClick={() => onAddLine(buildBurgerLine(burger, cfg))}
+                  onClick={() => onAddLine(buildBurgerLine(burger, cfg, copy))}
                 >
                   <IconPlus size={13} />
-                  <span>{compact ? COPY.ui.addShort : COPY.ui.addToOrder}</span>
-                  <span className="sf-mono">· {formatPrice(livePrice)}</span>
+                  <span>{compact ? copy.ui.addShort : copy.ui.addToOrder}</span>
+                  <span className="sf-mono">· {formatPrice(livePrice, locale)}</span>
                 </button>
               </div>
             </article>
@@ -238,9 +246,9 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
       </div>
 
       {/* Sides strip */}
-      <div className="sf-section-label">{COPY.ui.sidesTitle}</div>
+      <div className="sf-section-label">{copy.ui.sidesTitle}</div>
       <div className="sf-strip">
-        {COPY.sides.map((side) => (
+        {copy.sides.map((side) => (
           <button
             key={side.id}
             type="button"
@@ -255,7 +263,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
               {side.rating.toFixed(1)}
             </span>
             <span className="sf-mono" style={{ fontSize: 11, color: 'var(--sf-text-muted)' }}>
-              {formatPrice(side.price)}
+              {formatPrice(side.price, locale)}
             </span>
             <IconPlus size={12} style={{ color: 'var(--sf-accent)' }} />
           </button>
@@ -263,9 +271,9 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
       </div>
 
       {/* Drinks strip */}
-      <div className="sf-section-label">{COPY.ui.drinksTitle}</div>
+      <div className="sf-section-label">{copy.ui.drinksTitle}</div>
       <div className="sf-strip">
-        {COPY.drinks.map((drink) => (
+        {copy.drinks.map((drink) => (
           <button
             key={drink.id}
             type="button"
@@ -280,7 +288,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
               {drink.rating.toFixed(1)}
             </span>
             <span className="sf-mono" style={{ fontSize: 11, color: 'var(--sf-text-muted)' }}>
-              {formatPrice(drink.price)}
+              {formatPrice(drink.price, locale)}
             </span>
             <IconPlus size={12} style={{ color: 'var(--sf-accent)' }} />
           </button>
@@ -290,11 +298,11 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
       {/* Customer Reviews / Buzz Strip */}
       <div className="sf-buzz-wrap">
         <div className="sf-section-label" style={{ marginTop: 0 }}>
-          {COPY.ui.customerBuzz}
+          {copy.ui.customerBuzz}
         </div>
         <div className="sf-buzz-grid">
-          {COPY.burgers.slice(0, 3).map((b) => {
-            const buzz = COPY.burgerBuzz[b.id]
+          {copy.burgers.slice(0, 3).map((b) => {
+            const buzz = copy.burgerBuzz[b.id]
             return (
               <button
                 key={b.id}
@@ -314,7 +322,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                   <span>— {buzz.headlineAuthor}</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--sf-accent)' }}>
                     <IconFlame size={10} />
-                    {COPY.ui.orderedToday(buzz.orderedToday)}
+                    {copy.ui.orderedToday(buzz.orderedToday)}
                   </span>
                 </div>
               </button>
@@ -356,7 +364,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
               <button
                 type="button"
                 className="sf-close-btn"
-                aria-label={COPY.ui.closeModal}
+                aria-label={copy.ui.closeModal}
                 onClick={() => setReviewBurgerId(null)}
               >
                 <IconX size={14} />
@@ -369,7 +377,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                   ★ {reviewBuzz.rating.toFixed(1)}
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
-                  {COPY.ui.reviewsCount(reviewBuzz.reviewCount)}
+                  {copy.ui.reviewsCount(reviewBuzz.reviewCount)}
                 </div>
               </div>
               <div style={{ borderInline: '1px solid var(--sf-border)' }}>
@@ -377,7 +385,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                   {reviewBuzz.wouldOrderAgainPct}%
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
-                  {COPY.ui.wouldOrderAgain}
+                  {copy.ui.wouldOrderAgain}
                 </div>
               </div>
               <div>
@@ -385,7 +393,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                   {reviewBuzz.orderedToday}
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
-                  {COPY.ui.orderedToday(reviewBuzz.orderedToday)}
+                  {copy.ui.orderedToday(reviewBuzz.orderedToday)}
                 </div>
               </div>
             </div>
@@ -417,7 +425,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                     “{rev.quote}”
                   </p>
                   <div style={{ fontSize: 10.5, color: 'var(--sf-accent)', fontWeight: 500 }}>
-                    {COPY.ui.verifiedOrder} · {rev.verifiedCombo}
+                    {copy.ui.verifiedOrder} · {rev.verifiedCombo}
                   </div>
                 </div>
               ))}
@@ -429,19 +437,19 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                 className="sf-secondary-btn"
                 onClick={() => setReviewBurgerId(null)}
               >
-                {COPY.ui.backToMenu}
+                {copy.ui.backToMenu}
               </button>
               <button
                 type="button"
                 className="sf-add-btn"
                 onClick={() => {
-                  onAddLine(buildBurgerLine(reviewBurger, configs[reviewBurger.id]))
+                  onAddLine(buildBurgerLine(reviewBurger, configs[reviewBurger.id], copy))
                   setReviewBurgerId(null)
                 }}
               >
                 <IconPlus size={13} />
                 <span>
-                  {COPY.ui.addToOrder} · {formatPrice(getBurgerPrice(reviewBurger, configs[reviewBurger.id]))}
+                  {copy.ui.addToOrder} · {formatPrice(getBurgerPrice(reviewBurger, configs[reviewBurger.id]), locale)}
                 </span>
               </button>
             </div>

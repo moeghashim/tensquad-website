@@ -286,6 +286,9 @@ export const STOREFRONT_CSS = `
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.sf-root[data-mobile="true"] .sf-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
 @media (max-width: 520px) {
   .sf-grid,
   .sf-root[data-compact="true"] .sf-grid {
@@ -899,7 +902,8 @@ export const STOREFRONT_CSS = `
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.sf-root[data-compact="true"] .sf-buzz-grid {
+.sf-root[data-compact="true"] .sf-buzz-grid,
+.sf-root[data-mobile="true"] .sf-buzz-grid {
   grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 720px) {
@@ -1001,6 +1005,9 @@ button.sf-buzz-card:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 10px;
+}
+.sf-root[data-mobile="true"] .sf-ing-grid {
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (max-width: 480px) {
   .sf-ing-grid {

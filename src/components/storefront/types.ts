@@ -1,3 +1,5 @@
+import type { Locale } from '../../lib/locale'
+
 /** The three kiosk styles a simulated launch can build. */
 export type StorefrontTheme = 'cafe' | 'burgers' | 'cantina'
 
@@ -9,6 +11,10 @@ export interface StorefrontProps {
   owner?: string
   /** Compact mode renders inside the interview card's preview frame. */
   compact?: boolean
+  /** Optional locale override (e.g. from WebsiteBuildFrame's language toggle). */
+  locale?: Locale
+  /** Force single-column mobile layout inside narrow device previews. */
+  mobile?: boolean
 }
 
 /* ── Burgers types ── */

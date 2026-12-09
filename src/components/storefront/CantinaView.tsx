@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { LOCALE, type Locale } from '../../lib/locale'
 import {
-  COPY,
   DIETARY_RULE_LIST,
   MEXICAN_SPICE_OPTIONS,
   formatPrice,
   getDishExclusionReasons,
+  getStorefrontCopy,
+  type StorefrontCopy,
 } from './data'
 import {
   IconAlert,
@@ -27,6 +29,7 @@ import type {
 interface CantinaViewProps {
   onAddLine: (line: Omit<OrderLineItem, 'quantity'>) => void
   compact?: boolean
+  locale?: Locale
 }
 
 const CATEGORIES: DishCategory[] = ['appetizer', 'meal', 'dessert']
@@ -34,12 +37,13 @@ const CATEGORIES: DishCategory[] = ['appetizer', 'meal', 'dessert']
 function buildCantinaLine(
   dish: MexicanDish,
   cfg: CantinaDishConfig,
+  copy: StorefrontCopy,
 ): Omit<OrderLineItem, 'quantity'> {
   const porkPart = dish.containsPork ? (cfg.includePork ? 'pork' : 'beef') : 'std'
   const configKey = `cantina:${dish.id}:${cfg.spice}:${porkPart}`
-  const parts = [COPY.cantinaLabels.spice[cfg.spice]]
+  const parts = [copy.cantinaLabels.spice[cfg.spice]]
   if (dish.containsPork) {
-    parts.push(cfg.includePork ? COPY.ui.withPork : COPY.ui.beefOnly)
+    parts.push(cfg.includePork ? copy.ui.withPork : copy.ui.beefOnly)
   }
   return {
     configKey,
@@ -50,12 +54,13 @@ function buildCantinaLine(
   }
 }
 
-export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
+export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaViewProps) {
+  const copy = getStorefrontCopy(locale)
   const [dietaryRules, setDietaryRules] = useState<DietaryRuleId[]>([])
   const [inspectedDishId, setInspectedDishId] = useState<MexicanDishId | null>(null)
   const [configs, setConfigs] = useState<Record<MexicanDishId, CantinaDishConfig>>(() => {
     const init = {} as Record<MexicanDishId, CantinaDishConfig>
-    for (const d of COPY.cantinaMenu) {
+    for (const d of copy.cantinaMenu) {
       init[d.id] = {
         spice: d.defaultSpice,
         ...(d.containsPork ? { includePork: true } : {}),
@@ -78,14 +83,14 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
   }
 
   const inspectedDish = inspectedDishId
-    ? COPY.cantinaMenu.find((d) => d.id === inspectedDishId) ?? null
+    ? copy.cantinaMenu.find((d) => d.id === inspectedDishId) ?? null
     : null
 
   return (
     <div>
       {/* Dietary Filter Chips */}
-      <div className="sf-filter-bar" role="group" aria-label={COPY.ui.dietaryFilter}>
-        <span className="sf-filter-label">{COPY.ui.dietaryFilter}</span>
+      <div className="sf-filter-bar" role="group" aria-label={copy.ui.dietaryFilter}>
+        <span className="sf-filter-label">{copy.ui.dietaryFilter}</span>
         {DIETARY_RULE_LIST.map((rule) => {
           const active = dietaryRules.includes(rule)
           return (
@@ -97,7 +102,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
               onClick={() => toggleRule(rule)}
             >
               {active ? '✓ ' : ''}
-              {COPY.cantinaLabels.dietary[rule]}
+              {copy.cantinaLabels.dietary[rule]}
             </button>
           )
         })}
@@ -108,17 +113,17 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
             onClick={() => setDietaryRules([])}
             style={{ marginInlineStart: 'auto' }}
           >
-            {COPY.ui.clearFilters}
+            {copy.ui.clearFilters}
           </button>
         )}
       </div>
 
       {/* Categorized Dishes */}
       {CATEGORIES.map((cat) => {
-        const dishes = COPY.cantinaMenu.filter((d) => d.category === cat)
+        const dishes = copy.cantinaMenu.filter((d) => d.category === cat)
         return (
-          <section key={cat} aria-label={COPY.cantinaLabels.categories[cat]}>
-            <div className="sf-section-label">{COPY.cantinaLabels.categories[cat]}</div>
+          <section key={cat} aria-label={copy.cantinaLabels.categories[cat]}>
+            <div className="sf-section-label">{copy.cantinaLabels.categories[cat]}</div>
             <div className="sf-grid">
               {dishes.map((dish) => {
                 const cfg = configs[dish.id]
@@ -127,7 +132,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                   dish.containsPork && cfg.includePork === false
                     ? { ...dish, containsPork: false }
                     : dish
-                const reasons = getDishExclusionReasons(effectiveDish, dietaryRules)
+                const reasons = getDishExclusionReasons(effectiveDish, dietaryRules, locale)
                 const safe = reasons.length === 0
 
                 return (
@@ -145,12 +150,12 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                       ) : dietaryRules.length > 0 ? (
                         <span className="sf-tag-safe">
                           <IconShield size={10} />
-                          <span>{COPY.ui.safeMatch}</span>
+                          <span>{copy.ui.safeMatch}</span>
                         </span>
                       ) : (
                         <span className="sf-tag-neutral">
                           <IconFlame size={10} style={{ color: 'var(--sf-accent)' }} />
-                          <span>{COPY.ui.calories(dish.calories)}</span>
+                          <span>{copy.ui.calories(dish.calories)}</span>
                         </span>
                       )}
 
@@ -158,10 +163,10 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                         type="button"
                         className="sf-star-btn"
                         onClick={() => setInspectedDishId(dish.id)}
-                        aria-label={`${COPY.ui.ingredientsBtn} · ${dish.name}`}
+                        aria-label={`${copy.ui.ingredientsBtn} · ${dish.name}`}
                       >
                         <IconInfo size={10} style={{ color: 'var(--sf-accent-gold)' }} />
-                        <span>{COPY.ui.ingredientsBtn}</span>
+                        <span>{copy.ui.ingredientsBtn}</span>
                       </button>
                     </div>
 
@@ -180,7 +185,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
 
                     <div className="sf-card-head">
                       <h3 className="sf-card-title">{dish.name}</h3>
-                      <span className="sf-price sf-mono">{formatPrice(dish.price)}</span>
+                      <span className="sf-price sf-mono">{formatPrice(dish.price, locale)}</span>
                     </div>
                     <p className="sf-card-desc">{dish.description}</p>
 
@@ -196,8 +201,8 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                     {/* Spice + optional Pork toggle */}
                     <div className="sf-controls">
                       <div className="sf-control-row">
-                        <span className="sf-control-label">{COPY.ui.spiceLevel}</span>
-                        <div className="sf-seg" role="group" aria-label={COPY.ui.spiceLevel}>
+                        <span className="sf-control-label">{copy.ui.spiceLevel}</span>
+                        <div className="sf-seg" role="group" aria-label={copy.ui.spiceLevel}>
                           {MEXICAN_SPICE_OPTIONS.map((sp) => (
                             <button
                               key={sp}
@@ -206,7 +211,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                               aria-pressed={cfg.spice === sp}
                               onClick={() => patchConfig(dish.id, { spice: sp })}
                             >
-                              {COPY.cantinaLabels.spice[sp]}
+                              {copy.cantinaLabels.spice[sp]}
                             </button>
                           ))}
                         </div>
@@ -214,15 +219,15 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
 
                       {dish.containsPork && (
                         <div className="sf-control-row">
-                          <span className="sf-control-label">{COPY.ui.porkOption}</span>
-                          <div className="sf-seg" role="group" aria-label={COPY.ui.porkOption}>
+                          <span className="sf-control-label">{copy.ui.porkOption}</span>
+                          <div className="sf-seg" role="group" aria-label={copy.ui.porkOption}>
                             <button
                               type="button"
                               className="sf-seg-btn"
                               aria-pressed={cfg.includePork === true}
                               onClick={() => patchConfig(dish.id, { includePork: true })}
                             >
-                              {COPY.ui.withPork}
+                              {copy.ui.withPork}
                             </button>
                             <button
                               type="button"
@@ -230,7 +235,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                               aria-pressed={cfg.includePork === false}
                               onClick={() => patchConfig(dish.id, { includePork: false })}
                             >
-                              {COPY.ui.beefOnly}
+                              {copy.ui.beefOnly}
                             </button>
                           </div>
                         </div>
@@ -242,11 +247,11 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                         type="button"
                         className="sf-add-btn"
                         disabled={!safe}
-                        onClick={() => onAddLine(buildCantinaLine(dish, cfg))}
+                        onClick={() => onAddLine(buildCantinaLine(dish, cfg, copy))}
                       >
                         <IconPlus size={13} />
-                        <span>{compact ? COPY.ui.addShort : COPY.ui.addToOrder}</span>
-                        <span className="sf-mono">· {formatPrice(dish.price)}</span>
+                        <span>{compact ? copy.ui.addShort : copy.ui.addToOrder}</span>
+                        <span className="sf-mono">· {formatPrice(dish.price, locale)}</span>
                       </button>
                     </div>
                   </article>
@@ -260,10 +265,10 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
       {/* Customer Buzz Strip */}
       <div className="sf-buzz-wrap">
         <div className="sf-section-label" style={{ marginTop: 0 }}>
-          {COPY.ui.customerBuzz}
+          {copy.ui.customerBuzz}
         </div>
         <div className="sf-buzz-grid">
-          {COPY.cantinaBuzz.map((rev) => (
+          {copy.cantinaBuzz.map((rev) => (
             <div key={rev.author} className="sf-buzz-card">
               <div className="sf-buzz-meta">
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--sf-accent-gold)', fontWeight: 600 }}>
@@ -301,23 +306,23 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
               />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--sf-accent)' }}>
-                  {COPY.ui.ingredientsTitle}
+                  {copy.ui.ingredientsTitle}
                 </div>
                 <h2 id="sf-ing-modal-title" style={{ margin: '4px 0 2px', fontSize: 19, fontWeight: 600 }}>
                   {inspectedDish.name}
                 </h2>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 12, color: 'var(--sf-text-secondary)' }}>
                   <span className="sf-mono" style={{ color: 'var(--sf-accent-gold)' }}>
-                    {formatPrice(inspectedDish.price)}
+                    {formatPrice(inspectedDish.price, locale)}
                   </span>
                   <span>·</span>
-                  <span>{COPY.ui.calories(inspectedDish.calories)}</span>
+                  <span>{copy.ui.calories(inspectedDish.calories)}</span>
                 </div>
               </div>
               <button
                 type="button"
                 className="sf-close-btn"
-                aria-label={COPY.ui.closeModal}
+                aria-label={copy.ui.closeModal}
                 onClick={() => setInspectedDishId(null)}
               >
                 <IconX size={14} />
@@ -325,7 +330,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
             </div>
 
             <div className="sf-section-label" style={{ marginTop: 14 }}>
-              {COPY.ui.everyIngredient}
+              {copy.ui.everyIngredient}
             </div>
             <div className="sf-ing-grid">
               {inspectedDish.ingredients.map((ing) => (
@@ -357,7 +362,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                 </span>
               ))}
               {!inspectedDish.isKosher && (
-                <span className="sf-tag-warn">{COPY.ui.notKosher}</span>
+                <span className="sf-tag-warn">{copy.ui.notKosher}</span>
               )}
             </div>
 
@@ -371,19 +376,19 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                 className="sf-secondary-btn"
                 onClick={() => setInspectedDishId(null)}
               >
-                {COPY.ui.backToMenu}
+                {copy.ui.backToMenu}
               </button>
               <button
                 type="button"
                 className="sf-add-btn"
                 onClick={() => {
-                  onAddLine(buildCantinaLine(inspectedDish, configs[inspectedDish.id]))
+                  onAddLine(buildCantinaLine(inspectedDish, configs[inspectedDish.id], copy))
                   setInspectedDishId(null)
                 }}
               >
                 <IconPlus size={13} />
                 <span>
-                  {COPY.ui.addToOrder} · {formatPrice(inspectedDish.price)}
+                  {copy.ui.addToOrder} · {formatPrice(inspectedDish.price, locale)}
                 </span>
               </button>
             </div>

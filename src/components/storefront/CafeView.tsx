@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { LOCALE, type Locale } from '../../lib/locale'
 import {
   CAFFEINE_OPTIONS,
-  COPY,
   MILK_OPTIONS,
   SUGAR_OPTIONS,
   TEMP_OPTIONS,
   formatPrice,
   getCafeDrinkPrice,
+  getStorefrontCopy,
+  type StorefrontCopy,
 } from './data'
 import { IconFlame, IconPlus, IconSnowflake, IconStar } from './icons'
 import type { CafeDrinkConfig, CafeDrinkId, CafeMenuItem, OrderLineItem } from './types'
@@ -14,10 +16,15 @@ import type { CafeDrinkConfig, CafeDrinkId, CafeMenuItem, OrderLineItem } from '
 interface CafeViewProps {
   onAddLine: (line: Omit<OrderLineItem, 'quantity'>) => void
   compact?: boolean
+  locale?: Locale
 }
 
-function buildCafeLine(drink: CafeMenuItem, cfg: CafeDrinkConfig): Omit<OrderLineItem, 'quantity'> {
-  const cl = COPY.cafeLabels
+function buildCafeLine(
+  drink: CafeMenuItem,
+  cfg: CafeDrinkConfig,
+  copy: StorefrontCopy,
+): Omit<OrderLineItem, 'quantity'> {
+  const cl = copy.cafeLabels
   const configKey = `cafe:${drink.id}:${cfg.temp}:${cfg.milk}:${cfg.sugar}:${cfg.caffeine}`
   return {
     configKey,
@@ -28,10 +35,11 @@ function buildCafeLine(drink: CafeMenuItem, cfg: CafeDrinkConfig): Omit<OrderLin
   }
 }
 
-export function CafeView({ onAddLine, compact }: CafeViewProps) {
+export function CafeView({ onAddLine, compact, locale = LOCALE }: CafeViewProps) {
+  const copy = getStorefrontCopy(locale)
   const [configs, setConfigs] = useState<Record<CafeDrinkId, CafeDrinkConfig>>(() => {
     const init = {} as Record<CafeDrinkId, CafeDrinkConfig>
-    for (const d of COPY.cafeMenu) {
+    for (const d of copy.cafeMenu) {
       init[d.id] = { ...d.defaults }
     }
     return init
@@ -47,7 +55,7 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
   return (
     <div>
       <div className="sf-grid">
-        {COPY.cafeMenu.map((drink) => {
+        {copy.cafeMenu.map((drink) => {
           const cfg = configs[drink.id]
           const livePrice = getCafeDrinkPrice(drink, cfg)
           const isIced = cfg.temp === 'iced'
@@ -63,21 +71,21 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
                 />
                 <span className={`sf-temp-badge ${isIced ? 'sf-temp-iced' : 'sf-temp-hot'}`}>
                   {isIced ? <IconSnowflake size={10} /> : <IconFlame size={10} />}
-                  <span>{COPY.cafeLabels.temp[cfg.temp]}</span>
+                  <span>{copy.cafeLabels.temp[cfg.temp]}</span>
                 </span>
               </div>
 
               <div className="sf-card-head">
                 <h3 className="sf-card-title">{drink.name}</h3>
-                <span className="sf-price sf-mono">{formatPrice(livePrice)}</span>
+                <span className="sf-price sf-mono">{formatPrice(livePrice, locale)}</span>
               </div>
               <p className="sf-card-desc">{drink.tagline}</p>
 
               <div className="sf-controls">
                 {/* Temp */}
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.temp}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.temp}>
+                  <span className="sf-control-label">{copy.ui.temp}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.temp}>
                     {TEMP_OPTIONS.map((opt) => (
                       <button
                         key={opt}
@@ -86,7 +94,7 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
                         aria-pressed={cfg.temp === opt}
                         onClick={() => patchConfig(drink.id, { temp: opt })}
                       >
-                        {COPY.cafeLabels.temp[opt]}
+                        {copy.cafeLabels.temp[opt]}
                       </button>
                     ))}
                   </div>
@@ -94,18 +102,18 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
 
                 {/* Milk */}
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.milk}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.milk}>
+                  <span className="sf-control-label">{copy.ui.milk}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.milk}>
                     {MILK_OPTIONS.map((opt) => (
                       <button
                         key={opt}
                         type="button"
                         className="sf-seg-btn"
                         aria-pressed={cfg.milk === opt}
-                        aria-label={COPY.cafeLabels.milk[opt]}
+                        aria-label={copy.cafeLabels.milk[opt]}
                         onClick={() => patchConfig(drink.id, { milk: opt })}
                       >
-                        {COPY.cafeLabels.milkShort[opt]}
+                        {copy.cafeLabels.milkShort[opt]}
                       </button>
                     ))}
                   </div>
@@ -113,18 +121,18 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
 
                 {/* Sugar */}
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.sugar}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.sugar}>
+                  <span className="sf-control-label">{copy.ui.sugar}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.sugar}>
                     {SUGAR_OPTIONS.map((opt) => (
                       <button
                         key={opt}
                         type="button"
                         className="sf-seg-btn"
                         aria-pressed={cfg.sugar === opt}
-                        aria-label={COPY.cafeLabels.sugar[opt]}
+                        aria-label={copy.cafeLabels.sugar[opt]}
                         onClick={() => patchConfig(drink.id, { sugar: opt })}
                       >
-                        {COPY.cafeLabels.sugarShort[opt]}
+                        {copy.cafeLabels.sugarShort[opt]}
                       </button>
                     ))}
                   </div>
@@ -132,18 +140,18 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
 
                 {/* Caffeine */}
                 <div className="sf-control-row">
-                  <span className="sf-control-label">{COPY.ui.caffeine}</span>
-                  <div className="sf-seg" role="group" aria-label={COPY.ui.caffeine}>
+                  <span className="sf-control-label">{copy.ui.caffeine}</span>
+                  <div className="sf-seg" role="group" aria-label={copy.ui.caffeine}>
                     {CAFFEINE_OPTIONS.map((opt) => (
                       <button
                         key={opt}
                         type="button"
                         className="sf-seg-btn"
                         aria-pressed={cfg.caffeine === opt}
-                        aria-label={COPY.cafeLabels.caffeine[opt]}
+                        aria-label={copy.cafeLabels.caffeine[opt]}
                         onClick={() => patchConfig(drink.id, { caffeine: opt })}
                       >
-                        {COPY.cafeLabels.caffeineShort[opt]}
+                        {copy.cafeLabels.caffeineShort[opt]}
                       </button>
                     ))}
                   </div>
@@ -154,11 +162,11 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
                 <button
                   type="button"
                   className="sf-add-btn"
-                  onClick={() => onAddLine(buildCafeLine(drink, cfg))}
+                  onClick={() => onAddLine(buildCafeLine(drink, cfg, copy))}
                 >
                   <IconPlus size={13} />
-                  <span>{compact ? COPY.ui.addShort : COPY.ui.addToOrder}</span>
-                  <span className="sf-mono">· {formatPrice(livePrice)}</span>
+                  <span>{compact ? copy.ui.addShort : copy.ui.addToOrder}</span>
+                  <span className="sf-mono">· {formatPrice(livePrice, locale)}</span>
                 </button>
               </div>
             </article>
@@ -169,10 +177,10 @@ export function CafeView({ onAddLine, compact }: CafeViewProps) {
       {/* Customer Buzz Strip */}
       <div className="sf-buzz-wrap">
         <div className="sf-section-label" style={{ marginTop: 0 }}>
-          {COPY.ui.customerBuzz}
+          {copy.ui.customerBuzz}
         </div>
         <div className="sf-buzz-grid">
-          {COPY.cafeBuzz.map((rev) => (
+          {copy.cafeBuzz.map((rev) => (
             <div key={rev.author} className="sf-buzz-card">
               <div className="sf-buzz-meta">
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--sf-accent-gold)', fontWeight: 600 }}>

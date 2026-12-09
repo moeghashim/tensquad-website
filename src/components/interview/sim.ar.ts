@@ -1,5 +1,4 @@
 // Arabic copy and deterministic data for the post-interview launch simulation.
-// Only the build for LOCALE 'ar' ships this module.
 import type { StorefrontTheme } from '../storefront/Storefront'
 import type { SimCopy } from './sim.en'
 
@@ -20,10 +19,23 @@ export const SIM_AR: SimCopy = {
   workingResearch: 'جمع أرقام السوق المحلي…',
   workingPlan: 'إعداد خطة الأسابيع الأربعة…',
   workingBuild: 'أنغكور يبني موقعك الآن…',
-  buildProgressLabel: (done, total) => `تقدّم البناء (${done}/${total})`,
   openFullScreen: 'عرض بملء الشاشة',
   closeFullScreen: 'إغلاق',
   previewReady: (business) => `معاينة ${business} جاهزة الآن.`,
+  stageTrackTitle: 'مراحل الإطلاق',
+  planDetailsTitle: 'خطة الأسابيع الأربعة',
+  stages: [
+    { id: 'research', label: 'البحث', owner: 'machu' },
+    { id: 'website', label: 'الموقع', owner: 'angkor' },
+    { id: 'orders', label: 'الطلبات', owner: 'pisa' },
+    { id: 'launch', label: 'الإطلاق', owner: 'rio' },
+  ],
+  stageOwnerTags: {
+    research: 'ماتشو · البحث',
+    website: 'أنغكور · الموقع',
+    orders: 'بيزا · الطلبات',
+    launch: 'ريو · الإطلاق',
+  },
   researchIntro: (owner, kind) =>
     kind === 'existing'
       ? `ممتاز يا ${owner}. قبل أن نعدّل أي شيء، أرسلت الفريق لمراجعة المنافسين القريبين وتسعير القائمة.`
@@ -92,6 +104,98 @@ export const SIM_AR: SimCopy = {
         { label: 'سعرك المقترح للإطلاق', value: 22, display: '22 ر.س', tone: 'info' },
         { label: 'ركن القهوة', value: 20, display: '20 ر.س' },
       ],
+      mapTitle: 'المقاهي القريبة على الخريطة',
+      mapSubtitle: 'اختر أي دبوس لعرض الأسعار والساعات وملاحظات الضيوف (بيانات تجريبية)',
+      mapAreaLabel: 'حي العليا، الرياض',
+      mapRadius: '3 كم',
+      mapSpotLabel: 'موقعك',
+      mapPlaces: [
+        {
+          id: 'kora',
+          number: 1,
+          name: 'محمصة كورا',
+          position: { x: 26, y: 30 },
+          details: {
+            badge: '27 ر.س · مرتفع',
+            facts: [
+              { label: 'المشروب الأبرز', value: 'ماتشا مثلجة بالشوفان · 27 ر.س' },
+              { label: 'التقييم', value: '4.6 (210 مراجعة)' },
+              { label: 'الساعات', value: '9:00 ص – 9:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'جودة ثابتة لرغوة الماتشا المختصة', tone: 'success' },
+              { label: 'فجوة', value: 'يفتح متأخرًا عن وقت الدوام الصباحي', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'velvet',
+          number: 2,
+          name: 'ماتشا فيلفيت',
+          position: { x: 74, y: 28 },
+          details: {
+            badge: '25 ر.س · متوسط',
+            facts: [
+              { label: 'المشروب الأبرز', value: 'ماتشا بالفراولة · 25 ر.س' },
+              { label: 'التقييم', value: '4.5 (164 مراجعة)' },
+              { label: 'الساعات', value: '10:00 ص – 10:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'إقبال قوي في ساعات بعد الظهر', tone: 'success' },
+              { label: 'فجوة', value: 'لا يوفّر طلبًا مسبقًا مباشرًا عبر الموقع', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'saffron',
+          number: 3,
+          name: 'زعفران وبخار',
+          position: { x: 70, y: 72 },
+          details: {
+            badge: '23 ر.س · متوسط',
+            facts: [
+              { label: 'المشروب الأبرز', value: 'كرك بالهيل والزعفران · 23 ر.س' },
+              { label: 'التقييم', value: '4.7 (188 مراجعة)' },
+              { label: 'الساعات', value: '9:00 ص – 11:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'عملاء دائمون في ساعات المساء', tone: 'success' },
+              { label: 'فجوة', value: 'طوابير طويلة عند الكاشير نهاية الأسبوع', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'corner',
+          number: 4,
+          name: 'ركن القهوة',
+          position: { x: 24, y: 70 },
+          details: {
+            badge: '20 ر.س · اقتصادي',
+            facts: [
+              { label: 'المشروب الأبرز', value: 'كولد برو · 20 ر.س' },
+              { label: 'التقييم', value: '4.2 (95 مراجعة)' },
+              { label: 'الساعات', value: '9:00 ص – 6:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'خدمة سريعة للاستلام الفوري', tone: 'success' },
+              { label: 'فجوة', value: 'لا يقدّم ماتشا أو مخبوزات مختصة', tone: 'danger' },
+            ],
+          },
+        },
+      ],
+      hoursTitle: 'ساعات عمل المقاهي في الحي',
+      hoursSubtitle: 'المقاهي القريبة تفتح عند 9:00 صباحًا أو بعد ذلك—الصباح الباكر فرصة مفتوحة',
+      hoursCaption: 'ساعات العمل من 07:00 إلى 24:00 (بيانات تجريبية)',
+      hoursStart: 7,
+      hoursEnd: 24,
+      hoursGap: { start: 7, end: 9, label: 'فجوة · 7–9 صباحًا' },
+      hoursRows: [
+        { id: 'your-spot', label: 'موقعك', spans: [{ start: 7, end: 22 }] },
+        { id: 'kora', label: 'محمصة كورا', spans: [{ start: 9, end: 21 }] },
+        { id: 'velvet', label: 'ماتشا فيلفيت', spans: [{ start: 10, end: 22 }] },
+        { id: 'saffron', label: 'زعفران وبخار', spans: [{ start: 9, end: 23 }] },
+        { id: 'corner', label: 'ركن القهوة', spans: [{ start: 9, end: 18 }] },
+      ],
       findingsTitle: 'أبرز النتائج',
       findings: (kind, painLabel) => [
         kind === 'existing'
@@ -128,12 +232,40 @@ export const SIM_AR: SimCopy = {
           agent: 'pisa',
         },
       ],
-      buildSteps: [
-        { label: 'الترويسة', working: 'إعداد ترويسة المقهى وساعات العمل…', done: 'تم إعداد ترويسة المقهى وشارة الاستلام' },
-        { label: 'القائمة', working: 'إدخال الماتشا والكرك والمخبوزات…', done: 'تم تحميل قائمة المشروبات والمخبوزات' },
-        { label: 'الصور', working: 'تنسيق بطاقات المشروبات والألوان…', done: 'تم تطبيق التصميم الدافئ وبطاقات القائمة' },
-        { label: 'التقييمات', working: 'إضافة آراء الضيوف والتقييمات…', done: 'تم إدراج قسم تقييمات الضيوف' },
-        { label: 'لوحة الطلب', working: 'ربط سلة الاستلام المباشر…', done: 'سلة الطلب وإتمام الشراء جاهزة' },
+      buildSections: [
+        {
+          id: 'hero',
+          tag: 'الواجهة',
+          tagTone: 'discovery',
+          title: 'الماتشا والكرك المميّز في المقدمة',
+          body: 'يبدأ بعرض كوبك المميز بسعر 22 ر.س مع وعد الاستلام الصباحي السريع وطريق مباشر للطلب.',
+          why: 'يضع منتجك الأكثر طلبًا ونافذة الاستلام الصباحي 7 صباحًا في أول الشاشة.',
+          variant: 'hero',
+        },
+        {
+          id: 'menu',
+          tag: 'القائمة',
+          tagTone: 'info',
+          title: 'قائمة مشروبات ومخبوزات تفاعلية',
+          body: 'اضغط على أي مشروب أدناه لتخصيص الحليب والسكر والثلج مع تحديث السعر فورًا.',
+          why: 'التخصيص بلمسة واحدة يقلل الانتظار عند الكاشير ويرفع إضافات المخبوزات.',
+        },
+        {
+          id: 'orders',
+          tag: 'الطلب والدفع',
+          tagTone: 'success',
+          title: 'سلة استلام مباشر دون عمولات',
+          body: 'يبني الضيف طلبه ويحصل على رقم استلام فوري مباشرة على نطاق موقعك.',
+          why: 'الطلب المباشر عبر موقعك يوفّر 22–28% مقارنة بتطبيقات التوصيل.',
+        },
+        {
+          id: 'hours',
+          tag: 'الساعات والموقع',
+          tagTone: 'default',
+          title: 'مفتوح يوميًا 7:00 ص – 10:00 م',
+          body: 'حي العليا، الرياض · استلام خلال 10 دقائق · طلبات الصباح المسبقة من 7:00 ص.',
+          why: 'يُبرز نافذة 7–9 صباحًا حيث تكون المقاهي الأربعة القريبة لا تزال مغلقة.',
+        },
       ],
     },
     burgers: {
@@ -188,6 +320,98 @@ export const SIM_AR: SimCopy = {
         { label: 'سعرك المقترح للإطلاق', value: 44, display: '44 ر.س', tone: 'info' },
         { label: 'باتي شاك', value: 41, display: '41 ر.س' },
       ],
+      mapTitle: 'مطاعم البرغر القريبة على الخريطة',
+      mapSubtitle: 'اختر أي دبوس لعرض الأسعار والساعات وملاحظات الضيوف (بيانات تجريبية)',
+      mapAreaLabel: 'حي الملقا، الرياض',
+      mapRadius: '3 كم',
+      mapSpotLabel: 'موقعك',
+      mapPlaces: [
+        {
+          id: 'iron-griddle',
+          number: 1,
+          name: 'آيرون غريل',
+          position: { x: 24, y: 28 },
+          details: {
+            badge: '54 ر.س · مرتفع',
+            facts: [
+              { label: 'الوجبة الأبرز', value: 'دبل سماش · 54 ر.س' },
+              { label: 'التقييم', value: '4.6 (312 مراجعة)' },
+              { label: 'الساعات', value: '11:00 ص – 10:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'تحمير مقرمش وخبز بريوش طازج', tone: 'success' },
+              { label: 'فجوة', value: 'يغلق الساعة 10 مساءً حتى في عطلة نهاية الأسبوع', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'double-stack',
+          number: 2,
+          name: 'دبل ستاك',
+          position: { x: 76, y: 32 },
+          details: {
+            badge: '50 ر.س · متوسط',
+            facts: [
+              { label: 'الوجبة الأبرز', value: 'ترافل ميلت · 50 ر.س' },
+              { label: 'التقييم', value: '4.4 (240 مراجعة)' },
+              { label: 'الساعات', value: '12:00 م – 10:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'وجبات كومبو مطلوبة وقت الغداء', tone: 'success' },
+              { label: 'فجوة', value: 'تصل البطاطس باردة عبر تطبيقات التوصيل', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'char-melt',
+          number: 3,
+          name: 'تشار آند ميلت',
+          position: { x: 68, y: 74 },
+          details: {
+            badge: '47 ر.س · متوسط',
+            facts: [
+              { label: 'الوجبة الأبرز', value: 'باربكيو مدخّن · 47 ر.س' },
+              { label: 'التقييم', value: '4.5 (175 مراجعة)' },
+              { label: 'الساعات', value: '11:00 ص – 9:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'صوصات محضّرة داخل المطبخ بتقييم عالٍ', tone: 'success' },
+              { label: 'فجوة', value: 'لا يوجد تقدير واضح لوقت الاستلام', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'patty-shack',
+          number: 4,
+          name: 'باتي شاك',
+          position: { x: 28, y: 68 },
+          details: {
+            badge: '41 ر.س · اقتصادي',
+            facts: [
+              { label: 'الوجبة الأبرز', value: 'برغر كلاسيك · 41 ر.س' },
+              { label: 'التقييم', value: '4.1 (128 مراجعة)' },
+              { label: 'الساعات', value: '11:00 ص – 10:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'خيار اقتصادي لوجبات الغداء', tone: 'success' },
+              { label: 'فجوة', value: 'خيارات التخصيص والإضافات محدودة', tone: 'danger' },
+            ],
+          },
+        },
+      ],
+      hoursTitle: 'ساعات عمل مطاعم البرغر في الحي',
+      hoursSubtitle: 'أغلب المطاعم القريبة تغلق بحلول 10:00 مساءً—ساعات الليل المتأخرة متاحة لك',
+      hoursCaption: 'ساعات العمل من 13:00 إلى 24:00 (بيانات تجريبية)',
+      hoursStart: 13,
+      hoursEnd: 24,
+      hoursGap: { start: 22, end: 0, label: 'فجوة · 10 م–12 ص' },
+      hoursRows: [
+        { id: 'your-spot', label: 'موقعك', spans: [{ start: 11, end: 0 }] },
+        { id: 'iron-griddle', label: 'آيرون غريل', spans: [{ start: 11, end: 22 }] },
+        { id: 'double-stack', label: 'دبل ستاك', spans: [{ start: 12, end: 22 }] },
+        { id: 'char-melt', label: 'تشار آند ميلت', spans: [{ start: 11, end: 21 }] },
+        { id: 'patty-shack', label: 'باتي شاك', spans: [{ start: 11, end: 22 }] },
+      ],
       findingsTitle: 'أبرز النتائج',
       findings: (kind, painLabel) => [
         kind === 'existing'
@@ -224,12 +448,40 @@ export const SIM_AR: SimCopy = {
           agent: 'pisa',
         },
       ],
-      buildSteps: [
-        { label: 'الترويسة', working: 'إعداد ترويسة المطعم وحالة التجهيز…', done: 'تم إعداد الترويسة ومؤقت الاستلام' },
-        { label: 'القائمة', working: 'تحميل الدبل سماش والبطاطس والمشروبات…', done: 'تم تحميل قائمة البرغر والإضافات' },
-        { label: 'الصور', working: 'تنسيق بطاقات الوجبات وشارات الكومبو…', done: 'تم تنسيق بطاقات القائمة' },
-        { label: 'التقييمات', working: 'إضافة تقييمات الضيوف في الحي…', done: 'تم إدراج قسم التقييمات' },
-        { label: 'لوحة الطلب', working: 'ربط سلة الوجبات وإتمام الطلب…', done: 'سلة الطلب السريع جاهزة' },
+      buildSections: [
+        {
+          id: 'hero',
+          tag: 'الواجهة',
+          tagTone: 'discovery',
+          title: 'دبل سماش في واجهة الموقع',
+          body: 'يبدأ بعرض الدبل سماش بسعر 44 ر.س مع تجهيز خلال 15 دقيقة وساعات المساء المتأخرة.',
+          why: 'يضع وجبتك الأكثر مبيعًا أولًا بسعر منافس أقل من متوسط الحي البالغ 48 ر.س.',
+          variant: 'hero',
+        },
+        {
+          id: 'menu',
+          tag: 'القائمة',
+          tagTone: 'info',
+          title: 'تخصيص البرغر والبطاطس والمشروبات',
+          body: 'جرّب تعديل الشرائح والجبن والحرارة والإضافات مباشرة داخل المتجر أدناه.',
+          why: 'خيار الكومبو بلمسة واحدة يرفع متوسط الفاتورة بمقدار 18 ر.س وقت الذروة.',
+        },
+        {
+          id: 'orders',
+          tag: 'الطلب والدفع',
+          tagTone: 'success',
+          title: 'سلة استلام سريعة دون عمولات',
+          body: 'سلة طلب مباشرة بإجمالي فوري ورقم استلام واضح للضيف.',
+          why: 'تحوّل عملاء نهاية الأسبوع الدائمين من تطبيقات التوصيل إلى موقعك المباشر.',
+        },
+        {
+          id: 'hours',
+          tag: 'الساعات والموقع',
+          tagTone: 'default',
+          title: 'مفتوح يوميًا 11:00 ص – 12:00 ص',
+          body: 'حي الملقا، الرياض · استلام خلال 15 دقيقة · طلبات السهر حتى منتصف الليل.',
+          why: 'يغطي فترة 10 م–12 ص بعد إغلاق جميع مطاعم البرغر القريبة.',
+        },
       ],
     },
     cantina: {
@@ -284,6 +536,98 @@ export const SIM_AR: SimCopy = {
         { label: 'سعرك المقترح للإطلاق', value: 49, display: '49 ر.س', tone: 'info' },
         { label: 'تاكيريا فيردي', value: 46, display: '46 ر.س' },
       ],
+      mapTitle: 'مطاعم الكانتينا القريبة على الخريطة',
+      mapSubtitle: 'اختر أي دبوس لعرض الأسعار والساعات وملاحظات الضيوف (بيانات تجريبية)',
+      mapAreaLabel: 'حي حطين، الرياض',
+      mapRadius: '3 كم',
+      mapSpotLabel: 'موقعك',
+      mapPlaces: [
+        {
+          id: 'casa-sol',
+          number: 1,
+          name: 'كاسا سول',
+          position: { x: 28, y: 26 },
+          details: {
+            badge: '58 ر.س · مرتفع',
+            facts: [
+              { label: 'الطبق الأبرز', value: 'طبق بيريا · 58 ر.س' },
+              { label: 'التقييم', value: '4.7 (224 مراجعة)' },
+              { label: 'الساعات', value: '4:00 م – 11:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'أجواء عشاء مميزة للجلسات', tone: 'success' },
+              { label: 'فجوة', value: 'مغلق طوال فترة غداء أيام الأسبوع', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'el-barrio',
+          number: 2,
+          name: 'إل باريو غريل',
+          position: { x: 74, y: 30 },
+          details: {
+            badge: '55 ر.س · متوسط',
+            facts: [
+              { label: 'الطبق الأبرز', value: 'تاكو كارني أسادا · 55 ر.س' },
+              { label: 'التقييم', value: '4.4 (158 مراجعة)' },
+              { label: 'الساعات', value: '5:00 م – 11:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'تشكيلة صلصات طازجة ومتنوعة', tone: 'success' },
+              { label: 'فجوة', value: 'لا يوضح فلاتر الحساسية أو الحلال بوضوح', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'mercado-masa',
+          number: 3,
+          name: 'ميركادو ماسا',
+          position: { x: 70, y: 74 },
+          details: {
+            badge: '52 ر.س · متوسط',
+            facts: [
+              { label: 'الطبق الأبرز', value: 'مولي بوبلانو · 52 ر.س' },
+              { label: 'التقييم', value: '4.5 (141 مراجعة)' },
+              { label: 'الساعات', value: '4:00 م – 10:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'تورتيلا محضّرة يدويًا يوميًا', tone: 'success' },
+              { label: 'فجوة', value: 'الاستلام متاح في العشاء فقط', tone: 'danger' },
+            ],
+          },
+        },
+        {
+          id: 'taqueria-verde',
+          number: 4,
+          name: 'تاكيريا فيردي',
+          position: { x: 24, y: 72 },
+          details: {
+            badge: '46 ر.س · اقتصادي',
+            facts: [
+              { label: 'الطبق الأبرز', value: 'ثلاثي تاكو · 46 ر.س' },
+              { label: 'التقييم', value: '4.3 (112 مراجعة)' },
+              { label: 'الساعات', value: '3:00 م – 10:00 م' },
+            ],
+            notes: [
+              { label: 'نقطة قوة', value: 'تجهيز سريع عند الكاشير', tone: 'success' },
+              { label: 'فجوة', value: 'لا يقدّم مرق البيريا أو صناديق المجموعات', tone: 'danger' },
+            ],
+          },
+        },
+      ],
+      hoursTitle: 'ساعات عمل مطاعم الكانتينا في الحي',
+      hoursSubtitle: 'المطاعم المكسيكية القريبة تفتح عند 3–5 مساءً—فترة الغداء غير مغطاة',
+      hoursCaption: 'ساعات العمل من 07:00 إلى 24:00 (بيانات تجريبية)',
+      hoursStart: 7,
+      hoursEnd: 24,
+      hoursGap: { start: 11, end: 15, label: 'فجوة · 11 ص–3 م' },
+      hoursRows: [
+        { id: 'your-spot', label: 'موقعك', spans: [{ start: 11, end: 23 }] },
+        { id: 'casa-sol', label: 'كاسا سول', spans: [{ start: 16, end: 23 }] },
+        { id: 'el-barrio', label: 'إل باريو غريل', spans: [{ start: 17, end: 23 }] },
+        { id: 'mercado-masa', label: 'ميركادو ماسا', spans: [{ start: 16, end: 22 }] },
+        { id: 'taqueria-verde', label: 'تاكيريا فيردي', spans: [{ start: 15, end: 22 }] },
+      ],
       findingsTitle: 'أبرز النتائج',
       findings: (kind, painLabel) => [
         kind === 'existing'
@@ -320,12 +664,40 @@ export const SIM_AR: SimCopy = {
           agent: 'pisa',
         },
       ],
-      buildSteps: [
-        { label: 'الترويسة', working: 'إعداد ترويسة الكانتينا وساعات المطبخ…', done: 'تم إعداد الترويسة وشارة الاستلام' },
-        { label: 'القائمة', working: 'إضافة تاكو البيريا والأطباق والمشروبات…', done: 'تم تحميل أطباق التاكو والمشروبات' },
-        { label: 'الصور', working: 'تنسيق بطاقات الأطباق ووسوم الصلصات…', done: 'تم تنسيق البطاقات والألوان الدافئة' },
-        { label: 'التقييمات', working: 'إضافة آراء ضيوف العشاء…', done: 'تم إدراج قسم التقييمات' },
-        { label: 'لوحة الطلب', working: 'ربط سلة الاستلام وصناديق المجموعات…', done: 'سلة الطلب وإتمام الشراء جاهزة' },
+      buildSections: [
+        {
+          id: 'hero',
+          tag: 'الواجهة',
+          tagTone: 'discovery',
+          title: 'تاكو البيريا المطهو ببطء في المقدمة',
+          body: 'يعرض طبق البيريا مع المرق بسعر 49 ر.س مع فلاتر غذائية واضحة واستلام الغداء والعشاء.',
+          why: 'مطعم واحد فقط قريب يقدّم البيريا للاستلام—وضعه أولًا يميّز قائمتك فورًا.',
+          variant: 'hero',
+        },
+        {
+          id: 'menu',
+          tag: 'القائمة',
+          tagTone: 'info',
+          title: 'قائمة كانتينا تفاعلية وفلاتر غذائية',
+          body: 'صفِّ القائمة حسب الحلال أو النباتي أو درجة الحرارة وتصفّح المكونات أدناه.',
+          why: 'وسوم المكونات والحساسية الواضحة تجيب عن أسئلة الضيوف قبل التواصل.',
+        },
+        {
+          id: 'orders',
+          tag: 'الطلب والدفع',
+          tagTone: 'success',
+          title: 'سلة استلام مباشر وصناديق المجموعات',
+          body: 'يجمع الضيوف أطباق التاكو والمشروبات الباردة بإجمالي فوري للاستلام.',
+          why: 'ينظّم طلبات الصناديق العائلية والولائم بعيدًا عن الرسائل المتفرقة.',
+        },
+        {
+          id: 'hours',
+          tag: 'الساعات والموقع',
+          tagTone: 'default',
+          title: 'مفتوح يوميًا 11:00 ص – 11:00 م',
+          body: 'حي حطين، الرياض · استلام الغداء من 11:00 ص · حجز مسبق لصناديق نهاية الأسبوع.',
+          why: 'يكسب نافذة الغداء 11 ص–3 م بينما تكون المطاعم القريبة لا تزال مغلقة.',
+        },
       ],
     },
   },

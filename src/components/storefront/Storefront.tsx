@@ -1,9 +1,9 @@
 import { useState, type CSSProperties } from 'react'
-import { DIR, LOCALE } from '../../lib/locale'
+import { LOCALE } from '../../lib/locale'
 import { BurgersView } from './BurgersView'
 import { CafeView } from './CafeView'
 import { CantinaView } from './CantinaView'
-import { COPY } from './data'
+import { getStorefrontCopy } from './data'
 import { IconBag, IconRotate } from './icons'
 import { CafeTipStage, ConfirmedStage, OrderPanel } from './OrderPanel'
 import { STOREFRONT_CSS, THEME_TOKENS } from './styles'
@@ -30,14 +30,23 @@ export function themeFor(what: string): StorefrontTheme {
   return 'cafe'
 }
 
-function StorefrontInner({ theme, business, owner, compact = false }: StorefrontProps) {
+function StorefrontInner({
+  theme,
+  business,
+  owner,
+  compact = false,
+  locale = LOCALE,
+  mobile = false,
+}: StorefrontProps) {
   const [items, setItems] = useState<OrderLineItem[]>([])
   const [stage, setStage] = useState<CheckoutStage>('ordering')
   const [tipPercent, setTipPercent] = useState<TipPercent | null>(null)
   const [orderNumber, setOrderNumber] = useState(42)
 
+  const copy = getStorefrontCopy(locale)
+  const dir: 'rtl' | 'ltr' = locale === 'ar' ? 'rtl' : 'ltr'
   const tokens = THEME_TOKENS[theme]
-  const themeCopy = COPY.themes[theme]
+  const themeCopy = copy.themes[theme]
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0)
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0)
 
@@ -106,7 +115,7 @@ function StorefrontInner({ theme, business, owner, compact = false }: Storefront
     '--sf-text-muted': tokens.textMuted,
     '--sf-success': tokens.success,
     '--sf-font':
-      LOCALE === 'ar'
+      locale === 'ar'
         ? "'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif"
         : "'IBM Plex Sans',system-ui,sans-serif",
   } as CSSProperties
@@ -114,9 +123,11 @@ function StorefrontInner({ theme, business, owner, compact = false }: Storefront
   return (
     <div
       className="sf-root"
-      dir={DIR}
+      lang={locale}
+      dir={dir}
       data-theme={theme}
       data-compact={compact ? 'true' : 'false'}
+      data-mobile={mobile ? 'true' : 'false'}
       style={rootStyle}
     >
       <style>{STOREFRONT_CSS}</style>
@@ -140,7 +151,7 @@ function StorefrontInner({ theme, business, owner, compact = false }: Storefront
               </span>
               <button type="button" className="sf-pill-btn" onClick={resetOrder}>
                 <IconRotate size={11} />
-                <span>{COPY.ui.clear}</span>
+                <span>{copy.ui.clear}</span>
               </button>
             </>
           )}
@@ -151,7 +162,7 @@ function StorefrontInner({ theme, business, owner, compact = false }: Storefront
       {stage === 'ordering' && (
         <section className="sf-hero">
           {owner && owner.trim() && (
-            <span className="sf-greeting">{COPY.greeting(owner.trim())}</span>
+            <span className="sf-greeting">{copy.greeting(owner.trim())}</span>
           )}
           <h1 className="sf-hero-title">{themeCopy.heroTitle}</h1>
           <p className="sf-hero-sub">{themeCopy.heroSub}</p>
@@ -163,6 +174,7 @@ function StorefrontInner({ theme, business, owner, compact = false }: Storefront
         {stage === 'tip' ? (
           <CafeTipStage
             subtotal={subtotal}
+            locale={locale}
             onSelectTip={handleSelectTip}
             onBack={() => setStage('ordering')}
           />
@@ -173,20 +185,22 @@ function StorefrontInner({ theme, business, owner, compact = false }: Storefront
             items={items}
             subtotal={subtotal}
             tipPercent={tipPercent}
+            locale={locale}
             onReset={resetOrder}
           />
         ) : (
           <div className="sf-layout">
             <div>
-              {theme === 'burgers' && <BurgersView onAddLine={addLine} compact={compact} />}
-              {theme === 'cafe' && <CafeView onAddLine={addLine} compact={compact} />}
-              {theme === 'cantina' && <CantinaView onAddLine={addLine} compact={compact} />}
+              {theme === 'burgers' && <BurgersView onAddLine={addLine} compact={compact} locale={locale} />}
+              {theme === 'cafe' && <CafeView onAddLine={addLine} compact={compact} locale={locale} />}
+              {theme === 'cantina' && <CantinaView onAddLine={addLine} compact={compact} locale={locale} />}
             </div>
 
             <OrderPanel
               theme={theme}
               items={items}
               subtotal={subtotal}
+              locale={locale}
               onIncrement={incrementLine}
               onDecrement={decrementLine}
               onRemove={removeLine}

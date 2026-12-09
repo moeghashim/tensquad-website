@@ -10,15 +10,22 @@ import {
   ChatLog,
   ChatStep,
   ChatWorking,
+  CompetitorMap,
+  HoursGrid,
+  StageTrack,
   StatTile,
+  WebsiteBuildFrame,
+  type WebsiteBuildDevice,
+  type WebsiteBuildSection,
+  type WebsiteBuildSectionState,
 } from '@tensquads/ui/react'
 import { Squadmate } from '@tensquads/ui/squadmates'
-import { DIR, LOCALE } from '../../lib/locale'
+import { DIR, LOCALE, type Locale } from '../../lib/locale'
 import { Storefront, themeFor, type StorefrontTheme } from '../storefront/Storefront'
 import { copy, type AgentId, type AnswerMap, type ModeId } from './data'
 import { TeamPanel } from './parts'
 import { SIM_AR } from './sim.ar'
-import { SIM_EN, type SimCopy } from './sim.en'
+import { SIM_EN, type SimCopy, type SimStageId } from './sim.en'
 
 const simCopy: SimCopy = LOCALE === 'ar' ? SIM_AR : SIM_EN
 
@@ -38,6 +45,12 @@ function deriveSlug(owner: string, theme: StorefrontTheme): string {
   const suffix = theme === 'burgers' ? 'burgers' : theme === 'cantina' ? 'cantina' : 'cafe'
   if (ascii && ascii.length >= 2) return `${ascii}-${suffix}`
   return `my-${suffix}`
+}
+
+function resolveSectionState(index: number, completedCount: number): WebsiteBuildSectionState {
+  if (index < completedCount) return 'done'
+  if (index === completedCount) return 'building'
+  return 'queued'
 }
 
 const SQUAD_LOCALE = LOCALE === 'ar' ? 'ar' : 'en'
@@ -112,15 +125,27 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
   const [rCount, setRCount] = useState(0)
   const [pCount, setPCount] = useState(0)
   const [bCount, setBCount] = useState(0)
+
+  // Research map host-controlled selection
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(() => data.mapPlaces[0]?.id ?? null)
+
+  // WebsiteBuildFrame controls
+  const [device, setDevice] = useState<WebsiteBuildDevice>('desktop')
+  const [frameLocale, setFrameLocale] = useState<Locale>(LOCALE)
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
   const [fullScreen, setFullScreen] = useState(false)
 
   const openBtnRef = useRef<HTMLButtonElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const wasFullScreen = useRef(false)
 
+  useEffect(() => {
+    setSelectedPlaceId(data.mapPlaces[0]?.id ?? null)
+  }, [data.mapPlaces])
+
   const rTotal = data.researchSteps.length + 1 // steps + findings
   const pTotal = data.plan.length + 1 // 4 weeks + mode line
-  const bTotal = data.buildSteps.length + 1 // 5 build steps + storefront preview
+  const bTotal = data.buildSections.length // 4 sections animated queued -> building -> done
 
   const rDone = rCount >= rTotal
   const pDone = pCount >= pTotal
@@ -147,10 +172,10 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
     return () => clearTimeout(id)
   }, [phase, bCount, bDone, bTotal])
 
-  // Notify parent when Phase C preview is ready (widens desktop layout)
+  // Notify parent when Phase C WebsiteBuildFrame is visible (widens desktop layout)
   useEffect(() => {
-    onPreviewVisible?.(phase === 2 && bDone)
-  }, [phase, bDone, onPreviewVisible])
+    onPreviewVisible?.(phase === 2)
+  }, [phase, onPreviewVisible])
 
   // Notify parent to keep transcript scrolled as steps appear
   useEffect(() => {
@@ -191,11 +216,60 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
 
   const goBuild = () => {
     setPhase(2)
-    setBCount(1)
+    setBCount(0)
   }
 
-  const buildCompletedSteps = Math.min(bCount, data.buildSteps.length)
-  const buildPct = Math.round((buildCompletedSteps / data.buildSteps.length) * 100)
+  // StageTrack advances across phases: research (done) -> website (planning/running) -> orders (ready)
+  const activeStageId: SimStageId =
+    phase === 1
+      ? pDone
+        ? 'website'
+        : 'research'
+      : bDone
+        ? 'orders'
+        : 'website'
+
+  const activeStageState =
+    phase === 2 && !bDone ? 'running' : phase === 1 && !pDone ? 'done' : 'planning'
+
+  // Bilingual preview inside WebsiteBuildFrame responds to frameLocale
+  const frameSimCopy: SimCopy = frameLocale === 'ar' ? SIM_AR : SIM_EN
+  const frameData = frameSimCopy.themes[theme]
+  const frameBusinessName = useMemo(
+    () => frameSimCopy.deriveBusinessName(owner, theme),
+    [frameSimCopy, owner, theme],
+  )
+
+  const frameSections: WebsiteBuildSection[] = useMemo(
+    () =>
+      frameData.buildSections.map((section, index) => {
+        const state = resolveSectionState(index, bCount)
+        return {
+          id: section.id,
+          tag: section.tag,
+          tagTone: section.tagTone,
+          title: section.title,
+          body: section.body,
+          why: section.why,
+          state,
+          variant: section.variant,
+          children:
+            section.id === 'menu' && bDone ? (
+              <div onClick={(e) => e.stopPropagation()}>
+                <Storefront
+                  theme={theme}
+                  business={frameBusinessName}
+                  owner={owner}
+                  compact
+                  locale={frameLocale}
+                  mobile={device === 'mobile'}
+                />
+              </div>
+            ) : undefined,
+        }
+      }),
+    [frameData.buildSections, bCount, bDone, theme, frameBusinessName, owner, frameLocale, device],
+  )
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
@@ -252,6 +326,32 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
                 <Bars rows={data.competitors} style="ranked" caption={data.barsCaption} />
               </Card>
 
+              <Card title={data.mapTitle} subtitle={data.mapSubtitle}>
+                <CompetitorMap
+                  areaLabel={data.mapAreaLabel}
+                  radius={data.mapRadius}
+                  spot={{ position: { x: 50, y: 50 }, label: data.mapSpotLabel }}
+                  places={data.mapPlaces}
+                  selectedId={selectedPlaceId}
+                  onSelectedChange={(id) => {
+                    if (id) setSelectedPlaceId(id)
+                  }}
+                  locale={LOCALE}
+                />
+              </Card>
+
+              <Card title={data.hoursTitle} subtitle={data.hoursSubtitle}>
+                <HoursGrid
+                  caption={data.hoursCaption}
+                  startHour={data.hoursStart}
+                  endHour={data.hoursEnd}
+                  rows={data.hoursRows}
+                  highlightedRowId="your-spot"
+                  gap={data.hoursGap}
+                  locale={LOCALE}
+                />
+              </Card>
+
               <Card title={data.findingsTitle} variant="inset">
                 <ul
                   style={{
@@ -295,28 +395,45 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
           >
             <PetraLine text={simCopy.planIntro(businessName)} badge={simCopy.phaseBadges.plan} />
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {data.plan.slice(0, Math.min(pCount, data.plan.length)).map((item) => {
-                const [agentName] = copy.ag[item.agent]
-                return (
-                  <Card key={item.week} variant="inset" style={{ animation: 'ti-in .3s ease-out' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <StageTrack
+              title={simCopy.stageTrackTitle}
+              ownerTag={simCopy.stageOwnerTags[activeStageId]}
+              stages={simCopy.stages}
+              activeStageId={activeStageId}
+              activeState={activeStageState}
+              locale={LOCALE}
+            />
+
+            <Card title={simCopy.planDetailsTitle} variant="inset">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {data.plan.slice(0, Math.min(pCount, data.plan.length)).map((item) => {
+                  const [agentName] = copy.ag[item.agent]
+                  return (
+                    <div
+                      key={item.week}
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4,
+                        animation: 'ti-in .3s ease-out',
+                      }}
+                    >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <Badge tone="info">{item.week}</Badge>
                           <strong style={{ fontSize: 14, fontWeight: 600, color: '#0d0d0d' }}>{item.title}</strong>
                         </div>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500, color: '#5d5d5d' }}>
-                          <AgentGlyph id={item.agent} size={22} />
+                          <AgentGlyph id={item.agent} size={20} />
                           {agentName}
                         </span>
                       </div>
                       <p style={{ margin: 0, fontSize: 13.5, lineHeight: '20px', color: '#414141' }}>{item.desc}</p>
                     </div>
-                  </Card>
-                )
-              })}
-            </div>
+                  )
+                })}
+              </div>
+            </Card>
 
             {!pDone ? (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
@@ -326,7 +443,7 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
                 </Button>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, animation: 'ti-in .3s ease-out' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, animation: 'ti-in .35s ease-out' }}>
                 <div
                   style={{
                     fontSize: 14,
@@ -364,102 +481,40 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
           >
             <PetraLine text={simCopy.buildIntro(businessName)} badge={simCopy.phaseBadges.build} />
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {data.buildSteps.slice(0, Math.min(bCount + (bDone ? 0 : 1), data.buildSteps.length)).map((step, i) => {
-                const isDone = i < bCount
-                return (
-                  <ChatStep
-                    key={step.label}
-                    name={copy.ag.angkor[0]}
-                    glyph={<AgentGlyph id="angkor" />}
-                    status={isDone ? step.done : step.working}
-                    running={!isDone}
-                  />
-                )
-              })}
-            </div>
+            <WebsiteBuildFrame
+              address={previewUrl}
+              status={bDone ? 'ready' : 'building'}
+              agent="angkor"
+              device={device}
+              onDeviceChange={setDevice}
+              frameLocale={frameLocale}
+              onFrameLocaleChange={setFrameLocale}
+              selectedSectionId={selectedSectionId}
+              onSelectedSectionChange={setSelectedSectionId}
+              sections={frameSections}
+              locale={LOCALE}
+            />
 
             {!bDone ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <Bars
-                  style="progress"
-                  rows={[
-                    {
-                      label: simCopy.buildProgressLabel(buildCompletedSteps, data.buildSteps.length),
-                      value: Math.max(8, buildPct),
-                      display: `${buildPct}%`,
-                      tone: 'info',
-                    },
-                  ]}
-                />
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                  <ChatWorking label={simCopy.workingBuild} locale={LOCALE} />
-                  <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
-                    {simCopy.skip}
-                  </Button>
-                </div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                <ChatWorking label={simCopy.workingBuild} locale={LOCALE} />
+                <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
+                  {simCopy.skip}
+                </Button>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 22, animation: 'ti-in .35s ease-out' }}>
-                {/* Browser-style preview frame */}
-                <div
-                  style={{
-                    borderRadius: 16,
-                    border: '1px solid rgba(13,13,13,.1)',
-                    background: '#fff',
-                    overflow: 'hidden',
-                    boxShadow: '0 16px 40px -24px rgba(13,13,13,.18)',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: '10px 14px',
-                      background: '#f5f5f4',
-                      borderBottom: '1px solid rgba(13,13,13,.07)',
-                      flexWrap: 'wrap',
-                    }}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                  <Badge tone="success">{simCopy.previewReady(businessName)}</Badge>
+                  <Button
+                    ref={openBtnRef}
+                    variant="outline"
+                    size="sm"
+                    pill
+                    onClick={() => setFullScreen(true)}
                   >
-                    <div aria-hidden="true" style={{ display: 'inline-flex', gap: 6, flex: 'none' }}>
-                      <span style={{ width: 9, height: 9, borderRadius: 999, background: 'rgba(13,13,13,.16)' }} />
-                      <span style={{ width: 9, height: 9, borderRadius: 999, background: 'rgba(13,13,13,.16)' }} />
-                      <span style={{ width: 9, height: 9, borderRadius: 999, background: 'rgba(13,13,13,.16)' }} />
-                    </div>
-                    <div
-                      dir="ltr"
-                      style={{
-                        flex: '1 1 180px',
-                        minWidth: 0,
-                        background: '#fff',
-                        border: '1px solid rgba(13,13,13,.08)',
-                        borderRadius: 999,
-                        padding: '4px 12px',
-                        fontSize: 12,
-                        fontFamily: "'JetBrains Mono',monospace",
-                        color: '#5d5d5d',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        textAlign: 'center',
-                      }}
-                    >
-                      {previewUrl}
-                    </div>
-                    <Button
-                      ref={openBtnRef}
-                      variant="outline"
-                      size="sm"
-                      pill
-                      onClick={() => setFullScreen(true)}
-                    >
-                      {simCopy.openFullScreen}
-                    </Button>
-                  </div>
-                  <div style={{ width: '100%', overflowX: 'auto' }}>
-                    <Storefront theme={theme} business={businessName} owner={owner} compact />
-                  </div>
+                    {simCopy.openFullScreen}
+                  </Button>
                 </div>
 
                 {/* Final squad screen appended after the website */}
@@ -500,7 +555,7 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={businessName}
+          aria-label={frameBusinessName}
           dir={DIR}
           style={{
             position: 'fixed',
@@ -544,7 +599,13 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
             </Button>
           </div>
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-            <Storefront theme={theme} business={businessName} owner={owner} compact={false} />
+            <Storefront
+              theme={theme}
+              business={frameBusinessName}
+              owner={owner}
+              compact={false}
+              locale={frameLocale}
+            />
           </div>
         </div>
       ) : null}

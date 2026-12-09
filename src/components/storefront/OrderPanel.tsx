@@ -1,4 +1,5 @@
-import { COPY, TIP_OPTIONS, formatPrice } from './data'
+import { LOCALE, type Locale } from '../../lib/locale'
+import { TIP_OPTIONS, formatPrice, getStorefrontCopy } from './data'
 import { IconBag, IconCheckCircle, IconHeart, IconMinus, IconPlus, IconX } from './icons'
 import type { OrderLineItem, StorefrontTheme, TipPercent } from './types'
 
@@ -6,6 +7,7 @@ interface OrderPanelProps {
   theme: StorefrontTheme
   items: OrderLineItem[]
   subtotal: number
+  locale?: Locale
   onIncrement: (configKey: string) => void
   onDecrement: (configKey: string) => void
   onRemove: (configKey: string) => void
@@ -16,27 +18,29 @@ export function OrderPanel({
   theme,
   items,
   subtotal,
+  locale = LOCALE,
   onIncrement,
   onDecrement,
   onRemove,
   onCheckout,
 }: OrderPanelProps) {
+  const copy = getStorefrontCopy(locale)
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0)
 
   return (
-    <aside className="sf-order-panel" aria-label={COPY.ui.orderTitle}>
+    <aside className="sf-order-panel" aria-label={copy.ui.orderTitle}>
       <div className="sf-order-head">
         <h2 className="sf-order-title">
           <IconBag size={15} style={{ color: 'var(--sf-accent)' }} />
-          <span>{COPY.ui.orderTitle}</span>
+          <span>{copy.ui.orderTitle}</span>
         </h2>
         <span className="sf-mono" style={{ fontSize: 11.5, color: 'var(--sf-text-muted)' }}>
-          {COPY.ui.itemsCount(totalCount)}
+          {copy.ui.itemsCount(totalCount)}
         </span>
       </div>
 
       {items.length === 0 ? (
-        <div className="sf-order-empty">{COPY.ui.emptyOrder}</div>
+        <div className="sf-order-empty">{copy.ui.emptyOrder}</div>
       ) : (
         <div className="sf-order-list">
           {items.map((item) => (
@@ -54,12 +58,12 @@ export function OrderPanel({
               <div className="sf-order-right">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span className="sf-price sf-mono">
-                    {formatPrice(item.unitPrice * item.quantity)}
+                    {formatPrice(item.unitPrice * item.quantity, locale)}
                   </span>
                   <button
                     type="button"
                     className="sf-step-btn"
-                    aria-label={`${COPY.ui.removeItem}: ${item.title}`}
+                    aria-label={`${copy.ui.removeItem}: ${item.title}`}
                     onClick={() => onRemove(item.configKey)}
                   >
                     <IconX size={12} />
@@ -69,7 +73,7 @@ export function OrderPanel({
                   <button
                     type="button"
                     className="sf-step-btn"
-                    aria-label={`${COPY.ui.decreaseQty}: ${item.title}`}
+                    aria-label={`${copy.ui.decreaseQty}: ${item.title}`}
                     onClick={() => onDecrement(item.configKey)}
                   >
                     <IconMinus size={11} />
@@ -78,7 +82,7 @@ export function OrderPanel({
                   <button
                     type="button"
                     className="sf-step-btn"
-                    aria-label={`${COPY.ui.increaseQty}: ${item.title}`}
+                    aria-label={`${copy.ui.increaseQty}: ${item.title}`}
                     onClick={() => onIncrement(item.configKey)}
                   >
                     <IconPlus size={11} />
@@ -92,12 +96,12 @@ export function OrderPanel({
 
       <div className="sf-totals">
         <div className="sf-total-row">
-          <span>{COPY.ui.subtotal}</span>
-          <span className="sf-mono">{formatPrice(subtotal)}</span>
+          <span>{copy.ui.subtotal}</span>
+          <span className="sf-mono">{formatPrice(subtotal, locale)}</span>
         </div>
         <div className="sf-total-row sf-total-grand">
-          <span>{COPY.ui.total}</span>
-          <span className="sf-price sf-mono">{formatPrice(subtotal)}</span>
+          <span>{copy.ui.total}</span>
+          <span className="sf-price sf-mono">{formatPrice(subtotal, locale)}</span>
         </div>
       </div>
 
@@ -109,8 +113,8 @@ export function OrderPanel({
       >
         <IconCheckCircle size={15} />
         <span>
-          {theme === 'cafe' ? COPY.ui.continueToTip : COPY.ui.placeOrder}
-          {items.length > 0 ? ` · ${formatPrice(subtotal)}` : ''}
+          {theme === 'cafe' ? copy.ui.continueToTip : copy.ui.placeOrder}
+          {items.length > 0 ? ` · ${formatPrice(subtotal, locale)}` : ''}
         </span>
       </button>
     </aside>
@@ -119,13 +123,15 @@ export function OrderPanel({
 
 interface TipStageProps {
   subtotal: number
+  locale?: Locale
   onSelectTip: (pct: TipPercent) => void
   onBack: () => void
 }
 
-export function CafeTipStage({ subtotal, onSelectTip, onBack }: TipStageProps) {
+export function CafeTipStage({ subtotal, locale = LOCALE, onSelectTip, onBack }: TipStageProps) {
+  const copy = getStorefrontCopy(locale)
   return (
-    <section className="sf-stage-card" aria-label={COPY.ui.tipHeading} style={{ textAlign: 'center' }}>
+    <section className="sf-stage-card" aria-label={copy.ui.tipHeading} style={{ textAlign: 'center' }}>
       <div
         style={{
           width: 48,
@@ -142,9 +148,9 @@ export function CafeTipStage({ subtotal, onSelectTip, onBack }: TipStageProps) {
       >
         <IconHeart size={22} />
       </div>
-      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>{COPY.ui.tipHeading}</h2>
+      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>{copy.ui.tipHeading}</h2>
       <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--sf-text-secondary)' }}>
-        {COPY.ui.tipSub}
+        {copy.ui.tipSub}
       </p>
 
       <div className="sf-tip-grid">
@@ -159,10 +165,10 @@ export function CafeTipStage({ subtotal, onSelectTip, onBack }: TipStageProps) {
               onClick={() => onSelectTip(pct)}
             >
               <div style={{ fontSize: 17, fontWeight: 600 }}>
-                {pct === 0 ? COPY.ui.noTip : `${pct}%`}
+                {pct === 0 ? copy.ui.noTip : `${pct}%`}
               </div>
               <div className="sf-mono" style={{ fontSize: 11.5, color: 'var(--sf-text-muted)', marginTop: 3 }}>
-                {pct === 0 ? formatPrice(0) : `+${formatPrice(tipAmt)}`}
+                {pct === 0 ? formatPrice(0, locale) : `+${formatPrice(tipAmt, locale)}`}
               </div>
             </button>
           )
@@ -170,11 +176,11 @@ export function CafeTipStage({ subtotal, onSelectTip, onBack }: TipStageProps) {
       </div>
 
       <div style={{ fontSize: 12, color: 'var(--sf-text-muted)', marginBottom: 12 }}>
-        {COPY.ui.subtotal}: <span className="sf-mono" style={{ color: 'var(--sf-text)' }}>{formatPrice(subtotal)}</span>
+        {copy.ui.subtotal}: <span className="sf-mono" style={{ color: 'var(--sf-text)' }}>{formatPrice(subtotal, locale)}</span>
       </div>
 
       <button type="button" className="sf-secondary-btn" onClick={onBack}>
-        {COPY.ui.backToOrder}
+        {copy.ui.backToOrder}
       </button>
     </section>
   )
@@ -186,6 +192,7 @@ interface ConfirmedStageProps {
   items: OrderLineItem[]
   subtotal: number
   tipPercent: TipPercent | null
+  locale?: Locale
   onReset: () => void
 }
 
@@ -195,23 +202,25 @@ export function ConfirmedStage({
   items,
   subtotal,
   tipPercent,
+  locale = LOCALE,
   onReset,
 }: ConfirmedStageProps) {
+  const copy = getStorefrontCopy(locale)
   const tipAmt = theme === 'cafe' && tipPercent ? subtotal * (tipPercent / 100) : 0
   const grandTotal = subtotal + tipAmt
 
   return (
-    <section className="sf-stage-card" aria-label={COPY.ui.orderConfirmed(orderNumber)}>
+    <section className="sf-stage-card" aria-label={copy.ui.orderConfirmed(orderNumber)}>
       <div className="sf-confirm-head">
         <div className="sf-confirm-icon">
           <IconCheckCircle size={22} />
         </div>
         <div>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
-            {COPY.ui.orderConfirmed(orderNumber)}
+            {copy.ui.orderConfirmed(orderNumber)}
           </h2>
           <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--sf-text-secondary)' }}>
-            {COPY.themes[theme].confirmSub}
+            {copy.themes[theme].confirmSub}
           </p>
         </div>
       </div>
@@ -226,7 +235,7 @@ export function ConfirmedStage({
               {item.subtitle && <div className="sf-order-sub">{item.subtitle}</div>}
             </div>
             <span className="sf-mono" style={{ fontSize: 12.5, color: 'var(--sf-text-secondary)' }}>
-              {formatPrice(item.unitPrice * item.quantity)}
+              {formatPrice(item.unitPrice * item.quantity, locale)}
             </span>
           </div>
         ))}
@@ -236,23 +245,23 @@ export function ConfirmedStage({
         {theme === 'cafe' && (
           <>
             <div className="sf-total-row">
-              <span>{COPY.ui.subtotal}</span>
-              <span className="sf-mono">{formatPrice(subtotal)}</span>
+              <span>{copy.ui.subtotal}</span>
+              <span className="sf-mono">{formatPrice(subtotal, locale)}</span>
             </div>
             <div className="sf-total-row" style={{ color: 'var(--sf-accent)' }}>
-              <span>{COPY.ui.baristaTip(tipPercent ?? 0)}</span>
-              <span className="sf-mono">{formatPrice(tipAmt)}</span>
+              <span>{copy.ui.baristaTip(tipPercent ?? 0)}</span>
+              <span className="sf-mono">{formatPrice(tipAmt, locale)}</span>
             </div>
           </>
         )}
         <div className="sf-total-row sf-total-grand">
-          <span>{COPY.ui.total}</span>
-          <span className="sf-price sf-mono">{formatPrice(grandTotal)}</span>
+          <span>{copy.ui.total}</span>
+          <span className="sf-price sf-mono">{formatPrice(grandTotal, locale)}</span>
         </div>
       </div>
 
       <button type="button" className="sf-checkout-btn" onClick={onReset}>
-        {COPY.ui.startNewOrder}
+        {copy.ui.startNewOrder}
       </button>
     </section>
   )

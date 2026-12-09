@@ -1,4 +1,4 @@
-import { LOCALE } from '../../lib/locale'
+import { LOCALE, type Locale } from '../../lib/locale'
 import type {
   AllergenId,
   BunStyle,
@@ -62,8 +62,8 @@ export const DIETARY_RULE_LIST: DietaryRuleId[] = [
 export const MEXICAN_SPICE_OPTIONS: MexicanSpice[] = ['mild', 'medium', 'spicy']
 
 /** Consistent currency formatter: USD ($) for EN, SAR (ر.س) for AR. */
-export function formatPrice(amountUsd: number): string {
-  if (LOCALE === 'ar') {
+export function formatPrice(amountUsd: number, locale: Locale = LOCALE): string {
+  if (locale === 'ar') {
     // Whole riyals: menus in riyals are priced in round numbers.
     const sar = Math.round(amountUsd * 3.75)
     return `${sar} ر.س`
@@ -1534,13 +1534,18 @@ const AR_COPY: StorefrontCopy = {
   ],
 }
 
+export function getStorefrontCopy(locale: Locale = LOCALE): StorefrontCopy {
+  return locale === 'ar' ? AR_COPY : EN_COPY
+}
+
 export const COPY: StorefrontCopy = LOCALE === 'ar' ? AR_COPY : EN_COPY
 
 export function getDishExclusionReasons(
   dish: MexicanDish,
   dietaryRules: DietaryRuleId[],
+  locale: Locale = LOCALE,
 ): string[] {
-  const ex = COPY.cantinaLabels.exclusions
+  const ex = getStorefrontCopy(locale).cantinaLabels.exclusions
   const reasons: string[] = []
   if (dietaryRules.includes('halal')) {
     if (dish.containsPork) reasons.push(ex.containsPork)
