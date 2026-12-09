@@ -6,13 +6,13 @@ export const BRAND = LOCALE === 'ar' ? 'بنّاء' : 'tensquads'
 export const BRAND_TITLE = BRAND
 
 // Logo per build: a mark, then the name.
-// English: the "Ten · Pure" mark (Petra's capsule as the 1, the round table as the 0), 72x64, then the name as text.
+// English: the Signal lockup (brand v2, D55): a coral figure in a ring, then lowercase "tensquads", one SVG at 475x112.
 // Arabic: the brick ب tile (the letter laid in bricks, its dot the coral brick), then بنّاء in El Messiri as an
 // outlined wordmark (word.scale sets its height relative to the mark).
 export const LOGO =
   LOCALE === 'ar'
     ? { src: '/logo/bannaa-icon.svg', ratio: 1, word: { src: '/logo/bannaa-word.svg', ratio: 1464 / 1294, scale: 1.25 } }
-    : { src: '/logo/wordmark.svg', ratio: 281.2 / 64, word: null }
+    : { src: '/logo/wordmark.svg', ratio: 475 / 112, word: null }
 export const FAVICON = LOCALE === 'ar' ? '/logo/bannaa-icon.svg' : '/logo/favicon.svg'
 /** PNG fallback and home-screen icon. The Arabic brand has no raster set yet. */
 export const FAVICON_PNG = LOCALE === 'ar' ? null : '/logo/favicon-32.png'
