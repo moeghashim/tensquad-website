@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
-import { ALL, TILTS, mascot } from './agents'
+import { portraitSources } from '../../lib/portraits'
+import { ALL, TILTS } from './agents'
 import { agentText, useHome } from './context'
 import { MONO } from './ui'
 
@@ -14,7 +15,7 @@ export function Squad() {
             style={{
               margin: 0,
               fontSize: 'clamp(40px,6.4vw,84px)',
-              fontWeight: 700,
+              fontWeight: 600,
               lineHeight: lh(1.04, 1.35),
               letterSpacing: ls('-0.035em'),
             }}
@@ -29,30 +30,42 @@ export function Squad() {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(138px,1fr))', gap: '36px 16px' }}>
-          {tiles.map((a) => (
-            <div key={a.slug} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
-              <div
-                role="img"
-                aria-label={a.name}
-                className="hm-tile"
-                style={
-                  {
-                    width: 120,
-                    height: 120,
-                    borderRadius: 30,
-                    boxShadow: '0 14px 28px rgba(13,13,13,.1)',
-                    marginBottom: 12,
-                    background: `${a.light} url(${mascot(a.slug)}) center bottom / auto 84% no-repeat`,
-                    '--tilt': a.tilt,
-                  } as CSSProperties
-                }
-              />
-              <span style={{ fontSize: 20, lineHeight: '26px', fontWeight: 600, color: '#0d0d0d' }}>{a.name}</span>
-              <span style={{ fontFamily: MONO, fontSize: 12, lineHeight: '18px', color: '#5d5d5d' }}>
-                {a.role}
-              </span>
-            </div>
-          ))}
+          {tiles.map((a) => {
+            const portrait = portraitSources(a.slug, 'full')
+            return (
+              <div key={a.slug} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
+                <div
+                  className="hm-tile"
+                  style={
+                    {
+                      width: 120,
+                      height: 120,
+                      borderRadius: 30,
+                      boxShadow: '0 14px 28px rgba(13,13,13,.1)',
+                      marginBottom: 12,
+                      background: a.light,
+                      display: 'flex',
+                      alignItems: 'flex-end',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                      '--tilt': a.tilt,
+                    } as CSSProperties
+                  }
+                >
+                  <img
+                    src={portrait.src}
+                    srcSet={portrait.srcSet}
+                    alt={a.name}
+                    style={{ height: '84%', width: 'auto', display: 'block', objectFit: 'contain' }}
+                  />
+                </div>
+                <span style={{ fontSize: 20, lineHeight: '26px', fontWeight: 600, color: '#0d0d0d' }}>{a.name}</span>
+                <span style={{ fontFamily: MONO, fontSize: 12, lineHeight: '18px', color: '#5d5d5d' }}>
+                  {a.role}
+                </span>
+              </div>
+            )
+          })}
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 16 }}>
@@ -91,7 +104,7 @@ export function Squad() {
                 style={{
                   marginTop: 'auto',
                   fontSize: 'clamp(20px,2.2vw,30px)',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: '#0d0d0d',
                   lineHeight: lh(1.12, 1.4),
                   letterSpacing: ls('-0.03em'),

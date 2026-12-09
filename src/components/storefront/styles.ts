@@ -151,7 +151,7 @@ export const STOREFRONT_CSS = `
 }
 .sf-brand {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--sf-text);
   margin: 0;
@@ -232,7 +232,7 @@ export const STOREFRONT_CSS = `
 .sf-hero-title {
   margin: 0;
   font-size: clamp(24px, 3.6vw, 38px);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.15;
   color: var(--sf-text);
@@ -633,7 +633,7 @@ export const STOREFRONT_CSS = `
 .sf-section-label {
   margin: 18px 0 8px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--sf-accent-gold);
@@ -711,7 +711,7 @@ export const STOREFRONT_CSS = `
 .sf-order-title {
   margin: 0;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--sf-text);
   display: inline-flex;
   align-items: center;
@@ -809,7 +809,7 @@ export const STOREFRONT_CSS = `
 }
 .sf-total-grand {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--sf-text);
   padding-top: 6px;
   border-top: 1px solid var(--sf-border);
@@ -825,7 +825,7 @@ export const STOREFRONT_CSS = `
   background: var(--sf-accent);
   color: var(--sf-accent-text);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;

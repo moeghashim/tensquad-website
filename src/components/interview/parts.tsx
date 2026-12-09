@@ -2,9 +2,13 @@
 // flow (Interview.tsx) and the OpenUI renderers (openui-library.tsx), so the
 // live layer keeps the exact design styles. No window access during render.
 import { createContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { DIR } from '../../lib/locale'
-import { LIGHT, RING, copy as localeCopy, mascotSrc, type AgentId, type Copy } from './data'
+import { Squadmate } from '@tensquads/ui/squadmates'
+import { DIR, LOCALE } from '../../lib/locale'
+import { portraitSources } from '../../lib/portraits'
+import { RING, copy as localeCopy, type AgentId, type Copy } from './data'
 import { BRAND, LOGO, LOGO_ALT, logoSize, wordSize } from '../../lib/brand'
+
+const SQUAD_LOCALE = LOCALE === 'ar' ? 'ar' : 'en'
 
 // Runs after DOM mutations on the client; a no-op effect on the server.
 export const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
@@ -77,6 +81,8 @@ const INTERVIEW_CSS = `
 .ti-chip:hover{background:rgba(13,13,13,.11);box-shadow:inset 0 0 0 1px rgba(13,13,13,.1)}
 .ti-chip[data-selected="true"]{background:#181818;color:#fff;box-shadow:inset 0 0 0 1px #181818}
 .ti-chip[data-selected="true"]:hover{background:#000}
+.ti-input{font-size:17px}
+@media (pointer: coarse){.ti-input{font-size:16px}}
 @media (max-width:899px){
   .ti-main{padding:8px 16px 32px}
   .ti-layout{flex-direction:column;gap:12px}
@@ -158,7 +164,7 @@ export function Frame({
         boxSizing: 'border-box',
         background: '#f4f4f3',
         color: '#282828',
-        fontFamily: DIR === 'rtl' ? "'IBM Plex Sans Arabic',Inter,system-ui,sans-serif" : 'Inter,system-ui,sans-serif',
+        fontFamily: DIR === 'rtl' ? "'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif" : "'IBM Plex Sans',system-ui,sans-serif",
         fontSize: 15,
         lineHeight: '22px',
         display: 'flex',
@@ -211,15 +217,9 @@ export function Frame({
               />
             </div>
             <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span
-                style={{
-                  width: 44,
-                  height: 44,
-                  flex: 'none',
-                  borderRadius: 12,
-                  background: `#FBD8D0 url(${mascotSrc('petra')}) center bottom / auto 40px no-repeat`,
-                }}
-              />
+              <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+                <Squadmate agent="petra" state="idle" size={44} locale={SQUAD_LOCALE} />
+              </span>
               <span style={{ fontSize: 13, color: '#5d5d5d' }}>
                 <strong style={{ color: '#0d0d0d', fontWeight: 600 }}>{copy.petra}</strong> · {copy.master}
               </span>
@@ -306,7 +306,9 @@ export function History({ items }: { items: Array<{ q: string; a: string }> }) {
         <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500, color: '#5d5d5d' }}>
-              <img src={mascotSrc('petra')} alt="" width={16} height={20} style={{ objectFit: 'contain' }} />
+              <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+                <Squadmate agent="petra" state="idle" size={20} locale={SQUAD_LOCALE} />
+              </span>
               {localeCopy.petra}
             </span>
             <span
@@ -469,6 +471,7 @@ export function TextField({
         }}
       >
         <input
+          className="ti-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
@@ -481,7 +484,6 @@ export function TextField({
             minWidth: 0,
             border: 0,
             background: 'transparent',
-            fontSize: 17,
             lineHeight: '26px',
             color: '#0d0d0d',
             padding: '8px 0',
@@ -545,15 +547,9 @@ export function TeamPanel({
                 borderTop: i ? '1px solid rgba(13,13,13,.06)' : '0',
               }}
             >
-              <span
-                style={{
-                  width: 40,
-                  height: 40,
-                  flex: 'none',
-                  borderRadius: 10,
-                  background: `${LIGHT[id]} url(${mascotSrc(id)}) center bottom / auto 36px no-repeat`,
-                }}
-              />
+              <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+                <Squadmate agent={id} state="idle" size={40} locale={SQUAD_LOCALE} />
+              </span>
               <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 15, fontWeight: 600, color: '#0d0d0d' }}>{name}</span>
@@ -588,21 +584,19 @@ export function TableBar({ squad, copy }: { squad: AgentId[]; copy: Copy }) {
         {joined.map((id, i) => (
           <span
             key={id}
-            role="img"
-            aria-label={copy.ag[id][0]}
             title={copy.ag[id][0]}
             style={{
-              width: 28,
-              height: 28,
+              display: 'inline-flex',
               flex: 'none',
               borderRadius: 999,
-              background: `${LIGHT[id]} url(${mascotSrc(id)}) center bottom / auto 24px no-repeat`,
               boxShadow: '0 0 0 2px #fff',
               marginInlineStart: i ? -6 : 0,
               position: 'relative',
               zIndex: i === 0 ? 20 : i,
             }}
-          />
+          >
+            <Squadmate agent={id} state="idle" size={28} locale={SQUAD_LOCALE} />
+          </span>
         ))}
       </div>
       <span
@@ -640,24 +634,31 @@ export function SeatRing({ squad, copy }: { squad: AgentId[]; copy: Copy }) {
           boxShadow: '0 0 0 1px rgba(13,13,13,.05), 0 30px 70px -36px rgba(13,13,13,.18)',
         }}
       />
-      <img
-        src={mascotSrc('petra')}
-        alt=""
-        style={{ position: 'absolute', left: '36%', top: '32%', width: '28%', animation: 'ti-bob 2.6s ease-in-out infinite' }}
-      />
+      {(() => {
+        const petraPortrait = portraitSources('petra', 'full')
+        return (
+          <img
+            src={petraPortrait.src}
+            srcSet={petraPortrait.srcSet}
+            alt=""
+            style={{ position: 'absolute', left: '36%', top: '32%', width: '28%', animation: 'ti-bob 2.6s ease-in-out infinite' }}
+          />
+        )
+      })()}
       {RING.map((id, i) => {
         const ang = ((-75 + 30 * i) * Math.PI) / 180
         const on = squad.includes(id)
         const x = 50 + 40 * Math.cos(ang)
         const y = 50 + 40 * Math.sin(ang)
         const topHalf = y < 50
+        const seatPortrait = portraitSources(id, 'full')
         return (
           <div
             key={id}
             style={{
               position: 'absolute',
               width: '12%',
-              aspectRatio: '300 / 370',
+              aspectRatio: '320 / 396',
               transform: 'translate(-50%,-50%)',
               left: `${x}%`,
               top: `${y}%`,
@@ -677,14 +678,17 @@ export function SeatRing({ squad, copy }: { squad: AgentId[]; copy: Copy }) {
                 opacity: on ? 0 : 1,
               }}
             />
-            <div
-              role="img"
-              aria-label={copy.ag[id][0]}
+            <img
+              src={seatPortrait.src}
+              srcSet={seatPortrait.srcSet}
+              alt={copy.ag[id][0]}
               style={{
                 position: 'absolute',
                 inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
                 transition: 'transform .6s cubic-bezier(.3,1.5,.5,1), opacity .4s',
-                background: `url(${mascotSrc(id)}) center / contain no-repeat`,
                 transform: on ? 'scale(1)' : 'scale(.3)',
                 opacity: on ? 1 : 0,
               }}

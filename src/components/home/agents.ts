@@ -1,8 +1,10 @@
 // Static mascot data for the round table. Colors and slugs are identical in both locales;
 // names, roles and job copy come from copy.ts.
+import type { AgentSlug } from '@tensquads/ui/schemas'
+import { portraitSources } from '../../lib/portraits'
 
 export interface AgentStyle {
-  slug: string
+  slug: AgentSlug
   light: string
   base: string
   deep: string
@@ -41,7 +43,7 @@ export const WORKER_POS: Position[] = WORKERS.map((_, i) => {
   return { x: 50 + 44 * Math.cos(ang), y: 50 + 44 * Math.sin(ang) }
 })
 
-export const mascot = (slug: string) => `/mascots/svg/${slug}.svg`
+export const mascot = (slug: AgentSlug | string) => portraitSources(slug, 'full').src
 
 // Squad tile tilt: [-3, 2, -2, 3, -1][index % 5] in the design.
 export const TILTS = [-3, 2, -2, 3, -1]

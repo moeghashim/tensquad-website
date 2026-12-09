@@ -12,9 +12,10 @@ import {
   ChatWorking,
   StatTile,
 } from '@tensquads/ui/react'
+import { Squadmate } from '@tensquads/ui/squadmates'
 import { DIR, LOCALE } from '../../lib/locale'
 import { Storefront, themeFor, type StorefrontTheme } from '../storefront/Storefront'
-import { LIGHT, copy, mascotSrc, type AgentId, type AnswerMap, type ModeId } from './data'
+import { copy, type AgentId, type AnswerMap, type ModeId } from './data'
 import { TeamPanel } from './parts'
 import { SIM_AR } from './sim.ar'
 import { SIM_EN, type SimCopy } from './sim.en'
@@ -39,19 +40,13 @@ function deriveSlug(owner: string, theme: StorefrontTheme): string {
   return `my-${suffix}`
 }
 
+const SQUAD_LOCALE = LOCALE === 'ar' ? 'ar' : 'en'
+
 function AgentGlyph({ id, size = 24 }: { id: AgentId; size?: number }) {
   return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: size,
-        height: size,
-        flex: 'none',
-        borderRadius: Math.round(size * 0.3),
-        background: `${LIGHT[id]} url(${mascotSrc(id)}) center bottom / auto ${Math.round(size * 0.88)}px no-repeat`,
-        display: 'inline-block',
-      }}
-    />
+    <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+      <Squadmate agent={id} state="idle" size={size} locale={SQUAD_LOCALE} />
+    </span>
   )
 }
 
@@ -60,7 +55,9 @@ function PetraLine({ text, badge }: { text: string; badge?: string }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-start' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: '#5d5d5d' }}>
-          <img src={mascotSrc('petra')} alt="" width={16} height={20} style={{ objectFit: 'contain' }} />
+          <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+            <Squadmate agent="petra" state="idle" size={20} locale={SQUAD_LOCALE} />
+          </span>
           {copy.petra}
         </span>
         {badge ? <Badge>{badge}</Badge> : null}

@@ -393,7 +393,7 @@ export function HeroScreens({ focus }: { focus: number }) {
               }}
             >
               <span style={{ fontSize: 12.5, fontWeight: 600, color: '#0d0d0d' }}>{s.zurich.total[0]}</span>
-              <span style={{ fontSize: 22, lineHeight: '26px', fontWeight: 700, color: '#0d0d0d' }}>{s.zurich.total[1]}</span>
+              <span style={{ fontSize: 22, lineHeight: '26px', fontWeight: 600, color: '#0d0d0d' }}>{s.zurich.total[1]}</span>
             </div>
           </WinBody>
         </Win>

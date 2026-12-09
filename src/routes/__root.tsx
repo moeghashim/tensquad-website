@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { SquadmatePortraits } from '@tensquads/ui/squadmates'
 import appCss from '../styles/app.css?url'
 import { copy } from '../components/home/copy'
 import { DIR, LOCALE } from '../lib/locale'
@@ -12,7 +13,9 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <SquadmatePortraits baseUrl="/squadmates/portraits">
+          {children}
+        </SquadmatePortraits>
         <Scripts />
       </body>
     </html>
@@ -31,11 +34,6 @@ export const Route = createRootRoute({
       { rel: 'icon', type: 'image/svg+xml', href: FAVICON },
       ...(FAVICON_PNG ? [{ rel: 'icon', type: 'image/png', sizes: '32x32', href: FAVICON_PNG }] : []),
       ...(TOUCH_ICON ? [{ rel: 'apple-touch-icon', href: TOUCH_ICON }] : []),
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap',
-      },
       { rel: 'stylesheet', href: appCss },
     ],
   }),

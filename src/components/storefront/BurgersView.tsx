@@ -346,7 +346,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                   <IconSparkles size={10} />
                   {reviewBuzz.hypeBadge}
                 </span>
-                <h2 id="sf-review-modal-title" style={{ margin: '6px 0 2px', fontSize: 19, fontWeight: 700 }}>
+                <h2 id="sf-review-modal-title" style={{ margin: '6px 0 2px', fontSize: 19, fontWeight: 600 }}>
                   {reviewBurger.name}
                 </h2>
                 <p style={{ margin: 0, fontSize: 12, color: 'var(--sf-text-secondary)' }}>
@@ -365,7 +365,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
 
             <div className="sf-stats-grid">
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--sf-accent)' }}>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--sf-accent)' }}>
                   ★ {reviewBuzz.rating.toFixed(1)}
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
@@ -373,7 +373,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                 </div>
               </div>
               <div style={{ borderInline: '1px solid var(--sf-border)' }}>
-                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--sf-success)' }}>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--sf-success)' }}>
                   {reviewBuzz.wouldOrderAgainPct}%
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
@@ -381,7 +381,7 @@ export function BurgersView({ onAddLine, compact }: BurgersViewProps) {
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--sf-text)' }}>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--sf-text)' }}>
                   {reviewBuzz.orderedToday}
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>

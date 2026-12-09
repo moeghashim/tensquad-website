@@ -2,6 +2,7 @@
 // Ported from design/Tensquads Interview.dc.html (copy, agents, squad rules).
 // Safe to import on the server (no DOM, no React).
 import { LOCALE } from '../../lib/locale'
+import { portraitSources } from '../../lib/portraits'
 import { AR } from './copy.ar'
 import { EN } from './copy.en'
 
@@ -163,7 +164,7 @@ export function union(a: readonly AgentId[], b: readonly AgentId[]): AgentId[] {
 }
 
 export function mascotSrc(id: AgentId | 'petra'): string {
-  return `/mascots/svg/${id}.svg`
+  return portraitSources(id, 'full').src
 }
 
 /**

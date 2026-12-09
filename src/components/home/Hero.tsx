@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
-import { ALL, MASTER, WORKERS, WORKER_POS, mascot, type AgentStyle } from './agents'
+import { portraitSources } from '../../lib/portraits'
+import { ALL, MASTER, WORKERS, WORKER_POS, type AgentStyle } from './agents'
 import { agentText, useHome } from './context'
 import { HeroScreens } from './HeroScreens'
 import { MONO } from './ui'
@@ -96,9 +97,11 @@ export function Hero() {
   const progressLabel = intro ? c.hero.planning : finished ? c.hero.allDone : c.hero.jobsDone(doneCount)
   const progressPct = `${Math.round((doneCount / N) * 100)}%`
 
+  const petraPortrait = portraitSources(MASTER.slug, 'full')
   const petraImg = (className: string, style?: CSSProperties) => (
     <img
-      src={mascot(MASTER.slug)}
+      src={petraPortrait.src}
+      srcSet={petraPortrait.srcSet}
       alt={`${petra.name}${c.hero.listSep}${petra.role}`}
       className={className}
       style={{ animation: 'ts-bob 2.6s ease-in-out .8s infinite, ts-rise .8s cubic-bezier(.2,.9,.25,1.2) backwards', ...style }}
@@ -163,6 +166,7 @@ export function Hero() {
               const dn = i < doneCount
               const p = WORKER_POS[i]
               const tx = agentText(c, a.slug)
+              const seatPortrait = portraitSources(a.slug, 'full')
               return (
                 <div
                   key={a.slug}
@@ -192,7 +196,8 @@ export function Hero() {
                     />
                   )}
                   <img
-                    src={mascot(a.slug)}
+                    src={seatPortrait.src}
+                    srcSet={seatPortrait.srcSet}
                     alt={`${tx.name}${c.hero.listSep}${tx.role}`}
                     style={{ position: 'relative', width: '100%', display: 'block', animation: `ts-bob ${on ? 0.7 : 3.2}s ease-in-out ${-i * 0.27}s infinite` }}
                   />
@@ -287,7 +292,18 @@ export function Hero() {
           <div className="hm-wrap" style={{ height: '100%' }}>
             <div className="hm-hero-grid" style={{ height: '100%' }}>
               <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
-                <img key={`fm${fs || 1}`} src={mascot(FV.slug)} alt="" style={{ height: 'clamp(96px,20vh,200px)', width: 'auto', display: 'block', animation: 'ts-pop .7s ease-out' }} />
+                {(() => {
+                  const focusPortrait = portraitSources(FV.slug, 'showcase')
+                  return (
+                    <img
+                      key={`fm${fs || 1}`}
+                      src={focusPortrait.src}
+                      srcSet={focusPortrait.srcSet}
+                      alt=""
+                      style={{ height: 'clamp(96px,20vh,200px)', width: 'auto', display: 'block', animation: 'ts-pop .7s ease-out' }}
+                    />
+                  )
+                })()}
                 <span
                   style={{
                     height: 28,
@@ -322,7 +338,7 @@ export function Hero() {
                   <span>·</span>
                   <span>{fText.role}</span>
                 </span>
-                <div style={{ fontSize: 'clamp(26px,3.6vw,46px)', fontWeight: 700, lineHeight: lh(1.1, 1.4), letterSpacing: ls('-0.03em'), textWrap: 'balance' }}>
+                <div style={{ fontSize: 'clamp(26px,3.6vw,46px)', fontWeight: 600, lineHeight: lh(1.1, 1.4), letterSpacing: ls('-0.03em'), textWrap: 'balance' }}>
                   <span style={{ color: '#8f8f8f' }}>{fH1}</span>
                   <br />
                   <span style={{ color: '#0d0d0d' }}>{fH2}</span>

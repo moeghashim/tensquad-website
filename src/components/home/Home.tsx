@@ -24,7 +24,7 @@ export function Home({ locale }: { locale: Locale }) {
           minHeight: '100vh',
           background: '#fcfcfc',
           color: '#282828',
-          fontFamily: isAr ? "'IBM Plex Sans Arabic',Inter,system-ui,sans-serif" : 'Inter,system-ui,sans-serif',
+          fontFamily: isAr ? "'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif" : "'IBM Plex Sans',system-ui,sans-serif",
           fontSize: 15,
           lineHeight: '22px',
           letterSpacing: isAr ? '0' : '-0.01em',

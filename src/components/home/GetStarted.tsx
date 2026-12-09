@@ -1,4 +1,5 @@
-import { ALL, mascot } from './agents'
+import { portraitSources } from '../../lib/portraits'
+import { ALL } from './agents'
 import { agentText, useHome } from './context'
 
 export function GetStarted() {
@@ -27,7 +28,7 @@ export function GetStarted() {
               maxWidth: 700,
               fontSize: 'clamp(32px,4vw,44px)',
               lineHeight: lh(1.14, 1.4),
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: ls('-0.03em'),
               textWrap: 'balance',
             }}
@@ -55,17 +56,21 @@ export function GetStarted() {
             }}
           >
             <div className="hm-gs-crowd">
-              {ALL.map((a, i) => (
-                <img
-                  key={a.slug}
-                  src={mascot(a.slug)}
-                  alt={agentText(c, a.slug).name}
-                  className="hm-gs-mascot"
-                  style={{
-                    animation: `ts-bob 2.4s ease-in-out ${-i * 0.18}s infinite`,
-                  }}
-                />
-              ))}
+              {ALL.map((a, i) => {
+                const portrait = portraitSources(a.slug, 'full')
+                return (
+                  <img
+                    key={a.slug}
+                    src={portrait.src}
+                    srcSet={portrait.srcSet}
+                    alt={agentText(c, a.slug).name}
+                    className="hm-gs-mascot"
+                    style={{
+                      animation: `ts-bob 2.4s ease-in-out ${-i * 0.18}s infinite`,
+                    }}
+                  />
+                )
+              })}
             </div>
           </div>
         </div>

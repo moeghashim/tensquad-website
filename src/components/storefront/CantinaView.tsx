@@ -300,10 +300,10 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                 draggable={false}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--sf-accent)' }}>
+                <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--sf-accent)' }}>
                   {COPY.ui.ingredientsTitle}
                 </div>
-                <h2 id="sf-ing-modal-title" style={{ margin: '4px 0 2px', fontSize: 19, fontWeight: 700 }}>
+                <h2 id="sf-ing-modal-title" style={{ margin: '4px 0 2px', fontSize: 19, fontWeight: 600 }}>
                   {inspectedDish.name}
                 </h2>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 12, color: 'var(--sf-text-secondary)' }}>
@@ -341,7 +341,7 @@ export function CantinaView({ onAddLine, compact }: CantinaViewProps) {
                       {ing.label}
                     </div>
                     {ing.alert && (
-                      <div style={{ fontSize: 10, fontWeight: 700, color: '#fca5a5' }}>
+                      <div style={{ fontSize: 10, fontWeight: 600, color: '#fca5a5' }}>
                         ⚠ {ing.alert}
                       </div>
                     )}

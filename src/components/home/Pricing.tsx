@@ -30,7 +30,7 @@ export function Pricing() {
               margin: '8px 0 0',
               fontSize: 'clamp(28px,4vw,40px)',
               lineHeight: lh(1.15, 1.4),
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: ls('-0.03em'),
               color: '#0d0d0d',
             }}
@@ -83,7 +83,7 @@ export function Pricing() {
                   <span style={{ fontSize: 17, fontWeight: 600 }}>{p.name}</span>
                 )}
                 <div>
-                  <span style={{ fontSize: 40, lineHeight: '44px', fontWeight: 700, letterSpacing: ls('-0.03em') }}>{p.price}</span>
+                  <span style={{ fontSize: 40, lineHeight: '44px', fontWeight: 600, letterSpacing: ls('-0.03em') }}>{p.price}</span>
                   <span style={{ fontSize: 14, color: muted }}>{c.pricing.perMonth}</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 14, lineHeight: '21px', color: muted }}>{p.blurb}</p>

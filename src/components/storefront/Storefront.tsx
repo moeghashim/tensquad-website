@@ -107,8 +107,8 @@ function StorefrontInner({ theme, business, owner, compact = false }: Storefront
     '--sf-success': tokens.success,
     '--sf-font':
       LOCALE === 'ar'
-        ? "'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif"
-        : "'Inter', system-ui, sans-serif",
+        ? "'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif"
+        : "'IBM Plex Sans',system-ui,sans-serif",
   } as CSSProperties
 
   return (

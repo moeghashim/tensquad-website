@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ALL, mascot } from './agents'
+import type { AgentSlug } from '@tensquads/ui/schemas'
+import { Squadmate } from '@tensquads/ui/squadmates'
+import { LOCALE } from '../../lib/locale'
 
 // Shared mockup primitives. Each one reproduces an inline-style pattern from the design verbatim.
 
@@ -236,17 +238,10 @@ export function InitialAvatar({ letter }: { letter: string }) {
 }
 
 export function MascotAvatar({ slug }: { slug: string }) {
-  const light = ALL.find((a) => a.slug === slug)?.light ?? '#ededed'
   return (
-    <span
-      style={{
-        width: 28,
-        height: 28,
-        flex: 'none',
-        borderRadius: 8,
-        background: `${light} url(${mascot(slug)}) center bottom / auto 25px no-repeat`,
-      }}
-    />
+    <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+      <Squadmate agent={slug as AgentSlug} state="idle" size={28} locale={LOCALE === 'ar' ? 'ar' : 'en'} />
+    </span>
   )
 }
 

@@ -142,7 +142,7 @@ export function CafeTipStage({ subtotal, onSelectTip, onBack }: TipStageProps) {
       >
         <IconHeart size={22} />
       </div>
-      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 700 }}>{COPY.ui.tipHeading}</h2>
+      <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>{COPY.ui.tipHeading}</h2>
       <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--sf-text-secondary)' }}>
         {COPY.ui.tipSub}
       </p>
@@ -158,7 +158,7 @@ export function CafeTipStage({ subtotal, onSelectTip, onBack }: TipStageProps) {
               data-featured={pct === 15 ? 'true' : 'false'}
               onClick={() => onSelectTip(pct)}
             >
-              <div style={{ fontSize: 17, fontWeight: 700 }}>
+              <div style={{ fontSize: 17, fontWeight: 600 }}>
                 {pct === 0 ? COPY.ui.noTip : `${pct}%`}
               </div>
               <div className="sf-mono" style={{ fontSize: 11.5, color: 'var(--sf-text-muted)', marginTop: 3 }}>
@@ -207,7 +207,7 @@ export function ConfirmedStage({
           <IconCheckCircle size={22} />
         </div>
         <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
             {COPY.ui.orderConfirmed(orderNumber)}
           </h2>
           <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--sf-text-secondary)' }}>

@@ -1,4 +1,5 @@
-import { mascot } from './agents'
+import { Squadmate } from '@tensquads/ui/squadmates'
+import { LOCALE } from '../../lib/locale'
 import { useHome } from './context'
 
 export function Control() {
@@ -13,7 +14,7 @@ export function Control() {
               margin: 0,
               fontSize: 'clamp(28px,4vw,40px)',
               lineHeight: lh(1.15, 1.4),
-              fontWeight: 700,
+              fontWeight: 600,
               letterSpacing: ls('-0.03em'),
               color: '#0d0d0d',
               textWrap: 'balance',
@@ -85,7 +86,9 @@ export function Control() {
             </div>
             <div style={{ borderRadius: 12, background: '#f9f9f9', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: '#5d5d5d' }}>
-                <img src={mascot('rio')} alt="" style={{ height: 28, width: 'auto' }} />
+                <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+                  <Squadmate agent="rio" state="idle" size={28} locale={LOCALE === 'ar' ? 'ar' : 'en'} />
+                </span>
                 {c.control.rio.who}
                 <span style={{ marginInlineStart: 'auto', fontWeight: 600, color: '#0d0d0d', fontSize: 14 }}>{c.control.rio.amount}</span>
               </div>
@@ -126,7 +129,9 @@ export function Control() {
             </div>
             <div style={{ borderRadius: 12, background: '#f9f9f9', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, color: '#5d5d5d' }}>
-                <img src={mascot('kyoto')} alt="" style={{ height: 28, width: 'auto' }} />
+                <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
+                  <Squadmate agent="kyoto" state="idle" size={28} locale={LOCALE === 'ar' ? 'ar' : 'en'} />
+                </span>
                 {c.control.kyoto.who}
                 <span style={{ marginInlineStart: 'auto', fontWeight: 600, color: '#0d0d0d', fontSize: 14 }}>{c.control.kyoto.amount}</span>
               </div>

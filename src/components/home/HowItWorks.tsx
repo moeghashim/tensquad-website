@@ -23,7 +23,7 @@ export function HowItWorks() {
                 margin: '8px 0 0',
                 fontSize: 'clamp(28px,4vw,40px)',
                 lineHeight: lh(1.15, 1.4),
-                fontWeight: 700,
+                fontWeight: 600,
                 letterSpacing: ls('-0.03em'),
                 color: '#0d0d0d',
               }}

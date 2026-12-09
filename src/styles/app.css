@@ -1,4 +1,5 @@
 @layer ui-sdk, tensquads;
+@import "@tensquads/ui/fonts.css";
 @import "@tensquads/ui/tokens.css";
 @import "@tensquads/ui/styles.css";
 
@@ -8,6 +9,7 @@ button,input{font-family:inherit}
 button{cursor:pointer}
 a:focus-visible,button:focus-visible{outline:2px solid #0169cc;outline-offset:2px}
 input:focus{outline:none}
+@media (pointer: coarse){input,textarea{font-size:16px}}
 @keyframes ts-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
 @keyframes ts-pk{from{left:var(--fx);top:var(--fy);opacity:1}85%{opacity:1}to{left:var(--tx);top:var(--ty);opacity:0}}
 @keyframes ts-dash{to{stroke-dashoffset:-12}}
@@ -75,7 +77,7 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
 .hm-inner{grid-area:1/1;position:relative;z-index:2;width:calc(var(--S) * .54);display:flex;flex-direction:column;align-items:center;text-align:center;gap:calc(var(--S) * .02)}
 .hm-petra-in{height:calc(var(--S) * .12);width:auto;display:block;margin-bottom:calc(var(--S) * -.005)}
 .hm-petra-table{display:none}
-.hm-h1{margin:0;font-size:clamp(32px,calc(var(--S) * .064),76px);font-weight:700;color:#0d0d0d;text-wrap:balance}
+.hm-h1{margin:0;font-size:clamp(32px,calc(var(--S) * .064),76px);font-weight:600;color:#0d0d0d;text-wrap:balance}
 .hm-ask{display:inline-flex;flex:none;width:max-content;align-items:center;gap:10px;max-width:calc(var(--S) * .7);box-sizing:border-box;padding-block:6px;padding-inline:6px 16px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(13,13,13,.07),0 10px 30px -10px rgba(13,13,13,.18);margin-top:calc(var(--S) * .008)}
 .hm-ask-tag{flex:none;height:26px;padding:0 10px;border-radius:999px;background:rgba(13,13,13,.06);color:#5d5d5d;font-size:12px;font-weight:500;display:inline-flex;align-items:center}
 .hm-ask-text{font-size:clamp(14px,calc(var(--S) * .02),17px);color:#0d0d0d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
