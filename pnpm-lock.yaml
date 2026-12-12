@@ -24,8 +24,8 @@ importers:
         specifier: ^1.169.5
         version: 1.169.5(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0))
       '@tensquads/ui':
-        specifier: github:moeghashim/tensquads-ui#339760936f0142307324009ef185dff90dc2b6ac
-        version: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/339760936f0142307324009ef185dff90dc2b6ac(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: github:moeghashim/tensquads-ui#1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e
+        version: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -900,15 +900,15 @@ packages:
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
 
-  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/339760936f0142307324009ef185dff90dc2b6ac':
-    resolution: {tarball: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/339760936f0142307324009ef185dff90dc2b6ac}
+  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e':
+    resolution: {tarball: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e}
     version: 0.1.0
     engines: {node: 26.x, pnpm: 10.x}
     hasBin: true
     peerDependencies:
       '@anthropic-ai/sdk': 1.10.0
-      react: '>=19.0.0 <20'
-      react-dom: '>=19.0.0 <20'
+      react: '>=19.2.0 <20'
+      react-dom: '>=19.2.0 <20'
     peerDependenciesMeta:
       '@anthropic-ai/sdk':
         optional: true
@@ -2344,7 +2344,7 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
-  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/339760936f0142307324009ef185dff90dc2b6ac(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@openuidev/lang-core': 1.1.1(zod@4.6.7)
       '@openuidev/react-lang': 1.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
