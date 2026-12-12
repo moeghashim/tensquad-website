@@ -1,9 +1,12 @@
 // English copy and deterministic data for the post-interview launch simulation.
 import type {
   BarsRow,
+  BarsTarget,
   CompetitorMapPlace,
   HoursGridGap,
   HoursGridRow,
+  InsightCardMetric,
+  ScatterPlotHighlight,
   StageTrackStage,
   StatTileProps,
   WebsiteBuildTagTone,
@@ -12,9 +15,31 @@ import type { StorefrontTheme } from '../storefront/Storefront'
 import type { AgentId } from './data'
 
 export interface SimStep {
+  id: string
   agent: AgentId
   working: string
   done: string
+  count?: number
+  countLabel?: string
+}
+
+export interface CompetitorMeta {
+  id: string
+  name: string
+  signature: string
+  price: number
+  priceDisplay: string
+  rating: number
+  reviews: number
+  hours: string
+}
+
+export interface SimInsight {
+  id: string
+  title: string
+  finding: string
+  metric?: InsightCardMetric
+  squadmate: AgentId
 }
 
 export interface PlanWeek {
@@ -42,7 +67,13 @@ export interface ThemeSimData {
   barsTitle: string
   barsSubtitle: string
   barsCaption: string
+  barsTarget: BarsTarget
   competitors: BarsRow[]
+  competitorMeta: CompetitorMeta[]
+  scatterTitle: string
+  scatterSubtitle: string
+  scatterXDomain: readonly [number, number]
+  scatterTarget: ScatterPlotHighlight
   mapTitle: string
   mapSubtitle: string
   mapAreaLabel: string
@@ -56,8 +87,10 @@ export interface ThemeSimData {
   hoursEnd: number
   hoursGap: HoursGridGap
   hoursRows: HoursGridRow[]
-  findingsTitle: string
-  findings: (kind: string, painLabel?: string) => string[]
+  reviewThemesSubtitle: string
+  reviewPraise: BarsRow[]
+  reviewComplaints: BarsRow[]
+  insights: (kind: string, painLabel?: string) => SimInsight[]
   plan: PlanWeek[]
   buildSections: BuildSectionSpec[]
 }
@@ -67,7 +100,21 @@ export interface SimCopy {
   skip: string
   continueToPlan: string
   continueToBuild: string
-  workingResearch: string
+  activityHeading: string
+  activitySubtitle: (area: string) => string
+  tableTitle: string
+  tableSubtitle: string
+  tableCaption: string
+  tableCols: { name: string; rating: string; price: string; hours: string }
+  scatterXLabel: string
+  scatterYLabel: string
+  reviewThemesTitle: string
+  reviewPraiseHeading: string
+  reviewComplaintsHeading: string
+  insightsTitle: string
+  insightsSubtitle: string
+  insightActionLabel: string
+  insightAppliedLabel: string
   workingPlan: string
   workingBuild: string
   openFullScreen: string
@@ -99,7 +146,21 @@ export const SIM_EN: SimCopy = {
   skip: 'Skip',
   continueToPlan: 'Continue to launch plan',
   continueToBuild: 'Continue to build website',
-  workingResearch: 'Gathering local market numbers…',
+  activityHeading: 'Squad research feed',
+  activitySubtitle: (area) => `Machu & squad · ${area}`,
+  tableTitle: 'Nearby competitors',
+  tableSubtitle: 'Select a row to sync with the map and chart',
+  tableCaption: 'Nearby competitors with signature item, rating, price, and hours (demo data)',
+  tableCols: { name: 'Place', rating: 'Rating', price: 'Price', hours: 'Hours' },
+  scatterXLabel: 'Price ($)',
+  scatterYLabel: 'Rating',
+  reviewThemesTitle: 'What guests mention in reviews',
+  reviewPraiseHeading: 'Most praised',
+  reviewComplaintsHeading: 'Common complaints',
+  insightsTitle: 'Market gaps to act on',
+  insightsSubtitle: 'Toggle any finding to include it in your launch plan',
+  insightActionLabel: 'Use this',
+  insightAppliedLabel: 'Used',
   workingPlan: 'Drafting your 4-week plan…',
   workingBuild: 'Angkor is assembling your site…',
   openFullScreen: 'Open full screen',
@@ -139,24 +200,36 @@ export const SIM_EN: SimCopy = {
     cafe: {
       researchSteps: [
         {
+          id: 'cafe-competitors',
           agent: 'machu',
-          working: 'Checking 9 specialty cafés within 3 km…',
-          done: 'Checked 9 specialty cafés within 3 km',
+          working: 'Checking specialty cafés within 3 km…',
+          done: 'Checked specialty cafés within 3 km',
+          count: 9,
+          countLabel: 'cafés',
         },
         {
+          id: 'cafe-reviews',
           agent: 'delphi',
-          working: 'Estimating morning and afternoon drink demand…',
-          done: 'Sized weekday morning and late-afternoon peaks',
+          working: 'Reading nearby reviews and peak demand…',
+          done: 'Sized weekday morning and afternoon peaks',
+          count: 657,
+          countLabel: 'reviews',
         },
         {
+          id: 'cafe-margins',
           agent: 'zurich',
           working: 'Comparing matcha, karak, and pastry margins…',
           done: 'Modelled 68% gross margin on signature drinks',
+          count: 14,
+          countLabel: 'menu items',
         },
         {
+          id: 'cafe-search',
           agent: 'rio',
           working: 'Mapping neighborhood coffee search and social reach…',
           done: 'Found strong local search for iced matcha & karak',
+          count: 4,
+          countLabel: 'channels',
         },
       ],
       stats: [
@@ -166,28 +239,74 @@ export const SIM_EN: SimCopy = {
           foot: '9 cafés within 3 km',
         },
         {
+          label: 'Reviews analyzed',
+          value: '657',
+          foot: 'Across 4 nearby spots · 4.5 avg',
+        },
+        {
           label: 'Est. weekly orders',
           value: '340',
           delta: { text: '+18% wknd', tone: 'positive' },
           foot: 'Direct pickup + web',
         },
-        {
-          label: 'Suggested launch price',
-          value: '$5.80',
-          delta: { text: '68% margin', tone: 'neutral' },
-          foot: 'Signature 12 oz cup',
-        },
       ],
       barsTitle: 'Nearby café signature drink prices',
       barsSubtitle: '12 oz iced matcha / specialty latte',
       barsCaption: 'Your suggested launch price sits just under the neighborhood median.',
+      barsTarget: { value: 5.8, label: 'Target price ($5.80)' },
       competitors: [
         { label: 'Kora Roasters', value: 7.2, display: '$7.20' },
         { label: 'Velvet Matcha Bar', value: 6.75, display: '$6.75' },
         { label: 'Saffron & Steam', value: 6.2, display: '$6.20' },
-        { label: 'Your launch target', value: 5.8, display: '$5.80', tone: 'info' },
+        { label: 'Your launch target', value: 5.8, display: '$5.80', highlight: true },
         { label: 'Corner Drip', value: 5.4, display: '$5.40' },
       ],
+      competitorMeta: [
+        {
+          id: 'kora',
+          name: 'Kora Roasters',
+          signature: 'Iced oat matcha',
+          price: 7.2,
+          priceDisplay: '$7.20',
+          rating: 4.6,
+          reviews: 210,
+          hours: '9 AM – 9 PM',
+        },
+        {
+          id: 'velvet',
+          name: 'Velvet Matcha Bar',
+          signature: 'Strawberry matcha',
+          price: 6.75,
+          priceDisplay: '$6.75',
+          rating: 4.5,
+          reviews: 164,
+          hours: '10 AM – 10 PM',
+        },
+        {
+          id: 'saffron',
+          name: 'Saffron & Steam',
+          signature: 'Cardamom karak',
+          price: 6.2,
+          priceDisplay: '$6.20',
+          rating: 4.7,
+          reviews: 188,
+          hours: '9 AM – 11 PM',
+        },
+        {
+          id: 'corner',
+          name: 'Corner Drip',
+          signature: 'Cold brew',
+          price: 5.4,
+          priceDisplay: '$5.40',
+          rating: 4.2,
+          reviews: 95,
+          hours: '9 AM – 6 PM',
+        },
+      ],
+      scatterTitle: 'Price vs. guest rating',
+      scatterSubtitle: 'Nearby cafés compared with your planned launch position (demo data)',
+      scatterXDomain: [5.0, 7.6],
+      scatterTarget: { x: 5.8, y: 4.7, label: 'Your spot' },
       mapTitle: 'Nearby cafés on the map',
       mapSubtitle: 'Select a pin to inspect pricing, hours, and guest notes (demo data)',
       mapAreaLabel: 'Midtown District',
@@ -280,15 +399,46 @@ export const SIM_EN: SimCopy = {
         { id: 'saffron', label: 'Saffron & Steam', spans: [{ start: 9, end: 23 }] },
         { id: 'corner', label: 'Corner Drip', spans: [{ start: 9, end: 18 }] },
       ],
-      findingsTitle: 'Key findings',
-      findings: (kind, painLabel) => [
-        kind === 'existing'
-          ? 'Direct web pre-orders before 9:30 AM can lift weekday ticket count without adding counter queues.'
-          : 'Only 2 of 9 nearby cafés pair ceremonial matcha with spiced karak—a clear menu wedge.',
-        'Bundling a morning pastry with a signature drink adds $3.40 to average order value.',
-        painLabel
-          ? `Automating "${painLabel.toLowerCase()}" frees up ~6 hours a week for tasting and prep.`
-          : 'Direct web ordering saves 22–28% compared to third-party delivery commissions.',
+      reviewThemesSubtitle: 'Share of 657 nearby café reviews (demo data)',
+      reviewPraise: [
+        { label: 'Matcha & espresso quality', value: 64, display: '64%' },
+        { label: 'Cozy seating & vibe', value: 48, display: '48%' },
+        { label: 'Fast counter pickup', value: 39, display: '39%' },
+      ],
+      reviewComplaints: [
+        { label: 'Opens too late (9–10 AM)', value: 52, display: '52%' },
+        { label: 'Weekend counter queues', value: 41, display: '41%' },
+        { label: 'No direct web pre-order', value: 33, display: '33%' },
+      ],
+      insights: (kind, painLabel) => [
+        {
+          id: 'cafe-morning-gap',
+          title: kind === 'existing' ? 'Capture pre-9:30 AM web orders' : 'Open at 7 AM for commuters',
+          finding:
+            kind === 'existing'
+              ? 'Direct web pre-orders before 9:30 AM lift weekday ticket count without adding counter queues.'
+              : 'All four nearby cafés open at 9:00 AM or later—pairing ceremonial matcha with spiced karak at 7 AM wins the commuter window.',
+          metric: { value: '7–9 AM', label: '0 of 4 nearby open' },
+          squadmate: 'machu',
+        },
+        {
+          id: 'cafe-pastry-bundle',
+          title: 'Bundle a morning pastry with drinks',
+          finding: 'Offering a one-tap cardamom bun or croissant add-on beside signature cups lifts average order value.',
+          metric: { value: '+$3.40', label: 'Avg order lift' },
+          squadmate: 'zurich',
+        },
+        {
+          id: 'cafe-direct-web',
+          title: painLabel ? `Hand "${painLabel.toLowerCase()}" to the squad` : 'Route repeat orders to your own site',
+          finding: painLabel
+            ? `Automating "${painLabel.toLowerCase()}" gives you back ~6 hours a week for tasting and prep.`
+            : 'Direct web pickup skips third-party delivery app commissions on repeat morning orders.',
+          metric: painLabel
+            ? { value: '~6 hrs', label: 'Saved per week' }
+            : { value: '22–28%', label: 'Commission saved' },
+          squadmate: 'rio',
+        },
       ],
       plan: [
         {
@@ -355,24 +505,36 @@ export const SIM_EN: SimCopy = {
     burgers: {
       researchSteps: [
         {
+          id: 'burgers-competitors',
           agent: 'machu',
-          working: 'Checking 11 burger spots within 3 km…',
-          done: 'Checked 11 burger spots within 3 km',
+          working: 'Checking burger spots within 3 km…',
+          done: 'Checked burger spots within 3 km',
+          count: 11,
+          countLabel: 'spots',
         },
         {
+          id: 'burgers-reviews',
           agent: 'delphi',
-          working: 'Sizing lunch rush and late-night order volume…',
-          done: 'Mapped peak demand at 12:30 PM and 8:30 PM',
+          working: 'Reading nearby reviews and sizing lunch and late-night demand…',
+          done: 'Read nearby reviews; peaks at 12:30 PM and 8:30 PM',
+          count: 855,
+          countLabel: 'reviews',
         },
         {
+          id: 'burgers-margins',
           agent: 'zurich',
           working: 'Checking double-smash and combo food costs…',
           done: 'Modelled 62% margin on burger + fries combos',
+          count: 12,
+          countLabel: 'combos',
         },
         {
+          id: 'burgers-search',
           agent: 'rio',
           working: 'Reviewing local food reels and promo hooks…',
           done: 'Identified combo drops as top local click driver',
+          count: 4,
+          countLabel: 'channels',
         },
       ],
       stats: [
@@ -382,28 +544,74 @@ export const SIM_EN: SimCopy = {
           foot: '11 spots within 3 km',
         },
         {
+          label: 'Reviews analyzed',
+          value: '855',
+          foot: 'Across 4 nearby spots · 4.4 avg',
+        },
+        {
           label: 'Est. weekly orders',
           value: '290',
           delta: { text: '+24% Fri–Sat', tone: 'positive' },
           foot: 'Direct pickup + web',
         },
-        {
-          label: 'Suggested launch price',
-          value: '$12.50',
-          delta: { text: '62% margin', tone: 'neutral' },
-          foot: 'Double smash burger',
-        },
       ],
       barsTitle: 'Nearby smash-burger prices',
       barsSubtitle: 'Double patty with cheese',
       barsCaption: 'Competitive entry price leaves room for high-margin fries and shakes.',
+      barsTarget: { value: 12.5, label: 'Target price ($12.50)' },
       competitors: [
         { label: 'Iron Griddle Co.', value: 15.5, display: '$15.50' },
         { label: 'Double Stack Club', value: 14.2, display: '$14.20' },
         { label: 'Char & Melt', value: 13.4, display: '$13.40' },
-        { label: 'Your launch target', value: 12.5, display: '$12.50', tone: 'info' },
+        { label: 'Your launch target', value: 12.5, display: '$12.50', highlight: true },
         { label: 'Patty Shack', value: 11.8, display: '$11.80' },
       ],
+      competitorMeta: [
+        {
+          id: 'iron-griddle',
+          name: 'Iron Griddle Co.',
+          signature: 'Double smash',
+          price: 15.5,
+          priceDisplay: '$15.50',
+          rating: 4.6,
+          reviews: 312,
+          hours: '11 AM – 10 PM',
+        },
+        {
+          id: 'double-stack',
+          name: 'Double Stack Club',
+          signature: 'Truffle melt',
+          price: 14.2,
+          priceDisplay: '$14.20',
+          rating: 4.4,
+          reviews: 240,
+          hours: '12 PM – 10 PM',
+        },
+        {
+          id: 'char-melt',
+          name: 'Char & Melt',
+          signature: 'Smoky BBQ double',
+          price: 13.4,
+          priceDisplay: '$13.40',
+          rating: 4.5,
+          reviews: 175,
+          hours: '11 AM – 9 PM',
+        },
+        {
+          id: 'patty-shack',
+          name: 'Patty Shack',
+          signature: 'Classic burger',
+          price: 11.8,
+          priceDisplay: '$11.80',
+          rating: 4.1,
+          reviews: 128,
+          hours: '11 AM – 10 PM',
+        },
+      ],
+      scatterTitle: 'Price vs. guest rating',
+      scatterSubtitle: 'Nearby burger spots compared with your planned launch position (demo data)',
+      scatterXDomain: [11.0, 16.5],
+      scatterTarget: { x: 12.5, y: 4.6, label: 'Your spot' },
       mapTitle: 'Nearby burger spots on the map',
       mapSubtitle: 'Select a pin to inspect pricing, hours, and guest notes (demo data)',
       mapAreaLabel: 'Westside Corridor',
@@ -496,15 +704,44 @@ export const SIM_EN: SimCopy = {
         { id: 'char-melt', label: 'Char & Melt', spans: [{ start: 11, end: 21 }] },
         { id: 'patty-shack', label: 'Patty Shack', spans: [{ start: 11, end: 22 }] },
       ],
-      findingsTitle: 'Key findings',
-      findings: (kind, painLabel) => [
-        kind === 'existing'
-          ? 'Shifting repeat Friday regulars to direct web ordering cuts commission drag immediately.'
-          : 'Most nearby spots close by 10 PM—late-night pickup (10 PM–midnight) is underserved.',
-        'Adding a one-tap fries & house-sauce combo lifts average check by $5.20.',
-        painLabel
-          ? `Handing "${painLabel.toLowerCase()}" to the squad keeps the grill line moving during rush.`
-          : 'Clear 15-minute pickup estimates cut "where is my order?" calls in half.',
+      reviewThemesSubtitle: 'Share of 855 nearby burger reviews (demo data)',
+      reviewPraise: [
+        { label: 'Crisp seared edges', value: 67, display: '67%' },
+        { label: 'House sauces & melts', value: 51, display: '51%' },
+        { label: 'Generous combo portions', value: 43, display: '43%' },
+      ],
+      reviewComplaints: [
+        { label: 'Closed after 10 PM', value: 49, display: '49%' },
+        { label: 'Fries arrive cold via apps', value: 44, display: '44%' },
+        { label: 'Unclear pickup wait times', value: 31, display: '31%' },
+      ],
+      insights: (kind, painLabel) => [
+        {
+          id: 'burgers-late-night',
+          title: kind === 'existing' ? 'Shift Friday regulars to direct web' : 'Stay open until midnight',
+          finding:
+            kind === 'existing'
+              ? 'Moving repeat Friday regulars onto direct web pickup cuts delivery commission drag immediately.'
+              : 'All four nearby burger spots close by 10:00 PM—late-night pickup from 10 PM to midnight is wide open.',
+          metric: { value: '10 PM–12 AM', label: '0 of 4 nearby open' },
+          squadmate: 'machu',
+        },
+        {
+          id: 'burgers-combo-lift',
+          title: 'One-tap fries & house-sauce combo',
+          finding: 'Prompting a single-tap fries and sauce upgrade inside the burger drawer lifts average check during rush.',
+          metric: { value: '+$5.20', label: 'Avg check lift' },
+          squadmate: 'zurich',
+        },
+        {
+          id: 'burgers-pickup-timer',
+          title: painLabel ? `Hand "${painLabel.toLowerCase()}" to the squad` : 'Show live 15-minute pickup slots',
+          finding: painLabel
+            ? `Handing "${painLabel.toLowerCase()}" to the squad keeps the grill line moving during Friday rush.`
+            : 'Clear 15-minute pickup estimates cut "where is my order?" calls in half and keep fries crisp.',
+          metric: { value: '15 min', label: 'Direct pickup target' },
+          squadmate: 'pisa',
+        },
       ],
       plan: [
         {
@@ -571,24 +808,36 @@ export const SIM_EN: SimCopy = {
     cantina: {
       researchSteps: [
         {
+          id: 'cantina-competitors',
           agent: 'machu',
-          working: 'Checking 7 Mexican & taco spots within 3 km…',
-          done: 'Checked 7 Mexican & taco spots within 3 km',
+          working: 'Checking Mexican & taco spots within 3 km…',
+          done: 'Checked Mexican & taco spots within 3 km',
+          count: 7,
+          countLabel: 'spots',
         },
         {
+          id: 'cantina-reviews',
           agent: 'delphi',
-          working: 'Estimating dinner and weekend group orders…',
-          done: 'Sized dinner rush and 4-person taco-box demand',
+          working: 'Reading reviews and estimating dinner and group orders…',
+          done: 'Read nearby reviews; sized dinner rush and taco-box demand',
+          count: 635,
+          countLabel: 'reviews',
         },
         {
+          id: 'cantina-margins',
           agent: 'zurich',
           working: 'Calculating birria plate and salsa-bar margins…',
           done: 'Modelled 64% margin on birria plates & drinks',
+          count: 10,
+          countLabel: 'plates',
         },
         {
+          id: 'cantina-search',
           agent: 'rio',
           working: 'Scanning local cravings for birria & agua fresca…',
           done: 'Found high local search for birria tacos + consommé',
+          count: 4,
+          countLabel: 'channels',
         },
       ],
       stats: [
@@ -598,28 +847,74 @@ export const SIM_EN: SimCopy = {
           foot: '7 spots within 3 km',
         },
         {
+          label: 'Reviews analyzed',
+          value: '635',
+          foot: 'Across 4 nearby spots · 4.5 avg',
+        },
+        {
           label: 'Est. weekly orders',
           value: '260',
           delta: { text: '+29% dinner', tone: 'positive' },
           foot: 'Direct pickup + web',
         },
-        {
-          label: 'Suggested launch price',
-          value: '$13.80',
-          delta: { text: '64% margin', tone: 'neutral' },
-          foot: '3 birria tacos + consommé',
-        },
       ],
       barsTitle: 'Nearby birria taco plate prices',
       barsSubtitle: '3-taco plate with consommé',
       barsCaption: 'Priced cleanly below sit-down competitors with room for horchata add-ons.',
+      barsTarget: { value: 13.8, label: 'Target price ($13.80)' },
       competitors: [
         { label: 'Casa Sol Kitchen', value: 16.5, display: '$16.50' },
         { label: 'El Barrio Grill', value: 15.4, display: '$15.40' },
         { label: 'Mercado Masa', value: 14.6, display: '$14.60' },
-        { label: 'Your launch target', value: 13.8, display: '$13.80', tone: 'info' },
+        { label: 'Your launch target', value: 13.8, display: '$13.80', highlight: true },
         { label: 'Taquería Verde', value: 13.1, display: '$13.10' },
       ],
+      competitorMeta: [
+        {
+          id: 'casa-sol',
+          name: 'Casa Sol Kitchen',
+          signature: 'Birria plate',
+          price: 16.5,
+          priceDisplay: '$16.50',
+          rating: 4.7,
+          reviews: 224,
+          hours: '4 PM – 11 PM',
+        },
+        {
+          id: 'el-barrio',
+          name: 'El Barrio Grill',
+          signature: 'Carne asada tacos',
+          price: 15.4,
+          priceDisplay: '$15.40',
+          rating: 4.4,
+          reviews: 158,
+          hours: '5 PM – 11 PM',
+        },
+        {
+          id: 'mercado-masa',
+          name: 'Mercado Masa',
+          signature: 'Mole poblano',
+          price: 14.6,
+          priceDisplay: '$14.60',
+          rating: 4.5,
+          reviews: 141,
+          hours: '4 PM – 10 PM',
+        },
+        {
+          id: 'taqueria-verde',
+          name: 'Taquería Verde',
+          signature: 'Street taco trio',
+          price: 13.1,
+          priceDisplay: '$13.10',
+          rating: 4.3,
+          reviews: 112,
+          hours: '3 PM – 10 PM',
+        },
+      ],
+      scatterTitle: 'Price vs. guest rating',
+      scatterSubtitle: 'Nearby cantinas compared with your planned launch position (demo data)',
+      scatterXDomain: [12.5, 17.5],
+      scatterTarget: { x: 13.8, y: 4.7, label: 'Your spot' },
       mapTitle: 'Nearby cantinas on the map',
       mapSubtitle: 'Select a pin to inspect pricing, hours, and guest notes (demo data)',
       mapAreaLabel: 'Arts Quarter',
@@ -712,15 +1007,44 @@ export const SIM_EN: SimCopy = {
         { id: 'mercado-masa', label: 'Mercado Masa', spans: [{ start: 16, end: 22 }] },
         { id: 'taqueria-verde', label: 'Taquería Verde', spans: [{ start: 15, end: 22 }] },
       ],
-      findingsTitle: 'Key findings',
-      findings: (kind, painLabel) => [
-        kind === 'existing'
-          ? 'Pre-scheduled weekend family taco boxes can double Friday evening order size.'
-          : 'Only 1 spot nearby offers slow-braised birria with house consommé for direct pickup.',
-        'Pairing agua fresca or horchata on the order screen lifts average ticket by $4.10.',
-        painLabel
-          ? `Offloading "${painLabel.toLowerCase()}" gives you back prep time for slow-braised batches.`
-          : 'Direct web ordering keeps catering and group-tray inquiries out of DMs.',
+      reviewThemesSubtitle: 'Share of 635 nearby cantina reviews (demo data)',
+      reviewPraise: [
+        { label: 'Fresh hand-pressed tortillas', value: 62, display: '62%' },
+        { label: 'Rich house salsas', value: 54, display: '54%' },
+        { label: 'Slow-braised birria flavor', value: 46, display: '46%' },
+      ],
+      reviewComplaints: [
+        { label: 'Closed for weekday lunch', value: 56, display: '56%' },
+        { label: 'Missing dietary & halal tags', value: 38, display: '38%' },
+        { label: 'No group or family trays', value: 34, display: '34%' },
+      ],
+      insights: (kind, painLabel) => [
+        {
+          id: 'cantina-lunch-gap',
+          title: kind === 'existing' ? 'Pre-schedule weekend family boxes' : 'Open at 11 AM for weekday lunch',
+          finding:
+            kind === 'existing'
+              ? 'Pre-scheduled weekend family taco boxes double Friday evening order size without kitchen bottlenecks.'
+              : 'Nearby cantinas open at 3–5 PM—serving slow-braised birria for weekday lunch captures an uncovered window.',
+          metric: { value: '11 AM–3 PM', label: '0 of 4 nearby open' },
+          squadmate: 'machu',
+        },
+        {
+          id: 'cantina-drink-pairing',
+          title: 'Pair agua fresca on the order screen',
+          finding: 'Suggesting horchata or hibiscus agua fresca right inside the bag lifts average ticket cleanly.',
+          metric: { value: '+$4.10', label: 'Avg ticket lift' },
+          squadmate: 'zurich',
+        },
+        {
+          id: 'cantina-group-trays',
+          title: painLabel ? `Hand "${painLabel.toLowerCase()}" to the squad` : 'Move group trays out of DMs',
+          finding: painLabel
+            ? `Offloading "${painLabel.toLowerCase()}" gives you back prep time for slow-braised batches.`
+            : 'Structured direct web ordering keeps catering and 4-person taco boxes organized without back-and-forth messages.',
+          metric: { value: '4-person', label: 'Ready-to-order boxes' },
+          squadmate: 'pisa',
+        },
       ],
       plan: [
         {

@@ -2,19 +2,27 @@
 // Uses @tensquads/ui/react components and the Storefront preview. No network/AI calls.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ActivityFeed,
   Badge,
   Bars,
   Button,
   Card,
   ChatAssistantMessage,
   ChatLog,
-  ChatStep,
   ChatWorking,
   CompetitorMap,
+  DataTable,
   HoursGrid,
+  InsightCard,
+  ScatterPlot,
+  StackCell,
   StageTrack,
   StatTile,
   WebsiteBuildFrame,
+  type ActivityFeedStep,
+  type DataTableColumn,
+  type DataTableRow,
+  type ScatterPlotPoint,
   type WebsiteBuildDevice,
   type WebsiteBuildSection,
   type WebsiteBuildSectionState,
@@ -54,6 +62,17 @@ function resolveSectionState(index: number, completedCount: number): WebsiteBuil
 }
 
 const SQUAD_LOCALE = LOCALE === 'ar' ? 'ar' : 'en'
+
+function formatScatterPrice(value: number): string {
+  if (LOCALE === 'ar') {
+    return `${Number.isInteger(value) ? value : value.toFixed(1)} ر.س`
+  }
+  return `$${value.toFixed(2)}`
+}
+
+function formatScatterRating(value: number): string {
+  return value.toFixed(1)
+}
 
 function AgentGlyph({ id, size = 24 }: { id: AgentId; size?: number }) {
   return (
@@ -117,7 +136,7 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
     return copy.pains.find(([id]) => id === first)?.[1]
   }, [answers.pains])
 
-  const findingsList = useMemo(() => data.findings(kind, firstPainLabel), [data, kind, firstPainLabel])
+  const insightsList = useMemo(() => data.insights(kind, firstPainLabel), [data, kind, firstPainLabel])
 
   // Phase 0: Research, Phase 1: Launch plan, Phase 2: Build website
   const [phase, setPhase] = useState<0 | 1 | 2>(0)
@@ -126,8 +145,10 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
   const [pCount, setPCount] = useState(0)
   const [bCount, setBCount] = useState(0)
 
-  // Research map host-controlled selection
+  // Research map, table, and scatter plot shared host-controlled selection
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(() => data.mapPlaces[0]?.id ?? null)
+  // Selected InsightCard gap ids
+  const [appliedInsightIds, setAppliedInsightIds] = useState<string[]>([])
 
   // WebsiteBuildFrame controls
   const [device, setDevice] = useState<WebsiteBuildDevice>('desktop')
@@ -141,9 +162,10 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
 
   useEffect(() => {
     setSelectedPlaceId(data.mapPlaces[0]?.id ?? null)
+    setAppliedInsightIds([])
   }, [data.mapPlaces])
 
-  const rTotal = data.researchSteps.length + 1 // steps + findings
+  const rTotal = data.researchSteps.length + 1 // steps + completed report
   const pTotal = data.plan.length + 1 // 4 weeks + mode line
   const bTotal = data.buildSections.length // 4 sections animated queued -> building -> done
 
@@ -219,6 +241,73 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
     setBCount(0)
   }
 
+  const toggleInsight = (id: string) => {
+    setAppliedInsightIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+  }
+
+  const activitySteps: ActivityFeedStep[] = useMemo(
+    () =>
+      data.researchSteps.map((step, i) => {
+        const isDone = i < rCount
+        const isRunning = !isDone && i === rCount && !rDone
+        const [agentName, agentRole] = copy.ag[step.agent]
+        const state = isDone ? 'done' : isRunning ? 'running' : 'queued'
+        const count =
+          step.count === undefined
+            ? undefined
+            : isDone
+              ? step.count
+              : isRunning
+                ? Math.max(1, Math.round(step.count * 0.6))
+                : undefined
+        return {
+          id: step.id,
+          label: isDone ? step.done : step.working,
+          state,
+          count,
+          countLabel: count !== undefined ? step.countLabel : undefined,
+          detail: `${agentName} · ${agentRole}`,
+        }
+      }),
+    [data.researchSteps, rCount, rDone],
+  )
+
+  const tableColumns: DataTableColumn[] = useMemo(
+    () => [
+      { key: 'name', label: simCopy.tableCols.name },
+      { key: 'rating', label: simCopy.tableCols.rating },
+      { key: 'price', label: simCopy.tableCols.price, align: 'end' },
+      { key: 'hours', label: simCopy.tableCols.hours },
+    ],
+    [],
+  )
+
+  const tableRows: DataTableRow[] = useMemo(
+    () =>
+      data.competitorMeta.map((comp) => ({
+        id: comp.id,
+        cells: {
+          name: <StackCell primary={comp.name} secondary={comp.signature} />,
+          rating: `${comp.rating.toFixed(1)} (${comp.reviews})`,
+          price: comp.priceDisplay,
+          hours: comp.hours,
+        },
+      })),
+    [data.competitorMeta],
+  )
+
+  const scatterPoints: ScatterPlotPoint[] = useMemo(
+    () =>
+      data.competitorMeta.map((comp) => ({
+        id: comp.id,
+        label: comp.name,
+        x: comp.price,
+        y: comp.rating,
+        detail: `${comp.signature} · ${comp.hours}`,
+      })),
+    [data.competitorMeta],
+  )
+
   // StageTrack advances across phases: research (done) -> website (planning/running) -> orders (ready)
   const activeStageId: SimStageId =
     phase === 1
@@ -278,25 +367,16 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <PetraLine text={simCopy.researchIntro(owner, kind)} badge={simCopy.phaseBadges.research} />
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {data.researchSteps.slice(0, Math.min(rCount + (rDone ? 0 : 1), data.researchSteps.length)).map((step, i) => {
-              const isDone = i < rCount
-              const [agentName] = copy.ag[step.agent]
-              return (
-                <ChatStep
-                  key={`${step.agent}-${i}`}
-                  name={agentName}
-                  glyph={<AgentGlyph id={step.agent} />}
-                  status={isDone ? step.done : step.working}
-                  running={!isDone}
-                />
-              )
-            })}
-          </div>
+          <ActivityFeed
+            heading={simCopy.activityHeading}
+            subtitle={simCopy.activitySubtitle(data.mapAreaLabel)}
+            squadmate="machu"
+            steps={activitySteps}
+            locale={LOCALE}
+          />
 
           {!rDone ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-              <ChatWorking label={simCopy.workingResearch} locale={LOCALE} />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
               <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
                 {simCopy.skip}
               </Button>
@@ -322,10 +402,6 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
                 ))}
               </div>
 
-              <Card title={data.barsTitle} subtitle={data.barsSubtitle}>
-                <Bars rows={data.competitors} style="ranked" caption={data.barsCaption} />
-              </Card>
-
               <Card title={data.mapTitle} subtitle={data.mapSubtitle}>
                 <CompetitorMap
                   areaLabel={data.mapAreaLabel}
@@ -336,6 +412,47 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
                   onSelectedChange={(id) => {
                     if (id) setSelectedPlaceId(id)
                   }}
+                  locale={LOCALE}
+                />
+              </Card>
+
+              <Card title={simCopy.tableTitle} subtitle={simCopy.tableSubtitle}>
+                <div style={{ overflowX: 'auto' }}>
+                  <DataTable
+                    caption={simCopy.tableCaption}
+                    columns={tableColumns}
+                    rows={tableRows}
+                    selectedId={selectedPlaceId ?? undefined}
+                    onRowSelect={setSelectedPlaceId}
+                  />
+                </div>
+              </Card>
+
+              <Card title={data.barsTitle} subtitle={data.barsSubtitle}>
+                <Bars
+                  rows={data.competitors}
+                  style="ranked"
+                  caption={data.barsCaption}
+                  target={data.barsTarget}
+                  locale={LOCALE}
+                />
+              </Card>
+
+              <Card title={data.scatterTitle} subtitle={data.scatterSubtitle}>
+                <ScatterPlot
+                  points={scatterPoints}
+                  xLabel={simCopy.scatterXLabel}
+                  yLabel={simCopy.scatterYLabel}
+                  xDomain={data.scatterXDomain}
+                  yDomain={[3.8, 5.0]}
+                  formatX={formatScatterPrice}
+                  formatY={formatScatterRating}
+                  highlight={data.scatterTarget}
+                  selectedId={selectedPlaceId}
+                  onSelectedChange={(id) => {
+                    if (id) setSelectedPlaceId(id)
+                  }}
+                  label={data.scatterTitle}
                   locale={LOCALE}
                 />
               </Card>
@@ -352,24 +469,61 @@ export function Simulation({ answers, team, onRestart, onPreviewVisible, onAdvan
                 />
               </Card>
 
-              <Card title={data.findingsTitle} variant="inset">
-                <ul
+              <Card title={simCopy.reviewThemesTitle} subtitle={data.reviewThemesSubtitle}>
+                <div
                   style={{
-                    margin: 0,
-                    paddingInlineStart: 18,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6,
-                    fontSize: 14,
-                    lineHeight: '20px',
-                    color: '#282828',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: 18,
                   }}
                 >
-                  {findingsList.map((line, i) => (
-                    <li key={i}>{line}</li>
-                  ))}
-                </ul>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#414141' }}>
+                      {simCopy.reviewPraiseHeading}
+                    </h3>
+                    <Bars rows={data.reviewPraise} locale={LOCALE} />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#414141' }}>
+                      {simCopy.reviewComplaintsHeading}
+                    </h3>
+                    <Bars rows={data.reviewComplaints} locale={LOCALE} />
+                  </div>
+                </div>
               </Card>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0d0d0d' }}>
+                    {simCopy.insightsTitle}
+                  </h2>
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 400, color: '#5d5d5d' }}>
+                    {simCopy.insightsSubtitle}
+                  </p>
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: 10,
+                  }}
+                >
+                  {insightsList.map((insight) => (
+                    <InsightCard
+                      key={insight.id}
+                      title={insight.title}
+                      finding={insight.finding}
+                      metric={insight.metric}
+                      squadmate={insight.squadmate}
+                      actionLabel={simCopy.insightActionLabel}
+                      appliedLabel={simCopy.insightAppliedLabel}
+                      applied={appliedInsightIds.includes(insight.id)}
+                      onAppliedChange={() => toggleInsight(insight.id)}
+                      locale={LOCALE}
+                    />
+                  ))}
+                </div>
+              </div>
 
               {phase === 0 ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 2 }}>

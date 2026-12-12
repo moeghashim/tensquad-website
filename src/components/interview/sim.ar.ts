@@ -16,7 +16,21 @@ export const SIM_AR: SimCopy = {
   skip: 'تخطي',
   continueToPlan: 'المتابعة إلى خطة الإطلاق',
   continueToBuild: 'المتابعة لبناء الموقع',
-  workingResearch: 'جمع أرقام السوق المحلي…',
+  activityHeading: 'تقدّم بحث الفريق',
+  activitySubtitle: (area) => `ماتشو والفريق · ${area}`,
+  tableTitle: 'المنافسون القريبون',
+  tableSubtitle: 'اختر صفًا للمزامنة مع الخريطة والرسم',
+  tableCaption: 'المنافسون القريبون مع الصنف الأبرز والتقييم والسعر وساعات العمل (بيانات تجريبية)',
+  tableCols: { name: 'المكان', rating: 'التقييم', price: 'السعر', hours: 'الساعات' },
+  scatterXLabel: 'السعر (ر.س)',
+  scatterYLabel: 'التقييم',
+  reviewThemesTitle: 'ما يذكره الضيوف في المراجعات',
+  reviewPraiseHeading: 'الأكثر إشادة',
+  reviewComplaintsHeading: 'الشكاوى المتكررة',
+  insightsTitle: 'فجوات السوق القابلة للتنفيذ',
+  insightsSubtitle: 'فعّل أي نتيجة لاعتمادها في خطة الإطلاق',
+  insightActionLabel: 'اعتمد هذا',
+  insightAppliedLabel: 'مُعتمد',
   workingPlan: 'إعداد خطة الأسابيع الأربعة…',
   workingBuild: 'أنغكور يبني موقعك الآن…',
   openFullScreen: 'عرض بملء الشاشة',
@@ -55,24 +69,36 @@ export const SIM_AR: SimCopy = {
     cafe: {
       researchSteps: [
         {
+          id: 'cafe-competitors',
           agent: 'machu',
-          working: 'فحص 9 مقاهٍ مختصة ضمن نطاق 3 كم…',
-          done: 'تم فحص 9 مقاهٍ مختصة ضمن نطاق 3 كم',
+          working: 'فحص المقاهي المختصة ضمن نطاق 3 كم…',
+          done: 'تم فحص المقاهي المختصة ضمن نطاق 3 كم',
+          count: 9,
+          countLabel: 'مقاهٍ',
         },
         {
+          id: 'cafe-reviews',
           agent: 'delphi',
-          working: 'تقدير حجم الطلب الصباحي والمسائي…',
+          working: 'تحليل المراجعات وحجم الطلب الصباحي والمسائي…',
           done: 'تم تحديد ذروة الصباح وبعد الظهر',
+          count: 657,
+          countLabel: 'مراجعة',
         },
         {
+          id: 'cafe-margins',
           agent: 'zurich',
           working: 'مقارنة هوامش الماتشا والكرك والمخبوزات…',
           done: 'هامش ربحي تقديري 68% للمشروبات المميزة',
+          count: 14,
+          countLabel: 'صنفًا',
         },
         {
+          id: 'cafe-search',
           agent: 'rio',
           working: 'تحليل البحث المحلي وقنوات التواصل…',
           done: 'طلب محلي مرتفع على الماتشا المثلجة والكرك',
+          count: 4,
+          countLabel: 'قنوات',
         },
       ],
       stats: [
@@ -82,28 +108,74 @@ export const SIM_AR: SimCopy = {
           foot: '9 مقاهٍ ضمن 3 كم',
         },
         {
+          label: 'المراجعات المحلَّلة',
+          value: '657',
+          foot: 'في 4 مقاهٍ قريبة · متوسط 4.5',
+        },
+        {
           label: 'الطلبات الأسبوعية المتوقعة',
           value: '340',
           delta: { text: '+18% نهاية الأسبوع', tone: 'positive' },
           foot: 'استلام مباشر + الموقع',
         },
-        {
-          label: 'سعر الإطلاق المقترح',
-          value: '22 ر.س',
-          delta: { text: 'هامش 68%', tone: 'neutral' },
-          foot: 'كوب مميز 12 أونصة',
-        },
       ],
       barsTitle: 'أسعار المشروبات المميزة في المقاهي القريبة',
       barsSubtitle: 'ماتشا مثلجة / لاتيه مختص',
       barsCaption: 'سعر الإطلاق المقترح يقع مباشرة أسفل متوسط الحي.',
+      barsTarget: { value: 22, label: 'السعر المستهدف (22 ر.س)' },
       competitors: [
         { label: 'محمصة كورا', value: 27, display: '27 ر.س' },
         { label: 'ماتشا فيلفيت', value: 25, display: '25 ر.س' },
         { label: 'زعفران وبخار', value: 23, display: '23 ر.س' },
-        { label: 'سعرك المقترح للإطلاق', value: 22, display: '22 ر.س', tone: 'info' },
+        { label: 'سعرك المقترح للإطلاق', value: 22, display: '22 ر.س', highlight: true },
         { label: 'ركن القهوة', value: 20, display: '20 ر.س' },
       ],
+      competitorMeta: [
+        {
+          id: 'kora',
+          name: 'محمصة كورا',
+          signature: 'ماتشا مثلجة بالشوفان',
+          price: 27,
+          priceDisplay: '27 ر.س',
+          rating: 4.6,
+          reviews: 210,
+          hours: '9 ص – 9 م',
+        },
+        {
+          id: 'velvet',
+          name: 'ماتشا فيلفيت',
+          signature: 'ماتشا بالفراولة',
+          price: 25,
+          priceDisplay: '25 ر.س',
+          rating: 4.5,
+          reviews: 164,
+          hours: '10 ص – 10 م',
+        },
+        {
+          id: 'saffron',
+          name: 'زعفران وبخار',
+          signature: 'كرك بالهيل والزعفران',
+          price: 23,
+          priceDisplay: '23 ر.س',
+          rating: 4.7,
+          reviews: 188,
+          hours: '9 ص – 11 م',
+        },
+        {
+          id: 'corner',
+          name: 'ركن القهوة',
+          signature: 'كولد برو',
+          price: 20,
+          priceDisplay: '20 ر.س',
+          rating: 4.2,
+          reviews: 95,
+          hours: '9 ص – 6 م',
+        },
+      ],
+      scatterTitle: 'السعر مقابل تقييم الضيوف',
+      scatterSubtitle: 'مقارنة المقاهي القريبة بموقعك المقترح للإطلاق (بيانات تجريبية)',
+      scatterXDomain: [18, 29],
+      scatterTarget: { x: 22, y: 4.7, label: 'موقعك' },
       mapTitle: 'المقاهي القريبة على الخريطة',
       mapSubtitle: 'اختر أي دبوس لعرض الأسعار والساعات وملاحظات الضيوف (بيانات تجريبية)',
       mapAreaLabel: 'حي العليا، الرياض',
@@ -196,15 +268,46 @@ export const SIM_AR: SimCopy = {
         { id: 'saffron', label: 'زعفران وبخار', spans: [{ start: 9, end: 23 }] },
         { id: 'corner', label: 'ركن القهوة', spans: [{ start: 9, end: 18 }] },
       ],
-      findingsTitle: 'أبرز النتائج',
-      findings: (kind, painLabel) => [
-        kind === 'existing'
-          ? 'الطلب المسبق عبر الموقع قبل 9:30 صباحًا يرفع مبيعات الصباح دون ازدحام الكاشير.'
-          : 'مقهيان فقط من أصل 9 يجمعان بين الماتشا المختصة والكرك—فرصة واضحة للتميّز.',
-        'إضافة مخبوزات الصباح كباقة مع المشروب ترفع متوسط الفاتورة بمقدار 12 ر.س.',
-        painLabel
-          ? `أتمتة «${painLabel}» توفّر نحو 6 ساعات أسبوعيًا للتحضير والتطوير.`
-          : 'الطلب المباشر عبر موقعك يوفّر 22–28% من عمولات تطبيقات التوصيل.',
+      reviewThemesSubtitle: 'نسبة الذكر في 657 مراجعة لمقاهٍ قريبة (بيانات تجريبية)',
+      reviewPraise: [
+        { label: 'جودة الماتشا والإسبريسو', value: 64, display: '64%' },
+        { label: 'أجواء الجلسات والهدوء', value: 48, display: '48%' },
+        { label: 'سرعة الاستلام من البار', value: 39, display: '39%' },
+      ],
+      reviewComplaints: [
+        { label: 'يفتح متأخرًا (9–10 ص)', value: 52, display: '52%' },
+        { label: 'طوابير نهاية الأسبوع', value: 41, display: '41%' },
+        { label: 'لا يوجد طلب مسبق عبر الموقع', value: 33, display: '33%' },
+      ],
+      insights: (kind, painLabel) => [
+        {
+          id: 'cafe-morning-gap',
+          title: kind === 'existing' ? 'استقطاب طلبات الموقع قبل 9:30 صباحًا' : 'افتح 7 صباحًا لعملاء الدوام',
+          finding:
+            kind === 'existing'
+              ? 'الطلب المسبق عبر الموقع قبل 9:30 صباحًا يرفع مبيعات الصباح دون ازدحام الكاشير.'
+              : 'المقاهي الأربعة القريبة تفتح عند 9:00 صباحًا أو بعد ذلك—تقديم الماتشا والكرك من 7 صباحًا يكسب وقت الدوام.',
+          metric: { value: '7–9 ص', label: '0 من 4 مقاهٍ مفتوحة' },
+          squadmate: 'machu',
+        },
+        {
+          id: 'cafe-pastry-bundle',
+          title: 'باقة المخبوزات الصباحية مع المشروب',
+          finding: 'إضافة مخبوزات الصباح كخيار بلمسة واحدة مع المشروب المميز ترفع متوسط الفاتورة.',
+          metric: { value: '+12 ر.س', label: 'زيادة متوسط الفاتورة' },
+          squadmate: 'zurich',
+        },
+        {
+          id: 'cafe-direct-web',
+          title: painLabel ? `توكيل «${painLabel}» للفريق` : 'تحويل العملاء الدائمين للطلب المباشر',
+          finding: painLabel
+            ? `أتمتة «${painLabel}» توفّر نحو 6 ساعات أسبوعيًا للتحضير والتطوير.`
+            : 'الطلب المباشر عبر موقعك يوفّر 22–28% من عمولات تطبيقات التوصيل على طلبات الصباح المتكررة.',
+          metric: painLabel
+            ? { value: '~6 ساعات', label: 'توفير أسبوعي' }
+            : { value: '22–28%', label: 'توفير العمولات' },
+          squadmate: 'rio',
+        },
       ],
       plan: [
         {
@@ -271,24 +374,36 @@ export const SIM_AR: SimCopy = {
     burgers: {
       researchSteps: [
         {
+          id: 'burgers-competitors',
           agent: 'machu',
-          working: 'فحص 11 مطعم برغر ضمن نطاق 3 كم…',
-          done: 'تم فحص 11 مطعم برغر ضمن نطاق 3 كم',
+          working: 'فحص مطاعم البرغر ضمن نطاق 3 كم…',
+          done: 'تم فحص مطاعم البرغر ضمن نطاق 3 كم',
+          count: 11,
+          countLabel: 'مطعمًا',
         },
         {
+          id: 'burgers-reviews',
           agent: 'delphi',
-          working: 'قياس طلبات الغداء وساعات المساء المتأخرة…',
-          done: 'ذروة الطلب عند 12:30 ظهرًا و8:30 مساءً',
+          working: 'قراءة المراجعات القريبة وقياس طلبات الغداء والمساء المتأخر…',
+          done: 'تمت قراءة المراجعات؛ الذروة عند 12:30 ظهرًا و8:30 مساءً',
+          count: 855,
+          countLabel: 'مراجعة',
         },
         {
+          id: 'burgers-margins',
           agent: 'zurich',
           working: 'مراجعة تكلفة الدبل سماش ووجبات الكومبو…',
           done: 'هامش ربحي تقديري 62% لوجبات البرغر والبطاطس',
+          count: 12,
+          countLabel: 'وجبة',
         },
         {
+          id: 'burgers-search',
           agent: 'rio',
           working: 'تحليل المحتوى المحلي وعروض نهاية الأسبوع…',
           done: 'وجبات الكومبو هي الأعلى تفاعلًا في المنطقة',
+          count: 4,
+          countLabel: 'قنوات',
         },
       ],
       stats: [
@@ -298,28 +413,74 @@ export const SIM_AR: SimCopy = {
           foot: '11 مطعمًا ضمن 3 كم',
         },
         {
+          label: 'المراجعات المحلَّلة',
+          value: '855',
+          foot: 'في 4 مطاعم قريبة · متوسط 4.4',
+        },
+        {
           label: 'الطلبات الأسبوعية المتوقعة',
           value: '290',
           delta: { text: '+24% الخميس والجمعة', tone: 'positive' },
           foot: 'استلام مباشر + الموقع',
         },
-        {
-          label: 'سعر الإطلاق المقترح',
-          value: '44 ر.س',
-          delta: { text: 'هامش 62%', tone: 'neutral' },
-          foot: 'دبل سماش برغر',
-        },
       ],
       barsTitle: 'أسعار السماش برغر في المطاعم القريبة',
       barsSubtitle: 'شريحتان مع الجبن',
       barsCaption: 'سعر دخول منافس يترك مساحة ممتازة لإضافات البطاطس والصوصات.',
+      barsTarget: { value: 44, label: 'السعر المستهدف (44 ر.س)' },
       competitors: [
         { label: 'آيرون غريل', value: 54, display: '54 ر.س' },
         { label: 'دبل ستاك', value: 50, display: '50 ر.س' },
         { label: 'تشار آند ميلت', value: 47, display: '47 ر.س' },
-        { label: 'سعرك المقترح للإطلاق', value: 44, display: '44 ر.س', tone: 'info' },
+        { label: 'سعرك المقترح للإطلاق', value: 44, display: '44 ر.س', highlight: true },
         { label: 'باتي شاك', value: 41, display: '41 ر.س' },
       ],
+      competitorMeta: [
+        {
+          id: 'iron-griddle',
+          name: 'آيرون غريل',
+          signature: 'دبل سماش',
+          price: 54,
+          priceDisplay: '54 ر.س',
+          rating: 4.6,
+          reviews: 312,
+          hours: '11 ص – 10 م',
+        },
+        {
+          id: 'double-stack',
+          name: 'دبل ستاك',
+          signature: 'ترافل ميلت',
+          price: 50,
+          priceDisplay: '50 ر.س',
+          rating: 4.4,
+          reviews: 240,
+          hours: '12 م – 10 م',
+        },
+        {
+          id: 'char-melt',
+          name: 'تشار آند ميلت',
+          signature: 'باربكيو مدخّن',
+          price: 47,
+          priceDisplay: '47 ر.س',
+          rating: 4.5,
+          reviews: 175,
+          hours: '11 ص – 9 م',
+        },
+        {
+          id: 'patty-shack',
+          name: 'باتي شاك',
+          signature: 'برغر كلاسيك',
+          price: 41,
+          priceDisplay: '41 ر.س',
+          rating: 4.1,
+          reviews: 128,
+          hours: '11 ص – 10 م',
+        },
+      ],
+      scatterTitle: 'السعر مقابل تقييم الضيوف',
+      scatterSubtitle: 'مقارنة مطاعم البرغر القريبة بموقعك المقترح للإطلاق (بيانات تجريبية)',
+      scatterXDomain: [38, 57],
+      scatterTarget: { x: 44, y: 4.6, label: 'موقعك' },
       mapTitle: 'مطاعم البرغر القريبة على الخريطة',
       mapSubtitle: 'اختر أي دبوس لعرض الأسعار والساعات وملاحظات الضيوف (بيانات تجريبية)',
       mapAreaLabel: 'حي الملقا، الرياض',
@@ -412,15 +573,44 @@ export const SIM_AR: SimCopy = {
         { id: 'char-melt', label: 'تشار آند ميلت', spans: [{ start: 11, end: 21 }] },
         { id: 'patty-shack', label: 'باتي شاك', spans: [{ start: 11, end: 22 }] },
       ],
-      findingsTitle: 'أبرز النتائج',
-      findings: (kind, painLabel) => [
-        kind === 'existing'
-          ? 'تحويل عملاء نهاية الأسبوع الدائمين للطلب المباشر يخفض العمولات فورًا.'
-          : 'معظم المطاعم القريبة تغلق مبكرًا—الاستلام المسائي المتأخر فرصة واضحة.',
-        'إضافة خيار الكومبو بلمسة واحدة ترفع متوسط الطلب بمقدار 18 ر.س.',
-        painLabel
-          ? `تولي الفريق لمهمة «${painLabel}» يُبقي خط الشواء سلسًا وقت الذروة.`
-          : 'تقدير وقت التجهيز الواضح يقلّل اتصالات متابعة الطلبات إلى النصف.',
+      reviewThemesSubtitle: 'نسبة الذكر في 855 مراجعة لمطاعم برغر قريبة (بيانات تجريبية)',
+      reviewPraise: [
+        { label: 'تحمير مقرمش وخبز طازج', value: 67, display: '67%' },
+        { label: 'صوصات محضّرة في المطبخ', value: 51, display: '51%' },
+        { label: 'وجبات كومبو مشبعة', value: 43, display: '43%' },
+      ],
+      reviewComplaints: [
+        { label: 'يغلق بعد الساعة 10 مساءً', value: 49, display: '49%' },
+        { label: 'البطاطس تصل باردة بالتوصيل', value: 44, display: '44%' },
+        { label: 'وقت الاستلام غير واضح', value: 31, display: '31%' },
+      ],
+      insights: (kind, painLabel) => [
+        {
+          id: 'burgers-late-night',
+          title: kind === 'existing' ? 'تحويل عملاء نهاية الأسبوع للطلب المباشر' : 'الاستمرار حتى منتصف الليل',
+          finding:
+            kind === 'existing'
+              ? 'تحويل عملاء نهاية الأسبوع الدائمين للطلب المباشر يخفض العمولات فورًا.'
+              : 'المطاعم الأربعة القريبة تغلق بحلول 10:00 مساءً—ساعات السهر حتى منتصف الليل متاحة لك بالكامل.',
+          metric: { value: '10 م–12 ص', label: '0 من 4 مطاعم مفتوحة' },
+          squadmate: 'machu',
+        },
+        {
+          id: 'burgers-combo-lift',
+          title: 'إضافة الكومبو والصوص بلمسة واحدة',
+          finding: 'اقتراح البطاطس والصوص داخل نافذة تخصيص البرغر يرفع متوسط الفاتورة وقت الذروة.',
+          metric: { value: '+18 ر.س', label: 'زيادة متوسط الفاتورة' },
+          squadmate: 'zurich',
+        },
+        {
+          id: 'burgers-pickup-timer',
+          title: painLabel ? `توكيل «${painLabel}» للفريق` : 'عرض وقت استلام واضح خلال 15 دقيقة',
+          finding: painLabel
+            ? `تولي الفريق لمهمة «${painLabel}» يُبقي خط الشواء سلسًا وقت الذروة.`
+            : 'تقدير وقت التجهيز الواضح يقلّل اتصالات متابعة الطلبات إلى النصف ويحافظ على قرمشة البطاطس.',
+          metric: { value: '15 دقيقة', label: 'وقت الاستلام المباشر' },
+          squadmate: 'pisa',
+        },
       ],
       plan: [
         {
@@ -487,24 +677,36 @@ export const SIM_AR: SimCopy = {
     cantina: {
       researchSteps: [
         {
+          id: 'cantina-competitors',
           agent: 'machu',
-          working: 'فحص 7 مطاعم مكسيكية وتاكو ضمن 3 كم…',
-          done: 'تم فحص 7 مطاعم مكسيكية وتاكو ضمن 3 كم',
+          working: 'فحص المطاعم المكسيكية والتاكو ضمن 3 كم…',
+          done: 'تم فحص المطاعم المكسيكية والتاكو ضمن 3 كم',
+          count: 7,
+          countLabel: 'مطاعم',
         },
         {
+          id: 'cantina-reviews',
           agent: 'delphi',
-          working: 'تقدير طلبات العشاء وصناديق المجموعات…',
-          done: 'تم تحديد ذروة العشاء وطلبات صناديق التاكو',
+          working: 'قراءة المراجعات وتقدير طلبات العشاء وصناديق المجموعات…',
+          done: 'تمت قراءة المراجعات وتحديد ذروة العشاء وطلبات صناديق التاكو',
+          count: 635,
+          countLabel: 'مراجعة',
         },
         {
+          id: 'cantina-margins',
           agent: 'zurich',
           working: 'حساب هوامش أطباق البيريا والصلصات…',
           done: 'هامش ربحي تقديري 64% لأطباق البيريا والمشروبات',
+          count: 10,
+          countLabel: 'أطباق',
         },
         {
+          id: 'cantina-search',
           agent: 'rio',
           working: 'رصد البحث المحلي عن تاكو البيريا…',
           done: 'طلب محلي متنامٍ على تاكو البيريا مع المرق',
+          count: 4,
+          countLabel: 'قنوات',
         },
       ],
       stats: [
@@ -514,28 +716,74 @@ export const SIM_AR: SimCopy = {
           foot: '7 مطاعم ضمن 3 كم',
         },
         {
+          label: 'المراجعات المحلَّلة',
+          value: '635',
+          foot: 'في 4 مطاعم قريبة · متوسط 4.5',
+        },
+        {
           label: 'الطلبات الأسبوعية المتوقعة',
           value: '260',
           delta: { text: '+29% العشاء', tone: 'positive' },
           foot: 'استلام مباشر + الموقع',
         },
-        {
-          label: 'سعر الإطلاق المقترح',
-          value: '49 ر.س',
-          delta: { text: 'هامش 64%', tone: 'neutral' },
-          foot: '3 تاكو بيريا مع المرق',
-        },
       ],
       barsTitle: 'أسعار طبق تاكو البيريا لدى المنافسين',
       barsSubtitle: 'طبق 3 قطع مع المرق',
       barsCaption: 'سعر متوازن أقل من المطاعم التقليدية مع مساحة لمشروبات الإضافة.',
+      barsTarget: { value: 49, label: 'السعر المستهدف (49 ر.س)' },
       competitors: [
         { label: 'كاسا سول', value: 58, display: '58 ر.س' },
         { label: 'إل باريو غريل', value: 55, display: '55 ر.س' },
         { label: 'ميركادو ماسا', value: 52, display: '52 ر.س' },
-        { label: 'سعرك المقترح للإطلاق', value: 49, display: '49 ر.س', tone: 'info' },
+        { label: 'سعرك المقترح للإطلاق', value: 49, display: '49 ر.س', highlight: true },
         { label: 'تاكيريا فيردي', value: 46, display: '46 ر.س' },
       ],
+      competitorMeta: [
+        {
+          id: 'casa-sol',
+          name: 'كاسا سول',
+          signature: 'طبق بيريا',
+          price: 58,
+          priceDisplay: '58 ر.س',
+          rating: 4.7,
+          reviews: 224,
+          hours: '4 م – 11 م',
+        },
+        {
+          id: 'el-barrio',
+          name: 'إل باريو غريل',
+          signature: 'تاكو كارني أسادا',
+          price: 55,
+          priceDisplay: '55 ر.س',
+          rating: 4.4,
+          reviews: 158,
+          hours: '5 م – 11 م',
+        },
+        {
+          id: 'mercado-masa',
+          name: 'ميركادو ماسا',
+          signature: 'مولي بوبلانو',
+          price: 52,
+          priceDisplay: '52 ر.س',
+          rating: 4.5,
+          reviews: 141,
+          hours: '4 م – 10 م',
+        },
+        {
+          id: 'taqueria-verde',
+          name: 'تاكيريا فيردي',
+          signature: 'ثلاثي تاكو',
+          price: 46,
+          priceDisplay: '46 ر.س',
+          rating: 4.3,
+          reviews: 112,
+          hours: '3 م – 10 م',
+        },
+      ],
+      scatterTitle: 'السعر مقابل تقييم الضيوف',
+      scatterSubtitle: 'مقارنة مطاعم الكانتينا القريبة بموقعك المقترح للإطلاق (بيانات تجريبية)',
+      scatterXDomain: [44, 60],
+      scatterTarget: { x: 49, y: 4.7, label: 'موقعك' },
       mapTitle: 'مطاعم الكانتينا القريبة على الخريطة',
       mapSubtitle: 'اختر أي دبوس لعرض الأسعار والساعات وملاحظات الضيوف (بيانات تجريبية)',
       mapAreaLabel: 'حي حطين، الرياض',
@@ -628,15 +876,44 @@ export const SIM_AR: SimCopy = {
         { id: 'mercado-masa', label: 'ميركادو ماسا', spans: [{ start: 16, end: 22 }] },
         { id: 'taqueria-verde', label: 'تاكيريا فيردي', spans: [{ start: 15, end: 22 }] },
       ],
-      findingsTitle: 'أبرز النتائج',
-      findings: (kind, painLabel) => [
-        kind === 'existing'
-          ? 'صناديق العائلة المحجوزة مسبقًا تضاعف قيمة طلبات مساء الجمعة.'
-          : 'مطعم واحد فقط قريب يقدّم بيريا مطهوّة ببطء مع المرق للاستلام المباشر.',
-        'اقتراح مشروبات باردة في سلة الطلب يرفع متوسط الفاتورة بمقدار 14 ر.س.',
-        painLabel
-          ? `توكيل «${painLabel}» للفريق يمنحك وقتًا أكبر لتحضير الخلطات البطيئة.`
-          : 'الطلب عبر الموقع ينظّم طلبات المجموعات والولائم بعيدًا عن الرسائل المتفرقة.',
+      reviewThemesSubtitle: 'نسبة الذكر في 635 مراجعة لمطاعم كانتينا قريبة (بيانات تجريبية)',
+      reviewPraise: [
+        { label: 'تورتيلا طازجة محضّرة يدويًا', value: 62, display: '62%' },
+        { label: 'تشكيلة صلصات طازجة', value: 54, display: '54%' },
+        { label: 'نكهة البيريا المطهوّة ببطء', value: 46, display: '46%' },
+      ],
+      reviewComplaints: [
+        { label: 'مغلق خلال غداء أيام الأسبوع', value: 56, display: '56%' },
+        { label: 'غياب وسوم الحلال والحساسية', value: 38, display: '38%' },
+        { label: 'عدم توفر صناديق للمجموعات', value: 34, display: '34%' },
+      ],
+      insights: (kind, painLabel) => [
+        {
+          id: 'cantina-lunch-gap',
+          title: kind === 'existing' ? 'حجز مسبق لصناديق العائلة نهاية الأسبوع' : 'فتح نافذة الغداء من 11 صباحًا',
+          finding:
+            kind === 'existing'
+              ? 'صناديق العائلة المحجوزة مسبقًا تضاعف قيمة طلبات مساء الجمعة دون ضغط على المطبخ.'
+              : 'المطاعم المكسيكية القريبة تفتح عند 3–5 مساءً—تقديم البيريا للغداء من 11 صباحًا يكسب فترة غير مغطاة.',
+          metric: { value: '11 ص–3 م', label: '0 من 4 مطاعم مفتوحة' },
+          squadmate: 'machu',
+        },
+        {
+          id: 'cantina-drink-pairing',
+          title: 'اقتراح المشروبات الباردة في السلة',
+          finding: 'عرض مشروبات الهورشاتا والكركديه الباردة داخل سلة الطلب يرفع متوسط الفاتورة بسلاسة.',
+          metric: { value: '+14 ر.س', label: 'زيادة متوسط الفاتورة' },
+          squadmate: 'zurich',
+        },
+        {
+          id: 'cantina-group-trays',
+          title: painLabel ? `توكيل «${painLabel}» للفريق` : 'تنظيم صناديق المجموعات عبر الموقع',
+          finding: painLabel
+            ? `توكيل «${painLabel}» للفريق يمنحك وقتًا أكبر لتحضير الخلطات البطيئة.`
+            : 'الطلب عبر الموقع ينظّم طلبات المجموعات والولائم لأربعة أشخاص بعيدًا عن الرسائل المتفرقة.',
+          metric: { value: '4 أشخاص', label: 'صناديق جاهزة للطلب' },
+          squadmate: 'pisa',
+        },
       ],
       plan: [
         {
