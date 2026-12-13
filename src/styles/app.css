@@ -214,8 +214,9 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
 .wl-controls button:last-child { background:#eee; color:#181818 }
 .wl-admin table { width:100%; table-layout:fixed; border-collapse:collapse; text-align:start; overflow-wrap:anywhere }
 .wl-admin :is(th,td) { text-align:start; border-bottom:1px solid #e7e7e7; padding:14px 8px }
-.wl-admin th:nth-child(2) { width:16% }
-.wl-admin th:last-child { width:33% }
+.wl-admin th:nth-child(2) { width:12% }
+.wl-admin th:nth-child(3) { width:24% }
+.wl-admin th:last-child { width:22% }
 .wl-admin .wl-badge { padding:2px 9px }
 
 @media (max-width:760px) {
@@ -236,4 +237,174 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
   .wl-form { flex-direction:column; padding:0; background:none; border:0; box-shadow:none }
   .wl-form input { flex:auto; border:1px solid #d4d4d4 }
   .wl-controls input { flex-basis:60% }
+}
+
+/* Public launch page. The signup viewer keeps the shared form defaults above. */
+.wl-launch {
+  --line:1px solid rgba(13,13,13,.08);
+  --lift:0 2px 4px #26140906,0 10px 30px #341a1009;
+  width:100%; padding:0; font-variant-numeric:tabular-nums;
+}
+.wl-wrap { width:min(92%,1180px); margin-inline:auto }
+.wl-launch header {
+  position:sticky; top:0; z-index:5; padding-block:16px;
+  background:#fcfcfcd9; backdrop-filter:blur(18px); border-bottom:var(--line);
+}
+.wl-launch header .wl-wrap,.wl-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.wl-launch header button { min-height:40px; font-size:14px; padding-inline:18px }
+.wl-launch button { transition:transform .18s,background .18s }
+.wl-launch button:active { transform:scale(.96) }
+.wl-launch :is(h1,h2,h3) { margin:0; font-weight:600; line-height:1.12; letter-spacing:-.035em; text-wrap:balance }
+.wl-launch :is(h1,h2,h3):lang(ar) { letter-spacing:normal; line-height:1.45 }
+.wl-launch h2 { font-size:clamp(32px,3.4vw,48px) }
+.wl-launch h3 { font-size:22px }
+.wl-intro {
+  position:relative; isolation:isolate; text-align:center; scroll-margin-top:74px;
+  padding-block:clamp(52px,6vw,90px) clamp(64px,7.5vw,110px);
+}
+.wl-intro::before {
+  content:""; position:absolute; inset:0; z-index:-2;
+  background:radial-gradient(ellipse 52% 56% at 50% 39%,#fbd8d0ab,transparent);
+}
+.wl-intro h1 { font-size:clamp(42px,5.8vw,76px); letter-spacing:-.045em; margin:18px auto 16px }
+.wl-intro .wl-lead { max-width:590px; margin:auto; font-size:clamp(17px,1.6vw,20px); text-wrap:balance }
+.wl-status { display:inline-flex; align-items:center; gap:9px; color:#17654c; font-size:12px; font-weight:500 }
+.wl-status::before { content:""; width:7px; height:7px; border-radius:50%; background:#16986b; box-shadow:0 0 0 4px #15946812 }
+.wl-intro .wl-status { background:#ffffffde; border:var(--line); box-shadow:var(--lift); color:#38302e; font-size:14px; border-radius:30px; padding:6px 15px }
+.wl-keepsake {
+  position:absolute; z-index:-1; top:53%; left:4%; width:12%;
+  background:white; padding:7px 7px 22px; border-radius:8px; transform:rotate(-11deg);
+  box-shadow:0 1px 3px #31180520,0 15px 24px #31180517;
+}
+.wl-keepsake::before { content:""; position:absolute; top:-9px; left:26%; width:48%; height:21px; background:#f2dfbdbf; transform:rotate(5deg) }
+.wl-keepsake img:first-child { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:4px }
+.wl-keepsake img + img { position:absolute; width:76%; height:auto; bottom:-20%; left:64%; transform:rotate(16deg); filter:drop-shadow(0 6px 4px #20100420) }
+.wl-keepsake + .wl-keepsake { left:auto; right:4%; transform:rotate(10deg) }
+.wl-keepsake + .wl-keepsake img + img { left:-36%; transform:rotate(-17deg) }
+.wl-launch .wl-form { box-shadow:0 1px 3px #3016090d,0 8px 24px #3016090c; border-color:#0d0d0d1a; color:#0d0d0d }
+.wl-launch .wl-signup p { font-size:13px; margin-top:14px }
+.wl-toolbar { margin-bottom:24px }
+.wl-toolbar h2 { font-size:clamp(30px,2.8vw,40px) }
+.wl-toolbar [role=group] { display:flex; padding:4px; border-radius:36px; background:#f0efed; border:var(--line) }
+.wl-toolbar button {
+  display:flex; align-items:center; gap:8px; padding-inline:8px 15px; min-height:42px;
+  background:transparent; color:#555; font-size:14px;
+}
+.wl-toolbar img { border-radius:50%; object-fit:cover }
+.wl-toolbar button:hover { background:#ffffff75 }
+.wl-toolbar button[aria-pressed=true] { background:white; color:#0d0d0d; box-shadow:0 1px 5px #24140a21 }
+.wl-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.wl-grid article { min-width:0; border:var(--line); border-radius:24px; box-shadow:var(--lift); background:white; padding:22px }
+.wl-demo .wl-grid { grid-template-columns:1fr 1.1fr 1fr; animation:ts-pop .32s ease-out }
+.wl-demo article { display:flex; flex-direction:column; font-size:15px }
+.wl-panel-title { display:flex; align-items:center; border-bottom:var(--line); padding-bottom:17px; margin-bottom:18px }
+.wl-panel-title img { width:46px; height:46px; border-radius:50%; box-shadow:0 0 0 2px white }
+.wl-panel-title img + img { margin-inline-start:-15px }
+.wl-panel-title div { margin-inline-start:12px }
+.wl-panel-title h3 { font-size:20px }
+.wl-panel-title p { margin-top:3px; font-size:13px }
+.wl-chart { flex:1; display:grid; margin:12px 0 20px; gap:10px; font-size:14px }
+.wl-chart > div { display:grid; grid-template-columns:34% 1fr 62px; align-items:center; gap:6px }
+.wl-chart > div > div { background:#f6f6fa; border-radius:6px }
+.wl-chart > div > div > div { height:10px; border-radius:6px; background:#b7bcf8 }
+.wl-chart bdi { justify-self:end; padding:2px 8px; font-weight:500; white-space:nowrap }
+.wl-chart > div:last-child { font-weight:600 }
+.wl-chart > div:last-child > bdi,.wl-chart > div:last-child > div > div { background:#0d0d0d; border-radius:20px; color:white }
+.wl-gap,.wl-decision { border-radius:16px; padding:16px; background:#efefff }
+.wl-gap p { margin-top:4px; font-size:14px }
+.wl-browser { border:var(--line); border-radius:16px; overflow:hidden; box-shadow:0 4px 10px #180e0308; margin-top:auto }
+.wl-chrome,.wl-dish,.wl-bag { display:flex; align-items:center; gap:8px; padding:10px 12px; font-size:14px }
+.wl-chrome { background:#fff3d5; justify-content:space-between }
+.wl-chrome i { width:6px; height:6px; border-radius:50%; background:#bc9856; box-shadow:10px 0 #d5b579,20px 0 #e7ca93; margin-right:20px }
+.wl-dish img { object-fit:cover; border-radius:10px }
+.wl-dish div { flex:1 }
+.wl-dish button { min-height:32px; width:32px; padding:0; font-size:20px; flex:none; background:#f3f3f3; color:#181818 }
+.wl-dish button:hover { background:#ffe7ae }
+.wl-bag { background:#181818; color:white; font-weight:500; margin:3px 8px 8px; border-radius:11px }
+.wl-bag bdi { margin-inline-start:auto }
+.wl-task { display:flex; align-items:start; gap:12px; margin-bottom:20px; text-wrap:pretty }
+.wl-task span { background:#def5e9; color:#146344; width:23px; line-height:23px; border-radius:50%; text-align:center; flex:none }
+.wl-decision { background:linear-gradient(120deg,#fff0eb,#f4eeff); margin-top:auto }
+.wl-decision strong { font-size:13px; color:#87432a }
+.wl-decision p { margin:5px 0 14px; color:#181818; font-weight:500 }
+.wl-decision button { min-height:38px; padding-inline:20px; font-size:14px }
+.wl-decision button + button { background:white; color:#181818; margin-inline-start:8px }
+.wl-decision button + button:hover { background:#ffffffa8 }
+.wl-decision[data-state=approved] { background:#e3f7ec }
+.wl-decision[data-state=approved] strong { color:#12633a }
+.wl-decision[data-state=held] { background:#fff3d5 }
+.wl-team,.wl-process,.wl-close { margin-top:clamp(76px,9vw,128px); text-align:center }
+.wl-launch .wl-team h2,.wl-launch .wl-process h2 { margin-bottom:36px }
+.wl-team article { padding:10px 10px 24px }
+.wl-team article div { border-radius:16px; background-image:radial-gradient(ellipse at 50% 65%,#ffffffad,transparent 68%); padding:12px }
+.wl-team img { display:block; margin:auto; width:146px; height:auto; transition:transform .3s }
+.wl-team article:hover img { transform:translateY(-5px) rotate(-3deg) }
+.wl-team h3 { margin:18px 0 8px; font-size:26px }
+.wl-team span { display:inline-block; border-radius:20px; padding:3px 11px; font-size:13px; font-weight:500 }
+.wl-team p { margin:12px 10px 0; text-wrap:balance; font-size:15px }
+.wl-process ol { padding:0; list-style:none; text-align:start; gap:32px }
+.wl-process li { border-top:var(--line); padding-top:16px }
+.wl-process span { font-size:54px; color:#b2695e; font-weight:300; letter-spacing:-.05em }
+.wl-process h3 { margin:10px 0 }
+.wl-close { background:#181818; color:white; border-radius:28px; padding:64px 20px 0; overflow:hidden }
+.wl-close p { color:#dedede; margin-top:12px }
+.wl-close .wl-error { color:#ffb8a8 }
+.wl-close .wl-confirm { background:#343434 }
+.wl-close [aria-hidden=true]:last-child { display:flex; justify-content:center; align-items:flex-start; margin:36px auto 0; max-width:830px; height:clamp(80px,13vw,164px) }
+.wl-close img { width:19%; height:auto; min-width:0; transform:rotate(-6deg) }
+.wl-close img + img { margin-inline-start:-3% }
+.wl-close img:nth-child(even) { transform:translateY(12%) rotate(7deg) }
+.wl-launch footer { margin-top:48px }
+@media (max-width:1080px) {
+  .wl-keepsake { left:2%; width:11%; top:58% }
+  .wl-keepsake + .wl-keepsake { right:2% }
+  .wl-demo .wl-grid { gap:10px }
+  .wl-demo article { padding:14px }
+  .wl-dish { gap:5px; padding-inline:8px }
+  .wl-dish img { width:46px; height:46px }
+}
+@media (max-width:960px) {
+  .wl-keepsake,.wl-keepsake + .wl-keepsake { display:contents }
+  .wl-keepsake::before,.wl-keepsake img:first-child { display:none }
+  .wl-keepsake img + img,.wl-keepsake + .wl-keepsake img + img {
+    top:24px; left:calc(50% - 176px); width:52px; transform:rotate(-9deg);
+  }
+  .wl-keepsake + .wl-keepsake img + img { left:auto; right:calc(50% - 176px); transform:rotate(9deg) }
+  .wl-toolbar { flex-direction:column; gap:22px }
+  .wl-demo .wl-grid { grid-template-columns:minmax(0,1fr); max-width:500px; margin:auto; gap:18px }
+  .wl-demo article { padding:20px }
+  .wl-chart { min-height:150px }
+  .wl-team .wl-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media (max-width:700px) {
+  .wl-launch header { padding-block:12px }
+  .wl-launch header button { font-size:13px; padding-inline:14px }
+  .wl-intro { padding-block:44px 64px }
+  .wl-intro h1 { max-width:12em }
+  .wl-intro::before { background:radial-gradient(ellipse 70% 45% at 50% 35%,#fbd8d0b3,transparent) }
+  .wl-launch .wl-signup { box-shadow:none; margin-top:24px }
+  .wl-toolbar [role=group] { width:100%; max-width:460px; border-radius:22px }
+  .wl-toolbar button { flex:1; flex-direction:column; justify-content:center; font-size:12px; line-height:1.25; padding:8px 1px; gap:6px; border-radius:18px }
+  .wl-toolbar,.wl-launch .wl-team h2,.wl-launch .wl-process h2 { text-align:center; margin-bottom:20px }
+  .wl-team .wl-grid,.wl-process ol { grid-template-columns:minmax(0,1fr) }
+  .wl-process ol { gap:22px }
+  .wl-process li { padding-inline-start:62px; position:relative }
+  .wl-process span { position:absolute; inset-inline-start:0; top:12px; font-size:40px }
+  .wl-process h3 { margin-top:4px }
+  .wl-close { padding:42px 16px 0 }
+  .wl-close [aria-hidden=true]:last-child { margin-inline:-16px; height:16vw }
+  .wl-launch footer { margin-top:32px; font-size:12px }
+}
+@media (max-width:385px) {
+  .wl-keepsake,.wl-keepsake + .wl-keepsake { display:none }
+}
+@media (max-width:520px) {
+  .wl-launch .wl-form { box-shadow:none }
+  .wl-launch .wl-form button { min-height:50px }
+  .wl-close .wl-form button { background:#fbd8d0; color:#181818 }
+  .wl-close .wl-form button:hover { background:#eba196 }
+}
+@media (prefers-reduced-motion:reduce) {
+  .wl-launch button,.wl-team img { transition:none }
+  .wl-team article:hover img,.wl-launch button:active { transform:none }
 }
