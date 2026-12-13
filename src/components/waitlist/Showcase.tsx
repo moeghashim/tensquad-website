@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { LOCALE } from '../../lib/locale'
 import { copy, type Copy } from './copy'
-import { Portrait, type Member } from './squad'
+import { Portrait, type LaunchMember } from './squad'
 
 const photos = [
   ['/kiosk/cafe/latte.jpg', '/kiosk/cafe/matcha.jpg', '/kiosk/cafe/cortado.jpg'],
@@ -14,7 +14,7 @@ function money(value: number) {
   return LOCALE === 'ar' ? `${value} ر.س` : `$${value.toFixed(2)}`
 }
 
-function PanelTitle({ members, title }: { members: Member[]; title: string }) {
+function PanelTitle({ members, title }: { members: LaunchMember[]; title: string }) {
   return (
     <div className="wl-panel-title">
       {members.map(slug => <Portrait key={slug} slug={slug} bust />)}
@@ -31,7 +31,7 @@ function Market({ concept }: { concept: Concept }) {
   const max = Math.max(...rates, prices[0])
   return (
     <article>
-      <PanelTitle members={['alexandria']} title={copy.market} />
+      <PanelTitle members={['machu']} title={copy.market} />
       <strong>{dishes[0]} · {copy.nearby}</strong>
       <div className="wl-chart">
         {[...neighbors, copy.yours].map((name, index) => {
@@ -97,7 +97,7 @@ function Operations({ concept }: { concept: Concept }) {
   const [decision, setDecision] = useState<'approved' | 'held' | null>(null)
   return (
     <article>
-      <PanelTitle members={['petra', 'rio']} title={copy.ops} />
+      <PanelTitle members={['greenwich', 'petra']} title={copy.ops} />
       {concept.tasks.map(task => <div className="wl-task" key={task}><span>✓</span>{task}</div>)}
       <div className="wl-decision" data-state={decision} aria-live="polite">
         <strong>{copy[decision ?? 'approval']}</strong>

@@ -306,11 +306,11 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
 .wl-chart { flex:1; display:grid; margin:12px 0 20px; gap:10px; font-size:14px }
 .wl-chart > div { display:grid; grid-template-columns:34% 1fr 62px; align-items:center; gap:6px }
 .wl-chart > div > div { background:#f6f6fa; border-radius:6px }
-.wl-chart > div > div > div { height:10px; border-radius:6px; background:#b7bcf8 }
+.wl-chart > div > div > div { height:10px; border-radius:6px; background:#93d2b1 }
 .wl-chart bdi { justify-self:end; padding:2px 8px; font-weight:500; white-space:nowrap }
 .wl-chart > div:last-child { font-weight:600 }
 .wl-chart > div:last-child > bdi,.wl-chart > div:last-child > div > div { background:#0d0d0d; border-radius:20px; color:white }
-.wl-gap,.wl-decision { border-radius:16px; padding:16px; background:#efefff }
+.wl-gap,.wl-decision { border-radius:16px; padding:16px; background:#eaf8f0 }
 .wl-gap p { margin-top:4px; font-size:14px }
 .wl-browser { border:var(--line); border-radius:16px; overflow:hidden; box-shadow:0 4px 10px #180e0308; margin-top:auto }
 .wl-chrome,.wl-dish,.wl-bag { display:flex; align-items:center; gap:8px; padding:10px 12px; font-size:14px }
@@ -324,7 +324,7 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
 .wl-bag bdi { margin-inline-start:auto }
 .wl-task { display:flex; align-items:start; gap:12px; margin-bottom:20px; text-wrap:pretty }
 .wl-task span { background:#def5e9; color:#146344; width:23px; line-height:23px; border-radius:50%; text-align:center; flex:none }
-.wl-decision { background:linear-gradient(120deg,#fff0eb,#f4eeff); margin-top:auto }
+.wl-decision { background:linear-gradient(120deg,#fff0eb,#f6fbc4); margin-top:auto }
 .wl-decision strong { font-size:13px; color:#87432a }
 .wl-decision p { margin:5px 0 14px; color:#181818; font-weight:500 }
 .wl-decision button { min-height:38px; padding-inline:20px; font-size:14px }
@@ -334,14 +334,21 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
 .wl-decision[data-state=approved] strong { color:#12633a }
 .wl-decision[data-state=held] { background:#fff3d5 }
 .wl-team,.wl-process,.wl-close { margin-top:clamp(76px,9vw,128px); text-align:center }
-.wl-launch .wl-team h2,.wl-launch .wl-process h2 { margin-bottom:36px }
+.wl-launch .wl-process h2 { margin-bottom:36px }
+.wl-team > p { margin:12px auto 32px; text-wrap:balance }
+.wl-team .wl-grid { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .wl-team article { padding:10px 10px 24px }
 .wl-team article div { border-radius:16px; background-image:radial-gradient(ellipse at 50% 65%,#ffffffad,transparent 68%); padding:12px }
-.wl-team img { display:block; margin:auto; width:146px; height:auto; transition:transform .3s }
+.wl-team article img { display:block; margin:auto; width:min(100%,160px); height:auto; transition:transform .3s }
 .wl-team article:hover img { transform:translateY(-5px) rotate(-3deg) }
-.wl-team h3 { margin:18px 0 8px; font-size:26px }
-.wl-team span { display:inline-block; border-radius:20px; padding:3px 11px; font-size:13px; font-weight:500 }
-.wl-team p { margin:12px 10px 0; text-wrap:balance; font-size:15px }
+.wl-team article h3 { margin:18px 0 8px; font-size:26px }
+.wl-team article span { display:inline-block; border-radius:20px; padding:3px 11px; font-size:13px; font-weight:500 }
+.wl-team article p { margin:12px 10px 0; text-wrap:balance; font-size:15px }
+.wl-team .wl-next-title { margin:36px 0 14px; color:#585653; font-size:16px; font-weight:500 }
+.wl-next { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:860px; margin:auto; padding:0; list-style:none }
+.wl-next li { display:flex; align-items:center; gap:7px; border:var(--line); border-radius:24px; padding-block:4px; padding-inline:4px 12px; font-size:14px; color:#454340 }
+.wl-next img { width:30px; height:30px; border-radius:50% }
+.wl-next span { font-size:12px; color:#696764 }
 .wl-process ol { padding:0; list-style:none; text-align:start; gap:32px }
 .wl-process li { border-top:var(--line); padding-top:16px }
 .wl-process span { font-size:54px; color:#b2695e; font-weight:300; letter-spacing:-.05em }
@@ -350,8 +357,8 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
 .wl-close p { color:#dedede; margin-top:12px }
 .wl-close .wl-error { color:#ffb8a8 }
 .wl-close .wl-confirm { background:#343434 }
-.wl-close [aria-hidden=true]:last-child { display:flex; justify-content:center; align-items:flex-start; margin:36px auto 0; max-width:830px; height:clamp(80px,13vw,164px) }
-.wl-close img { width:19%; height:auto; min-width:0; transform:rotate(-6deg) }
+.wl-close [aria-hidden=true]:last-child { display:flex; justify-content:center; align-items:flex-start; margin:36px auto 0; max-width:720px; aspect-ratio:4 / 1 }
+.wl-close img { width:27%; height:auto; min-width:0; transform:rotate(-6deg) }
 .wl-close img + img { margin-inline-start:-3% }
 .wl-close img:nth-child(even) { transform:translateY(12%) rotate(7deg) }
 .wl-launch footer { margin-top:48px }
@@ -385,14 +392,14 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
   .wl-launch .wl-signup { box-shadow:none; margin-top:24px }
   .wl-toolbar [role=group] { width:100%; max-width:460px; border-radius:22px }
   .wl-toolbar button { flex:1; flex-direction:column; justify-content:center; font-size:12px; line-height:1.25; padding:8px 1px; gap:6px; border-radius:18px }
-  .wl-toolbar,.wl-launch .wl-team h2,.wl-launch .wl-process h2 { text-align:center; margin-bottom:20px }
+  .wl-toolbar,.wl-launch .wl-process h2 { text-align:center; margin-bottom:20px }
   .wl-team .wl-grid,.wl-process ol { grid-template-columns:minmax(0,1fr) }
   .wl-process ol { gap:22px }
   .wl-process li { padding-inline-start:62px; position:relative }
   .wl-process span { position:absolute; inset-inline-start:0; top:12px; font-size:40px }
   .wl-process h3 { margin-top:4px }
   .wl-close { padding:42px 16px 0 }
-  .wl-close [aria-hidden=true]:last-child { margin-inline:-16px; height:16vw }
+  .wl-close [aria-hidden=true]:last-child { margin-inline:-16px }
   .wl-launch footer { margin-top:32px; font-size:12px }
 }
 @media (max-width:385px) {
@@ -405,6 +412,6 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
   .wl-close .wl-form button:hover { background:#eba196 }
 }
 @media (prefers-reduced-motion:reduce) {
-  .wl-launch button,.wl-team img { transition:none }
+  .wl-launch button,.wl-team article img { transition:none }
   .wl-team article:hover img,.wl-launch button:active { transform:none }
 }

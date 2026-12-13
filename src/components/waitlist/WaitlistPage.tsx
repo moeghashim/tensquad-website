@@ -1,7 +1,7 @@
 import { BRAND, LOGO, LOGO_ALT, logoSize, wordSize } from '../../lib/brand'
 import { SignupForm } from './SignupForm'
 import { Showcase } from './Showcase'
-import { Portrait, squad, tint } from './squad'
+import { launchSquad, Portrait, tint, upcomingSquad } from './squad'
 import { copy } from './copy'
 
 function Brand({ size }: { size: number }) {
@@ -47,8 +47,9 @@ export function WaitlistPage() {
         <Showcase />
         <section className="wl-team">
           <h2>{copy.team}</h2>
+          <p>{copy.teamIntro}</p>
           <div className="wl-grid">
-            {squad.map(slug => {
+            {launchSquad.map(slug => {
               const [name, role, task] = copy.people[slug]
               return (
                 <article key={slug}>
@@ -60,6 +61,19 @@ export function WaitlistPage() {
               )
             })}
           </div>
+          <h3 className="wl-next-title">{copy.comingNext}</h3>
+          <ul className="wl-next">
+            {upcomingSquad.map(slug => {
+              const [name, role] = copy.upcoming[slug]
+              return (
+                <li key={slug}>
+                  <Portrait slug={slug} bust />
+                  {name}
+                  <span>{role}</span>
+                </li>
+              )
+            })}
+          </ul>
         </section>
         <section className="wl-process">
           <h2>{copy.how}</h2>
@@ -78,7 +92,7 @@ export function WaitlistPage() {
           <p>{copy.invite}</p>
           <SignupForm />
           <div aria-hidden="true">
-            {squad.map(slug => <Portrait key={slug} slug={slug} />)}
+            {launchSquad.map(slug => <Portrait key={slug} slug={slug} />)}
           </div>
         </section>
       </main>

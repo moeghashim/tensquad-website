@@ -2,8 +2,12 @@ import { ALL } from '../home/agents'
 import { portraitSources } from '../../lib/portraits'
 import { copy } from './copy'
 
-export type Member = keyof typeof copy.people
-export const squad = Object.keys(copy.people) as Member[]
+export type LaunchMember = keyof typeof copy.people
+type UpcomingMember = keyof typeof copy.upcoming
+type Member = LaunchMember | UpcomingMember
+
+export const launchSquad = Object.keys(copy.people) as LaunchMember[]
+export const upcomingSquad = Object.keys(copy.upcoming) as UpcomingMember[]
 export const tint = (slug: Member) => ALL.find(agent => agent.slug === slug)!.light
 
 export function Portrait({ slug, bust = false }: { slug: Member; bust?: boolean }) {
