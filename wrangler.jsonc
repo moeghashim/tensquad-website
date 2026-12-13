@@ -6,21 +6,28 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "tensquads.com", "custom_domain": true },
+    { "pattern": "www.tensquads.com", "custom_domain": true }
+  ],
   "d1_databases": [
     {
       "binding": "WAITLIST_DB",
       "database_name": "tensquads-waitlist",
-      "database_id": "e68dea97-6408-44b6-9c4a-e76847a9787f"
+      "database_id": "03e1440f-443d-4027-ab39-50aab7a0edfa"
     }
   ],
   "env": {
     "ar": {
       "name": "tensquads-website-ar",
+      "workers_dev": true,
+      "routes": [],
       "d1_databases": [
         {
           "binding": "WAITLIST_DB",
           "database_name": "tensquads-waitlist",
-          "database_id": "e68dea97-6408-44b6-9c4a-e76847a9787f"
+          "database_id": "03e1440f-443d-4027-ab39-50aab7a0edfa"
         }
       ]
     }
