@@ -8,7 +8,7 @@ export function Footer() {
       <div className="hm-wrap">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 260 }}>
-            <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#0d0d0d', textDecoration: 'none' }}>
+            <a href="/preview" style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: '#0d0d0d', textDecoration: 'none' }}>
               <img src={LOGO.src} alt={LOGO_ALT} {...logoSize(24)} />
               {LOGO.word ? <img src={LOGO.word.src} alt={BRAND} {...wordSize(24)} /> : null}
             </a>

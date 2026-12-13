@@ -11,7 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as InterviewRouteImport } from './routes/interview'
+import { Route as PreviewRouteImport } from './routes/preview'
+import { Route as SignupsRouteImport } from './routes/signups'
 import { Route as ApiPetraRouteImport } from './routes/api/petra'
+import { Route as ApiSignupsRouteImport } from './routes/api/signups'
+import { Route as ApiWaitlistRouteImport } from './routes/api/waitlist'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -23,40 +27,98 @@ const InterviewRoute = InterviewRouteImport.update({
   path: '/interview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PreviewRoute = PreviewRouteImport.update({
+  id: '/preview',
+  path: '/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupsRoute = SignupsRouteImport.update({
+  id: '/signups',
+  path: '/signups',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPetraRoute = ApiPetraRouteImport.update({
   id: '/api/petra',
   path: '/api/petra',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSignupsRoute = ApiSignupsRouteImport.update({
+  id: '/api/signups',
+  path: '/api/signups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWaitlistRoute = ApiWaitlistRouteImport.update({
+  id: '/api/waitlist',
+  path: '/api/waitlist',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/interview': typeof InterviewRoute
+  '/preview': typeof PreviewRoute
+  '/signups': typeof SignupsRoute
   '/api/petra': typeof ApiPetraRoute
+  '/api/signups': typeof ApiSignupsRoute
+  '/api/waitlist': typeof ApiWaitlistRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/interview': typeof InterviewRoute
+  '/preview': typeof PreviewRoute
+  '/signups': typeof SignupsRoute
   '/api/petra': typeof ApiPetraRoute
+  '/api/signups': typeof ApiSignupsRoute
+  '/api/waitlist': typeof ApiWaitlistRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/interview': typeof InterviewRoute
+  '/preview': typeof PreviewRoute
+  '/signups': typeof SignupsRoute
   '/api/petra': typeof ApiPetraRoute
+  '/api/signups': typeof ApiSignupsRoute
+  '/api/waitlist': typeof ApiWaitlistRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/interview' | '/api/petra'
+  fullPaths:
+    | '/'
+    | '/interview'
+    | '/preview'
+    | '/signups'
+    | '/api/petra'
+    | '/api/signups'
+    | '/api/waitlist'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/interview' | '/api/petra'
-  id: '__root__' | '/' | '/interview' | '/api/petra'
+  to:
+    | '/'
+    | '/interview'
+    | '/preview'
+    | '/signups'
+    | '/api/petra'
+    | '/api/signups'
+    | '/api/waitlist'
+  id:
+    | '__root__'
+    | '/'
+    | '/interview'
+    | '/preview'
+    | '/signups'
+    | '/api/petra'
+    | '/api/signups'
+    | '/api/waitlist'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   InterviewRoute: typeof InterviewRoute
+  PreviewRoute: typeof PreviewRoute
+  SignupsRoute: typeof SignupsRoute
   ApiPetraRoute: typeof ApiPetraRoute
+  ApiSignupsRoute: typeof ApiSignupsRoute
+  ApiWaitlistRoute: typeof ApiWaitlistRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,11 +137,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InterviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/preview': {
+      id: '/preview'
+      path: '/preview'
+      fullPath: '/preview'
+      preLoaderRoute: typeof PreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signups': {
+      id: '/signups'
+      path: '/signups'
+      fullPath: '/signups'
+      preLoaderRoute: typeof SignupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/petra': {
       id: '/api/petra'
       path: '/api/petra'
       fullPath: '/api/petra'
       preLoaderRoute: typeof ApiPetraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/signups': {
+      id: '/api/signups'
+      path: '/api/signups'
+      fullPath: '/api/signups'
+      preLoaderRoute: typeof ApiSignupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/waitlist': {
+      id: '/api/waitlist'
+      path: '/api/waitlist'
+      fullPath: '/api/waitlist'
+      preLoaderRoute: typeof ApiWaitlistRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -88,7 +178,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   InterviewRoute: InterviewRoute,
+  PreviewRoute: PreviewRoute,
+  SignupsRoute: SignupsRoute,
   ApiPetraRoute: ApiPetraRoute,
+  ApiSignupsRoute: ApiSignupsRoute,
+  ApiWaitlistRoute: ApiWaitlistRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

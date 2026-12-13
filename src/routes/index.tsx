@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Home } from '../components/home/Home'
-import { copy } from '../components/home/copy'
-import { LOCALE } from '../lib/locale'
+import { WaitlistPage } from '../components/waitlist/WaitlistPage'
+import { copy } from '../components/waitlist/copy'
 
 export const Route = createFileRoute('/')({
   head: () => ({
@@ -10,9 +9,5 @@ export const Route = createFileRoute('/')({
       { name: 'description', content: copy.meta.description },
     ],
   }),
-  component: HomePage,
+  component: WaitlistPage,
 })
-
-function HomePage() {
-  return <Home locale={LOCALE} />
-}

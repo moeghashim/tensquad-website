@@ -174,13 +174,13 @@ export function Frame({
       <style>{INTERVIEW_CSS}</style>
       <header style={{ padding: '14px 24px', display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
         <a
-          href="/"
+          href="/preview"
           style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#0d0d0d' }}
         >
           <img src={LOGO.src} alt={LOGO_ALT} {...logoSize(28)} />
           {LOGO.word ? <img src={LOGO.word.src} alt={BRAND} {...wordSize(28)} /> : null}
         </a>
-        <a href="/" className="ti-exit" style={{ marginInlineStart: 'auto' }}>
+        <a href="/preview" className="ti-exit" style={{ marginInlineStart: 'auto' }}>
           {copy.exit}
         </a>
       </header>

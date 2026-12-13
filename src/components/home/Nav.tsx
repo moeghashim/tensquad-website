@@ -17,7 +17,7 @@ export function Nav() {
   return (
     <nav aria-label={c.aria.site} className="hm-nav" data-scrolled={scrolled ? '' : undefined}>
       <div className="hm-nav-inner hm-wrap">
-        <a href="/" className="hm-brand">
+        <a href="/preview" className="hm-brand">
           <img src={LOGO.src} alt={LOGO_ALT} {...logoSize(26)} />
           {LOGO.word ? <img src={LOGO.word.src} alt={BRAND} {...wordSize(26)} /> : null}
         </a>

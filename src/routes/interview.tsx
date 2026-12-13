@@ -4,6 +4,11 @@ import { BRAND_TITLE } from '../lib/brand'
 import { LOCALE } from '../lib/locale'
 
 export const Route = createFileRoute('/interview')({
-  head: () => ({ meta: [{ title: `${LOCALE === 'ar' ? 'بترا' : 'Petra'} · ${BRAND_TITLE}` }] }),
+  head: () => ({
+    meta: [
+      { name: 'robots', content: 'noindex, nofollow' },
+      { title: `${LOCALE === 'ar' ? 'بترا' : 'Petra'} · ${BRAND_TITLE}` },
+    ],
+  }),
   component: Interview,
 })
