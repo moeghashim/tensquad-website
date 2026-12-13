@@ -22,13 +22,15 @@ export const en = {
   nearby: 'Nearby prices', yours: 'Your spot', open: 'Open',
   add: 'Add', remove: 'Remove', bag: 'Bag', approval: 'Petra needs your approval',
   approve: 'Approve', hold: 'Hold', approved: 'Approved', held: 'On hold', undo: 'Undo',
+  pause: 'Pause', play: 'Play', acts: ['Research', 'Storefront', 'Maps', 'Approval'],
+  channels: ['Google Maps', 'Apple Maps', 'Pickup link'], syncing: 'Syncing', live: 'Live',
   concepts: [
     {
       label: 'Specialty Café', shop: 'Daybreak Coffee',
       dishes: ['Latte', 'Iced matcha', 'Cortado'], prices: [5.5, 6.5, 4.25],
       neighbors: ['Oak Coffee', 'Sunday Brew', 'Little Mill'], rates: [6.5, 6, 4.75],
       hours: '6:30–8:30 AM', gap: 'No nearby cafés open before 8:30.',
-      tasks: ['Greenwich checked opening hours on Google Maps and Apple Maps.', 'Petra matched morning pickup times to your ordering site.'],
+      prompt: 'Open Daybreak Coffee by Friday. Price our drinks, build the site and update our maps.',
       request: 'Publish a 6:30 AM opening time on both maps?',
     },
     {
@@ -36,7 +38,7 @@ export const en = {
       dishes: ['Classic smash', 'Nashville chicken', 'Truffle Swiss'], prices: [10, 11.5, 13],
       neighbors: ['Patty House', 'Stack Grill', 'The Diner'], rates: [13, 11, 9],
       hours: '10 PM–12 AM', gap: 'All three grills close by 10 PM.',
-      tasks: ['Greenwich found the pickup pin at the front door.', 'Petra confirmed the side entrance with your team.'],
+      prompt: 'Launch Press Burger Co. tonight. Check prices, take orders and pin the pickup entrance.',
       request: 'Move the pickup pin to the side entrance on Google Maps and Apple Maps?',
     },
     {
@@ -44,7 +46,7 @@ export const en = {
       dishes: ['Birria tacos', 'Churros', 'Guacamole'], prices: [12, 5, 7.5],
       neighbors: ['La Plaza', 'Luna Kitchen', 'El Patio'], rates: [15, 13.5, 11],
       hours: '12–2 PM', gap: 'No nearby spot offers express lunch pickup.',
-      tasks: ['Greenwich found an outdated menu link on Apple Maps.', 'Petra checked the new link and holiday hours with your team.'],
+      prompt: 'Get Casa Sol ready for lunch. Compare taco prices, post the menu and sync our listings.',
       request: 'Publish the lunch menu link and holiday hours on Apple Maps?',
     },
   ],

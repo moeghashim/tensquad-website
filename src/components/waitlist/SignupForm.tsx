@@ -28,7 +28,7 @@ export function SignupForm() {
   return (
     <div className="wl-signup" aria-live="polite">
       {state === 'success' || state === 'duplicate' ? (
-        <div className="wl-confirm" tabIndex={-1}>
+        <div className="wl-confirm" data-burst={state === 'success'} tabIndex={-1}>
           <strong>{copy[state]}</strong>
           <p>{copy.confirmation}</p>
         </div>
