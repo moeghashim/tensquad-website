@@ -15,22 +15,12 @@ import {
   type StepKey,
 } from './data'
 import { getInterviewLibrary } from './openui-library'
+import { Studio, stages, type Stage } from './Studio'
 import { Simulation } from './Simulation'
 import { LOCALE } from '../../lib/locale'
-import {
-  Choices,
-  ContinueBar,
-  Frame,
-  History,
-  InterviewContext,
-  QuestionBlock,
-  SeatRing,
-  TableBar,
-  TextField,
-} from './parts'
+import { Choices, ContinueBar, History, InterviewContext, QuestionBlock, TextField } from './parts'
 
 const DEMO_THEMES = ['cafe', 'burgers', 'cantina'] as const
-type DemoTheme = (typeof DEMO_THEMES)[number]
 
 // Parses a finished live turn on the client, so the stream-end check does not
 // depend on when the renderer's callbacks run.
@@ -52,9 +42,9 @@ export function Interview() {
   const [streaming, setStreaming] = useState(false)
   const [draft, setDraft] = useState('')
   const [sel, setSel] = useState<string[]>([])
-  const [wide, setWide] = useState(false)
-  const [simTick, setSimTick] = useState(0)
-
+  const [active, navigate] = useState<Stage>('idea')
+  const [started, setStarted] = useState(false)
+  const [demo, setDemo] = useState(0)
   const liveDown = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const nominatedRef = useRef<AgentId[]>([])
@@ -67,70 +57,56 @@ export function Interview() {
   nominatedRef.current = nominated
 
   /** Start (or restart) a live turn. Failure switches to the scripted flow for good. */
-  const requestTurn = useCallback(
-    async (next: Answer[]) => {
-      abortRef.current?.abort()
-      const ac = new AbortController()
-      abortRef.current = ac
-      setLiveText('')
-      setStreaming(true)
-      try {
-        const res = await fetch('/api/petra', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            answers: next.map((a) => ({ key: a.key, value: a.value })),
-            table: union(ruleSquad(answerMap(next), next.length), nominatedRef.current).filter((id) => id !== 'petra'),
-          }),
-          signal: ac.signal,
-        })
-        if (!res.ok || !res.body) throw new Error(`unavailable ${res.status}`)
-        setMode('live')
-        const reader = res.body.getReader()
-        const decoder = new TextDecoder()
-        let acc = ''
-        for (;;) {
-          const { done, value } = await reader.read()
-          if (done) break
-          acc += decoder.decode(value, { stream: true })
-          setLiveText(acc)
-        }
-        acc += decoder.decode()
+  const requestTurn = useCallback(async (next: Answer[]) => {
+    abortRef.current?.abort()
+    const ac = new AbortController()
+    abortRef.current = ac
+    setLiveText('')
+    setStreaming(true)
+    try {
+      const res = await fetch('/api/petra', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          answers: next.map((a) => ({ key: a.key, value: a.value })),
+          table: union(ruleSquad(answerMap(next), next.length), nominatedRef.current).filter((id) => id !== 'petra'),
+        }),
+        signal: ac.signal,
+      })
+      if (!res.ok || !res.body) throw new Error(`unavailable ${res.status}`)
+      setMode('live')
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let acc = ''
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        acc += decoder.decode(value, { stream: true })
         setLiveText(acc)
-        if (!getTurnParser().parse(acc).root) throw new Error('no root')
-        setStreaming(false)
-      } catch {
-        if (ac.signal.aborted) return
-        liveDown.current = true
-        setMode('scripted')
-        setLiveText(null)
-        setStreaming(false)
       }
-    },
-    [],
-  )
+      acc += decoder.decode()
+      setLiveText(acc)
+      if (!getTurnParser().parse(acc).root) throw new Error('no root')
+      setStreaming(false)
+    } catch {
+      if (ac.signal.aborted) return
+      liveDown.current = true
+      setMode('scripted')
+      setLiveText(null)
+      setStreaming(false)
+    }
+  }, [])
 
   // Probe on mount. Until it answers, the scripted first question is shown.
   // ?demo=cafe|burgers|cantina skips the questions with demo answers and opens the simulation.
   useEffect(() => {
-    const demo = DEMO_THEMES.indexOf(new URLSearchParams(window.location.search).get('demo') as DemoTheme)
-    if (demo >= 0) {
-      const values: [StepKey, string | string[]][] = [
-        ['name', LOCALE === 'ar' ? 'سارة' : 'Sara'],
-        ['kind', 'new'],
-        ['what', copy.what[demo]],
-        ['pains', ['pisa', 'kyoto']],
-        ['mode', 'some'],
-      ]
-      const demoAnswers: Answer[] = values.map(([key, value]) => ({ key, value, label: labelFor(key, value), question: '' }))
-      liveDown.current = true
-      answersRef.current = demoAnswers
-      setAnswers(demoAnswers)
-      setMode('scripted')
-      setLiveText(null)
-      return
-    }
-    requestTurn([])
+    const query = new URLSearchParams(window.location.search)
+    const themeIndex = DEMO_THEMES.findIndex((t) => t === query.get('demo'))
+    setDemo(Math.max(0, themeIndex))
+    const initial = stages.find((s) => s === query.get('stage')) ?? (themeIndex >= 0 ? 'market' : 'idea')
+    navigate(initial)
+    setStarted(initial === 'idea')
+    if (initial === 'idea') requestTurn([])
     return () => abortRef.current?.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -145,6 +121,7 @@ export function Interview() {
       const next = [...answersRef.current, { key, value, label: labelFor(key, value), question }]
       const after = ruleSquad(answerMap(next), next.length)
       setJoinedNow(after.filter((x) => !before.includes(x)))
+      if (next.length === STEP_KEYS.length) navigate('market')
       setAnswers(next)
       answersRef.current = next
       setDraft('')
@@ -169,18 +146,15 @@ export function Interview() {
     [commit],
   )
 
-  const onParse = useCallback(
-    (res: ParseResult | null) => {
-      if (!res?.root) return
-      const ids = [...collectNominations(res.root)].filter(isAgentId).filter((id) => id !== 'petra')
-      if (ids.length === 0) return
-      setNominated((prev) => {
-        const merged = union(prev, ids as AgentId[])
-        return merged.length === prev.length ? prev : merged
-      })
-    },
-    [],
-  )
+  const onParse = useCallback((res: ParseResult | null) => {
+    if (!res?.root) return
+    const ids = [...collectNominations(res.root)].filter(isAgentId).filter((id) => id !== 'petra')
+    if (ids.length === 0) return
+    setNominated((prev) => {
+      const merged = union(prev, ids as AgentId[])
+      return merged.length === prev.length ? prev : merged
+    })
+  }, [])
 
   const restart = useCallback(() => {
     abortRef.current?.abort()
@@ -190,8 +164,8 @@ export function Interview() {
     setJoinedNow([])
     setDraft('')
     setSel([])
-    setWide(false)
-    setSimTick(0)
+    setStarted(true)
+    navigate('idea')
     if (liveDown.current) {
       setLiveText(null)
       setMode('scripted')
@@ -199,10 +173,6 @@ export function Interview() {
       requestTurn([])
     }
   }, [requestTurn])
-
-  const onSimAdvance = useCallback(() => {
-    setSimTick((t) => t + 1)
-  }, [])
 
   // Scripted layer: the design's own copy and inputs, one step at a time.
   const map = answerMap(answers)
@@ -229,7 +199,10 @@ export function Interview() {
       )
     } else if (scriptedKey === 'kind') {
       scriptedInput = (
-        <Choices options={copy.kind.map(([value, label]) => ({ value, label }))} onPick={(v) => commit('kind', v, scriptedQuestion)} />
+        <Choices
+          options={copy.kind.map(([value, label]) => ({ value, label }))}
+          onPick={(v) => commit('kind', v, scriptedQuestion)}
+        />
       )
     } else if (scriptedKey === 'what') {
       const v = draft.trim()
@@ -248,7 +221,12 @@ export function Interview() {
     } else if (scriptedKey === 'pains') {
       scriptedInput = (
         <>
-          <Choices options={copy.pains.map(([value, label]) => ({ value, label }))} selected={sel} multi onPick={toggle} />
+          <Choices
+            options={copy.pains.map(([value, label]) => ({ value, label }))}
+            selected={sel}
+            multi
+            onPick={toggle}
+          />
           <ContinueBar
             label={copy.next}
             picked={copy.picked(sel.length)}
@@ -259,53 +237,70 @@ export function Interview() {
       )
     } else if (scriptedKey === 'mode') {
       scriptedInput = (
-        <Choices options={copy.mode.map(([value, label]) => ({ value, label }))} onPick={(v) => commit('mode', v, scriptedQuestion)} />
+        <Choices
+          options={copy.mode.map(([value, label]) => ({ value, label }))}
+          onPick={(v) => commit('mode', v, scriptedQuestion)}
+        />
       )
     }
   }
 
   const history = answers.filter((a) => a.question).map((a) => ({ q: a.question, a: a.label }))
-  const progress = isFinal ? 1 : (step + 1) / STEP_KEYS.length
-
-  const stage = isFinal ? (
-    <Simulation
-      answers={map}
-      team={team}
-      onRestart={restart}
-      onPreviewVisible={setWide}
-      onAdvance={onSimAdvance}
-    />
-  ) : mode === 'live' && liveText !== null ? (
-    <Renderer
-      response={liveText}
-      library={getInterviewLibrary()}
-      isStreaming={streaming}
-      onAction={onLiveAction}
-      onParseResult={onParse}
-    />
-  ) : (
-    <QuestionBlock key={`s${step}-${joinedNow.join()}`} text={scriptedQuestion}>
-      {scriptedInput}
-    </QuestionBlock>
-  )
+  const progress = copy.of(Math.min(step + 1, STEP_KEYS.length), STEP_KEYS.length)
+  const stage =
+    active !== 'idea' ? (
+      <Simulation
+        stage={active}
+        navigate={navigate}
+        answers={{ name: LOCALE === 'ar' ? 'سارة' : 'Sara', what: copy.what[demo], ...map }}
+      />
+    ) : isFinal ? (
+      <button onClick={() => navigate('market')}>{LOCALE === 'ar' ? 'دراسة السوق' : 'Explore market'}</button>
+    ) : mode === 'live' && liveText !== null ? (
+      <Renderer
+        response={liveText}
+        library={getInterviewLibrary()}
+        isStreaming={streaming}
+        onAction={onLiveAction}
+        onParseResult={onParse}
+      />
+    ) : (
+      <QuestionBlock key={`s${step}-${joinedNow.join()}`} text={scriptedQuestion}>
+        {scriptedInput}
+      </QuestionBlock>
+    )
 
   return (
     <InterviewContext.Provider value={{ team, restart }}>
-      <Frame
-        copy={copy}
-        stepLabel={isFinal ? '' : copy.of(step + 1, STEP_KEYS.length)}
+      <Studio
+        stage={active}
+        navigate={(s) => {
+          if (s === 'idea' && !started) {
+            setStarted(true)
+            requestTurn([])
+          }
+          navigate(s)
+        }}
         progress={progress}
-        hasHistory={history.length > 0}
-        isFinal={isFinal}
-        wide={wide}
-        scrollKey={answers.length}
-        simTick={simTick}
-        history={history.length > 0 ? <History items={history} /> : null}
-        stage={stage}
-        seats={<SeatRing squad={table} copy={copy} />}
-        compactSeats={<TableBar squad={table} copy={copy} />}
-        squadLabel={copy.squad(table.length)}
-      />
+        restart={restart}
+      >
+        {active === 'idea' ? (
+          <div className="studio-idea">
+            <strong>
+              {copy.petra} · {progress}
+            </strong>
+            {history.length > 0 && (
+              <details>
+                <summary>{LOCALE === 'ar' ? 'إجاباتك' : 'Your answers'}</summary>
+                <History items={history} />
+              </details>
+            )}
+            {stage}
+          </div>
+        ) : (
+          stage
+        )}
+      </Studio>
     </InterviewContext.Provider>
   )
 }

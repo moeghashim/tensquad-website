@@ -1,3 +1,4 @@
+import { VoiceBar } from './VoiceBar'
 import { useState } from 'react'
 import { LOCALE, type Locale } from '../../lib/locale'
 import {
@@ -8,23 +9,8 @@ import {
   getStorefrontCopy,
   type StorefrontCopy,
 } from './data'
-import {
-  IconAlert,
-  IconFlame,
-  IconInfo,
-  IconPlus,
-  IconShield,
-  IconStar,
-  IconX,
-} from './icons'
-import type {
-  CantinaDishConfig,
-  DietaryRuleId,
-  DishCategory,
-  MexicanDish,
-  MexicanDishId,
-  OrderLineItem,
-} from './types'
+import { IconAlert, IconFlame, IconInfo, IconPlus, IconShield, IconStar, IconX } from './icons'
+import type { CantinaDishConfig, DietaryRuleId, DishCategory, MexicanDish, MexicanDishId, OrderLineItem } from './types'
 
 interface CantinaViewProps {
   onAddLine: (line: Omit<OrderLineItem, 'quantity'>) => void
@@ -70,9 +56,7 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
   })
 
   const toggleRule = (rule: DietaryRuleId) => {
-    setDietaryRules((prev) =>
-      prev.includes(rule) ? prev.filter((r) => r !== rule) : [...prev, rule],
-    )
+    setDietaryRules((prev) => (prev.includes(rule) ? prev.filter((r) => r !== rule) : [...prev, rule]))
   }
 
   const patchConfig = (id: MexicanDishId, patch: Partial<CantinaDishConfig>) => {
@@ -82,25 +66,29 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
     }))
   }
 
-  const inspectedDish = inspectedDishId
-    ? copy.cantinaMenu.find((d) => d.id === inspectedDishId) ?? null
-    : null
+  const exclusions = (dish: MexicanDish) =>
+    getDishExclusionReasons(
+      dish.containsPork && configs[dish.id].includePork === false ? { ...dish, containsPork: false } : dish,
+      dietaryRules,
+      locale,
+    )
+  const inspectedDish = inspectedDishId ? (copy.cantinaMenu.find((d) => d.id === inspectedDishId) ?? null) : null
 
   return (
     <div>
+      <VoiceBar
+        locale={locale}
+        choices={copy.cantinaMenu
+          .filter((d) => !exclusions(d).length)
+          .map((d) => ({ name: d.name, add: () => onAddLine(buildCantinaLine(d, configs[d.id], copy)) }))}
+      />
       {/* Dietary Filter Chips */}
       <div className="sf-filter-bar" role="group" aria-label={copy.ui.dietaryFilter}>
         <span className="sf-filter-label">{copy.ui.dietaryFilter}</span>
         {DIETARY_RULE_LIST.map((rule) => {
           const active = dietaryRules.includes(rule)
           return (
-            <button
-              key={rule}
-              type="button"
-              className="sf-chip"
-              aria-pressed={active}
-              onClick={() => toggleRule(rule)}
-            >
+            <button key={rule} type="button" className="sf-chip" aria-pressed={active} onClick={() => toggleRule(rule)}>
               {active ? '✓ ' : ''}
               {copy.cantinaLabels.dietary[rule]}
             </button>
@@ -125,22 +113,13 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
           <section key={cat} aria-label={copy.cantinaLabels.categories[cat]}>
             <div className="sf-section-label">{copy.cantinaLabels.categories[cat]}</div>
             <div className="sf-grid">
-              {dishes.map((dish) => {
+              {dishes.map((dish, index) => {
                 const cfg = configs[dish.id]
-                // If user switched Birria Tacos to Beef Only, treat pork as removed for filter display
-                const effectiveDish =
-                  dish.containsPork && cfg.includePork === false
-                    ? { ...dish, containsPork: false }
-                    : dish
-                const reasons = getDishExclusionReasons(effectiveDish, dietaryRules, locale)
+                const reasons = exclusions(dish)
                 const safe = reasons.length === 0
 
                 return (
-                  <article
-                    key={dish.id}
-                    className={`sf-card ${safe ? '' : 'sf-card-dimmed'}`}
-                    aria-label={dish.name}
-                  >
+                  <article key={dish.id} className={`sf-card ${safe ? '' : 'sf-card-dimmed'}`} aria-label={dish.name}>
                     <div className="sf-card-top">
                       {!safe ? (
                         <span className="sf-tag-warn">
@@ -175,14 +154,10 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
                       style={{ cursor: 'pointer' }}
                       onClick={() => setInspectedDishId(dish.id)}
                     >
-                      <img
-                        src={dish.image}
-                        alt={dish.name}
-                        className="sf-photo-blend"
-                        draggable={false}
-                      />
+                      <img src={dish.image} alt={dish.name} className="sf-photo-blend" draggable={false} />
                     </div>
 
+                    <span className="sf-rating">★ {[4.9, 4.8, 4.7][index % 3]}</span>
                     <div className="sf-card-head">
                       <h3 className="sf-card-title">{dish.name}</h3>
                       <span className="sf-price sf-mono">{formatPrice(dish.price, locale)}</span>
@@ -271,7 +246,15 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
           {copy.cantinaBuzz.map((rev) => (
             <div key={rev.author} className="sf-buzz-card">
               <div className="sf-buzz-meta">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--sf-accent-gold)', fontWeight: 600 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 3,
+                    color: 'var(--sf-accent-gold)',
+                    fontWeight: 600,
+                  }}
+                >
                   <IconStar size={10} />
                   {rev.rating.toFixed(1)}
                 </span>
@@ -305,13 +288,23 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
                 draggable={false}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--sf-accent)' }}>
+                <div
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: 600,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    color: 'var(--sf-accent)',
+                  }}
+                >
                   {copy.ui.ingredientsTitle}
                 </div>
                 <h2 id="sf-ing-modal-title" style={{ margin: '4px 0 2px', fontSize: 19, fontWeight: 600 }}>
                   {inspectedDish.name}
                 </h2>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 12, color: 'var(--sf-text-secondary)' }}>
+                <div
+                  style={{ display: 'flex', flexWrap: 'wrap', gap: 8, fontSize: 12, color: 'var(--sf-text-secondary)' }}
+                >
                   <span className="sf-mono" style={{ color: 'var(--sf-accent-gold)' }}>
                     {formatPrice(inspectedDish.price, locale)}
                   </span>
@@ -334,22 +327,13 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
             </div>
             <div className="sf-ing-grid">
               {inspectedDish.ingredients.map((ing) => (
-                <div
-                  key={ing.label}
-                  className={`sf-ing-tile ${ing.alert ? 'sf-ing-tile-alert' : ''}`}
-                >
+                <div key={ing.label} className={`sf-ing-tile ${ing.alert ? 'sf-ing-tile-alert' : ''}`}>
                   <span style={{ fontSize: 18, lineHeight: 1 }} aria-hidden="true">
                     {ing.icon}
                   </span>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--sf-text)' }}>
-                      {ing.label}
-                    </div>
-                    {ing.alert && (
-                      <div style={{ fontSize: 10, fontWeight: 600, color: '#fca5a5' }}>
-                        ⚠ {ing.alert}
-                      </div>
-                    )}
+                    <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--sf-text)' }}>{ing.label}</div>
+                    {ing.alert && <div style={{ fontSize: 10, fontWeight: 600, color: '#fca5a5' }}>⚠ {ing.alert}</div>}
                   </div>
                 </div>
               ))}
@@ -361,21 +345,23 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
                   ✓ {tag}
                 </span>
               ))}
-              {!inspectedDish.isKosher && (
-                <span className="sf-tag-warn">{copy.ui.notKosher}</span>
-              )}
+              {!inspectedDish.isKosher && <span className="sf-tag-warn">{copy.ui.notKosher}</span>}
             </div>
 
             <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--sf-text-secondary)' }}>
               {inspectedDish.chefNote}
             </p>
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--sf-border)' }}>
-              <button
-                type="button"
-                className="sf-secondary-btn"
-                onClick={() => setInspectedDishId(null)}
-              >
+            <div
+              style={{
+                display: 'flex',
+                gap: 8,
+                marginTop: 16,
+                paddingTop: 14,
+                borderTop: '1px solid var(--sf-border)',
+              }}
+            >
+              <button type="button" className="sf-secondary-btn" onClick={() => setInspectedDishId(null)}>
                 {copy.ui.backToMenu}
               </button>
               <button

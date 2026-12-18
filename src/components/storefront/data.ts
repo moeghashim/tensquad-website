@@ -61,6 +61,15 @@ export const DIETARY_RULE_LIST: DietaryRuleId[] = [
 
 export const MEXICAN_SPICE_OPTIONS: MexicanSpice[] = ['mild', 'medium', 'spicy']
 
+// Round each component in the display currency (cents or whole riyals).
+export function orderTotals(subtotal: number, locale: Locale, tipPercent = 0) {
+  const scale = locale === 'ar' ? 3.75 : 100
+  const units = Math.round(subtotal * scale)
+  const vat = Math.round(units * 15 / 100)
+  const tip = Math.round(units * tipPercent / 100)
+  return { vat: vat / scale, tip: tip / scale, total: (units + vat + tip) / scale }
+}
+
 /** Consistent currency formatter: USD ($) for EN, SAR (ر.س) for AR. */
 export function formatPrice(amountUsd: number, locale: Locale = LOCALE): string {
   if (locale === 'ar') {

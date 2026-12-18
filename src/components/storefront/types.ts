@@ -4,6 +4,7 @@ import type { Locale } from '../../lib/locale'
 export type StorefrontTheme = 'cafe' | 'burgers' | 'cantina'
 
 export interface StorefrontProps {
+  onConfirm?: (receipt: Receipt) => void
   theme: StorefrontTheme
   /** The business name shown in the storefront header (from the interview). */
   business: string
@@ -193,3 +194,9 @@ export interface BuzzQuote {
 }
 
 export type CheckoutStage = 'ordering' | 'tip' | 'confirmed'
+
+export interface Receipt {
+  number: number
+  items: OrderLineItem[]
+  total: number
+}

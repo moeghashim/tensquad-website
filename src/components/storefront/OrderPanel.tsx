@@ -1,5 +1,5 @@
 import { LOCALE, type Locale } from '../../lib/locale'
-import { TIP_OPTIONS, formatPrice, getStorefrontCopy } from './data'
+import { TIP_OPTIONS, formatPrice, getStorefrontCopy, orderTotals } from './data'
 import { IconBag, IconCheckCircle, IconHeart, IconMinus, IconPlus, IconX } from './icons'
 import type { OrderLineItem, StorefrontTheme, TipPercent } from './types'
 
@@ -25,6 +25,7 @@ export function OrderPanel({
   onCheckout,
 }: OrderPanelProps) {
   const copy = getStorefrontCopy(locale)
+  const { vat, total } = orderTotals(subtotal, locale)
   const totalCount = items.reduce((sum, i) => sum + i.quantity, 0)
 
   return (
@@ -45,21 +46,14 @@ export function OrderPanel({
         <div className="sf-order-list">
           {items.map((item) => (
             <div key={item.configKey} className="sf-order-row">
-              <img
-                src={item.image}
-                alt={item.title}
-                className="sf-order-thumb sf-photo-blend"
-                draggable={false}
-              />
+              <img src={item.image} alt={item.title} className="sf-order-thumb sf-photo-blend" draggable={false} />
               <div className="sf-order-info">
                 <div className="sf-order-name">{item.title}</div>
                 {item.subtitle && <div className="sf-order-sub">{item.subtitle}</div>}
               </div>
               <div className="sf-order-right">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span className="sf-price sf-mono">
-                    {formatPrice(item.unitPrice * item.quantity, locale)}
-                  </span>
+                  <span className="sf-price sf-mono">{formatPrice(item.unitPrice * item.quantity, locale)}</span>
                   <button
                     type="button"
                     className="sf-step-btn"
@@ -99,22 +93,21 @@ export function OrderPanel({
           <span>{copy.ui.subtotal}</span>
           <span className="sf-mono">{formatPrice(subtotal, locale)}</span>
         </div>
+        <div className="sf-total-row">
+          <span>{locale === 'ar' ? 'ضريبة القيمة المضافة ١٥٪' : 'VAT 15%'}</span>
+          <span>{formatPrice(vat, locale)}</span>
+        </div>
         <div className="sf-total-row sf-total-grand">
           <span>{copy.ui.total}</span>
-          <span className="sf-price sf-mono">{formatPrice(subtotal, locale)}</span>
+          <span className="sf-price sf-mono">{formatPrice(total, locale)}</span>
         </div>
       </div>
 
-      <button
-        type="button"
-        className="sf-checkout-btn"
-        disabled={items.length === 0}
-        onClick={onCheckout}
-      >
+      <button type="button" className="sf-checkout-btn" disabled={items.length === 0} onClick={onCheckout}>
         <IconCheckCircle size={15} />
         <span>
           {theme === 'cafe' ? copy.ui.continueToTip : copy.ui.placeOrder}
-          {items.length > 0 ? ` · ${formatPrice(subtotal, locale)}` : ''}
+          {items.length > 0 ? ` · ${formatPrice(total, locale)}` : ''}
         </span>
       </button>
     </aside>
@@ -149,13 +142,11 @@ export function CafeTipStage({ subtotal, locale = LOCALE, onSelectTip, onBack }:
         <IconHeart size={22} />
       </div>
       <h2 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>{copy.ui.tipHeading}</h2>
-      <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--sf-text-secondary)' }}>
-        {copy.ui.tipSub}
-      </p>
+      <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--sf-text-secondary)' }}>{copy.ui.tipSub}</p>
 
       <div className="sf-tip-grid">
         {TIP_OPTIONS.map((pct) => {
-          const tipAmt = subtotal * (pct / 100)
+          const tipAmt = orderTotals(subtotal, locale, pct).tip
           return (
             <button
               key={pct}
@@ -164,9 +155,7 @@ export function CafeTipStage({ subtotal, locale = LOCALE, onSelectTip, onBack }:
               data-featured={pct === 15 ? 'true' : 'false'}
               onClick={() => onSelectTip(pct)}
             >
-              <div style={{ fontSize: 17, fontWeight: 600 }}>
-                {pct === 0 ? copy.ui.noTip : `${pct}%`}
-              </div>
+              <div style={{ fontSize: 17, fontWeight: 600 }}>{pct === 0 ? copy.ui.noTip : `${pct}%`}</div>
               <div className="sf-mono" style={{ fontSize: 11.5, color: 'var(--sf-text-muted)', marginTop: 3 }}>
                 {pct === 0 ? formatPrice(0, locale) : `+${formatPrice(tipAmt, locale)}`}
               </div>
@@ -176,7 +165,10 @@ export function CafeTipStage({ subtotal, locale = LOCALE, onSelectTip, onBack }:
       </div>
 
       <div style={{ fontSize: 12, color: 'var(--sf-text-muted)', marginBottom: 12 }}>
-        {copy.ui.subtotal}: <span className="sf-mono" style={{ color: 'var(--sf-text)' }}>{formatPrice(subtotal, locale)}</span>
+        {copy.ui.subtotal}:{' '}
+        <span className="sf-mono" style={{ color: 'var(--sf-text)' }}>
+          {formatPrice(subtotal, locale)}
+        </span>
       </div>
 
       <button type="button" className="sf-secondary-btn" onClick={onBack}>
@@ -206,8 +198,7 @@ export function ConfirmedStage({
   onReset,
 }: ConfirmedStageProps) {
   const copy = getStorefrontCopy(locale)
-  const tipAmt = theme === 'cafe' && tipPercent ? subtotal * (tipPercent / 100) : 0
-  const grandTotal = subtotal + tipAmt
+  const { vat, tip: tipAmt, total: grandTotal } = orderTotals(subtotal, locale, tipPercent ?? 0)
 
   return (
     <section className="sf-stage-card" aria-label={copy.ui.orderConfirmed(orderNumber)}>
@@ -216,9 +207,7 @@ export function ConfirmedStage({
           <IconCheckCircle size={22} />
         </div>
         <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
-            {copy.ui.orderConfirmed(orderNumber)}
-          </h2>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>{copy.ui.orderConfirmed(orderNumber)}</h2>
           <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--sf-text-secondary)' }}>
             {copy.themes[theme].confirmSub}
           </p>
@@ -254,6 +243,10 @@ export function ConfirmedStage({
             </div>
           </>
         )}
+        <div className="sf-total-row">
+          <span>{locale === 'ar' ? 'ضريبة القيمة المضافة ١٥٪' : 'VAT 15%'}</span>
+          <span>{formatPrice(vat, locale)}</span>
+        </div>
         <div className="sf-total-row sf-total-grand">
           <span>{copy.ui.total}</span>
           <span className="sf-price sf-mono">{formatPrice(grandTotal, locale)}</span>

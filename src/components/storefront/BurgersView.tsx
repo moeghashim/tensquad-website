@@ -1,3 +1,4 @@
+import { VoiceBar } from './VoiceBar'
 import { useState } from 'react'
 import { LOCALE, type Locale } from '../../lib/locale'
 import {
@@ -29,16 +30,9 @@ function buildBurgerLine(
   const sortedToppings = [...cfg.toppings].sort()
   const configKey = `burger:${menu.id}:${cfg.patties}:${cfg.cheese}:${cfg.heat}:${cfg.bun}:${sortedToppings.join(',')}`
   const bl = copy.burgerLabels
-  const core = [
-    bl.patties[cfg.patties],
-    bl.cheese[cfg.cheese],
-    bl.heat[cfg.heat],
-    bl.bun[cfg.bun],
-  ].join(' · ')
+  const core = [bl.patties[cfg.patties], bl.cheese[cfg.cheese], bl.heat[cfg.heat], bl.bun[cfg.bun]].join(' · ')
   const tops =
-    sortedToppings.length > 0
-      ? sortedToppings.map((t) => bl.toppings[t]).join(', ')
-      : copy.ui.plainNoToppings
+    sortedToppings.length > 0 ? sortedToppings.map((t) => bl.toppings[t]).join(', ') : copy.ui.plainNoToppings
   return {
     configKey,
     title: menu.name,
@@ -89,13 +83,18 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
     })
   }
 
-  const reviewBurger = reviewBurgerId
-    ? copy.burgers.find((b) => b.id === reviewBurgerId) ?? null
-    : null
+  const reviewBurger = reviewBurgerId ? (copy.burgers.find((b) => b.id === reviewBurgerId) ?? null) : null
   const reviewBuzz = reviewBurgerId ? copy.burgerBuzz[reviewBurgerId] : null
 
   return (
     <div>
+      <VoiceBar
+        locale={locale}
+        choices={[
+          ...copy.burgers.map((b) => ({ name: b.name, add: () => onAddLine(buildBurgerLine(b, configs[b.id], copy)) })),
+          ...[...copy.sides, ...copy.drinks].map((s) => ({ name: s.name, add: () => addSide(s) })),
+        ]}
+      />
       {/* Burgers grid */}
       <div className="sf-grid">
         {copy.burgers.map((burger) => {
@@ -258,7 +257,9 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
           >
             <img src={side.image} alt={side.name} className="sf-mini-thumb" draggable={false} />
             <span>{side.name}</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--sf-accent)', fontSize: 11 }}>
+            <span
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--sf-accent)', fontSize: 11 }}
+            >
               <IconStar size={10} />
               {side.rating.toFixed(1)}
             </span>
@@ -283,7 +284,9 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
           >
             <img src={drink.image} alt={drink.name} className="sf-mini-thumb" draggable={false} />
             <span>{drink.name}</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--sf-accent)', fontSize: 11 }}>
+            <span
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--sf-accent)', fontSize: 11 }}
+            >
               <IconStar size={10} />
               {drink.rating.toFixed(1)}
             </span>
@@ -304,14 +307,17 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
           {copy.burgers.slice(0, 3).map((b) => {
             const buzz = copy.burgerBuzz[b.id]
             return (
-              <button
-                key={b.id}
-                type="button"
-                className="sf-buzz-card"
-                onClick={() => setReviewBurgerId(b.id)}
-              >
+              <button key={b.id} type="button" className="sf-buzz-card" onClick={() => setReviewBurgerId(b.id)}>
                 <div className="sf-buzz-meta">
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--sf-accent)', fontWeight: 600 }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 3,
+                      color: 'var(--sf-accent)',
+                      fontWeight: 600,
+                    }}
+                  >
                     <IconStar size={10} />
                     {buzz.rating.toFixed(1)}
                   </span>
@@ -357,9 +363,7 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
                 <h2 id="sf-review-modal-title" style={{ margin: '6px 0 2px', fontSize: 19, fontWeight: 600 }}>
                   {reviewBurger.name}
                 </h2>
-                <p style={{ margin: 0, fontSize: 12, color: 'var(--sf-text-secondary)' }}>
-                  {reviewBurger.tagline}
-                </p>
+                <p style={{ margin: 0, fontSize: 12, color: 'var(--sf-text-secondary)' }}>{reviewBurger.tagline}</p>
               </div>
               <button
                 type="button"
@@ -384,14 +388,10 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
                 <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--sf-success)' }}>
                   {reviewBuzz.wouldOrderAgainPct}%
                 </div>
-                <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
-                  {copy.ui.wouldOrderAgain}
-                </div>
+                <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>{copy.ui.wouldOrderAgain}</div>
               </div>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--sf-text)' }}>
-                  {reviewBuzz.orderedToday}
-                </div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--sf-text)' }}>{reviewBuzz.orderedToday}</div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
                   {copy.ui.orderedToday(reviewBuzz.orderedToday)}
                 </div>
@@ -421,9 +421,7 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
                     <span style={{ fontWeight: 600, color: 'var(--sf-text)' }}>{rev.author}</span>
                     <span>{rev.timeAgo}</span>
                   </div>
-                  <p style={{ margin: '0 0 6px', fontSize: 12.5, color: 'var(--sf-text-secondary)' }}>
-                    “{rev.quote}”
-                  </p>
+                  <p style={{ margin: '0 0 6px', fontSize: 12.5, color: 'var(--sf-text-secondary)' }}>“{rev.quote}”</p>
                   <div style={{ fontSize: 10.5, color: 'var(--sf-accent)', fontWeight: 500 }}>
                     {copy.ui.verifiedOrder} · {rev.verifiedCombo}
                   </div>
@@ -431,12 +429,16 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
               ))}
             </div>
 
-            <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--sf-border)' }}>
-              <button
-                type="button"
-                className="sf-secondary-btn"
-                onClick={() => setReviewBurgerId(null)}
-              >
+            <div
+              style={{
+                display: 'flex',
+                gap: 8,
+                marginTop: 16,
+                paddingTop: 14,
+                borderTop: '1px solid var(--sf-border)',
+              }}
+            >
+              <button type="button" className="sf-secondary-btn" onClick={() => setReviewBurgerId(null)}>
                 {copy.ui.backToMenu}
               </button>
               <button

@@ -1,19 +1,14 @@
+import { VoiceDock } from './VoiceBar'
 import { useState, type CSSProperties } from 'react'
 import { LOCALE } from '../../lib/locale'
 import { BurgersView } from './BurgersView'
 import { CafeView } from './CafeView'
 import { CantinaView } from './CantinaView'
-import { getStorefrontCopy } from './data'
+import { getStorefrontCopy, orderTotals } from './data'
 import { IconBag, IconRotate } from './icons'
 import { CafeTipStage, ConfirmedStage, OrderPanel } from './OrderPanel'
 import { STOREFRONT_CSS, THEME_TOKENS } from './styles'
-import type {
-  CheckoutStage,
-  OrderLineItem,
-  StorefrontProps,
-  StorefrontTheme,
-  TipPercent,
-} from './types'
+import type { CheckoutStage, OrderLineItem, StorefrontProps, StorefrontTheme, TipPercent } from './types'
 
 export type { StorefrontTheme, StorefrontProps }
 
@@ -37,7 +32,9 @@ function StorefrontInner({
   compact = false,
   locale = LOCALE,
   mobile = false,
+  onConfirm,
 }: StorefrontProps) {
+  const [dock, setDock] = useState<HTMLDivElement | null>(null)
   const [items, setItems] = useState<OrderLineItem[]>([])
   const [stage, setStage] = useState<CheckoutStage>('ordering')
   const [tipPercent, setTipPercent] = useState<TipPercent | null>(null)
@@ -61,9 +58,7 @@ function StorefrontInner({
   }
 
   const incrementLine = (configKey: string) => {
-    setItems((prev) =>
-      prev.map((x) => (x.configKey === configKey ? { ...x, quantity: x.quantity + 1 } : x)),
-    )
+    setItems((prev) => prev.map((x) => (x.configKey === configKey ? { ...x, quantity: x.quantity + 1 } : x)))
   }
 
   const decrementLine = (configKey: string) => {
@@ -78,20 +73,18 @@ function StorefrontInner({
     setItems((prev) => prev.filter((x) => x.configKey !== configKey))
   }
 
-  const handleCheckout = () => {
-    if (items.length === 0) return
-    if (theme === 'cafe') {
-      setStage('tip')
-    } else {
-      setOrderNumber((n) => (n >= 99 ? 12 : n + 1))
-      setStage('confirmed')
-    }
+  const confirm = (tip: TipPercent = 0) => {
+    const number = orderNumber >= 99 ? 12 : orderNumber + 1
+    if (onConfirm) return onConfirm({ number, items, total: orderTotals(subtotal, locale, tip).total })
+    setOrderNumber(number)
+    setTipPercent(tip)
+    setStage('confirmed')
   }
 
-  const handleSelectTip = (pct: TipPercent) => {
-    setTipPercent(pct)
-    setOrderNumber((n) => (n >= 99 ? 12 : n + 1))
-    setStage('confirmed')
+  const handleCheckout = () => {
+    if (!items.length) return
+    if (theme === 'cafe') setStage('tip')
+    else confirm()
   }
 
   const resetOrder = () => {
@@ -101,9 +94,9 @@ function StorefrontInner({
   }
 
   const rootStyle = {
-    '--sf-bg': tokens.bg,
-    '--sf-surface': tokens.surface,
-    '--sf-surface-raised': tokens.surfaceRaised,
+    '--sf-bg': onConfirm ? '#18110e' : tokens.bg,
+    '--sf-surface': onConfirm ? '#251b16' : tokens.surface,
+    '--sf-surface-raised': onConfirm ? '#33261f' : tokens.surfaceRaised,
     '--sf-accent': tokens.accent,
     '--sf-accent-text': tokens.accentText,
     '--sf-accent-gold': tokens.accentGold,
@@ -125,7 +118,9 @@ function StorefrontInner({
       className="sf-root"
       lang={locale}
       dir={dir}
-      data-theme={theme}
+      data-theme="dark"
+      data-menu={theme}
+      data-kiosk={!!onConfirm}
       data-compact={compact ? 'true' : 'false'}
       data-mobile={mobile ? 'true' : 'false'}
       style={rootStyle}
@@ -161,9 +156,7 @@ function StorefrontInner({
       {/* Hero */}
       {stage === 'ordering' && (
         <section className="sf-hero">
-          {owner && owner.trim() && (
-            <span className="sf-greeting">{copy.greeting(owner.trim())}</span>
-          )}
+          {owner && owner.trim() && <span className="sf-greeting">{copy.greeting(owner.trim())}</span>}
           <h1 className="sf-hero-title">{themeCopy.heroTitle}</h1>
           <p className="sf-hero-sub">{themeCopy.heroSub}</p>
         </section>
@@ -172,12 +165,7 @@ function StorefrontInner({
       {/* Main Content */}
       <div className="sf-body">
         {stage === 'tip' ? (
-          <CafeTipStage
-            subtotal={subtotal}
-            locale={locale}
-            onSelectTip={handleSelectTip}
-            onBack={() => setStage('ordering')}
-          />
+          <CafeTipStage subtotal={subtotal} locale={locale} onSelectTip={confirm} onBack={() => setStage('ordering')} />
         ) : stage === 'confirmed' ? (
           <ConfirmedStage
             theme={theme}
@@ -189,26 +177,29 @@ function StorefrontInner({
             onReset={resetOrder}
           />
         ) : (
-          <div className="sf-layout">
-            <div>
-              {theme === 'burgers' && <BurgersView onAddLine={addLine} compact={compact} locale={locale} />}
-              {theme === 'cafe' && <CafeView onAddLine={addLine} compact={compact} locale={locale} />}
-              {theme === 'cantina' && <CantinaView onAddLine={addLine} compact={compact} locale={locale} />}
-            </div>
+          <VoiceDock.Provider value={dock}>
+            <div className="sf-layout">
+              <div>
+                {theme === 'burgers' && <BurgersView onAddLine={addLine} compact={compact} locale={locale} />}
+                {theme === 'cafe' && <CafeView onAddLine={addLine} compact={compact} locale={locale} />}
+                {theme === 'cantina' && <CantinaView onAddLine={addLine} compact={compact} locale={locale} />}
+              </div>
 
-            <OrderPanel
-              theme={theme}
-              items={items}
-              subtotal={subtotal}
-              locale={locale}
-              onIncrement={incrementLine}
-              onDecrement={decrementLine}
-              onRemove={removeLine}
-              onCheckout={handleCheckout}
-            />
-          </div>
+              <OrderPanel
+                theme={theme}
+                items={items}
+                subtotal={subtotal}
+                locale={locale}
+                onIncrement={incrementLine}
+                onDecrement={decrementLine}
+                onRemove={removeLine}
+                onCheckout={handleCheckout}
+              />
+            </div>
+          </VoiceDock.Provider>
         )}
       </div>
+      {onConfirm && <div className="sf-dock" ref={setDock} />}
     </div>
   )
 }

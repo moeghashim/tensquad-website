@@ -24,8 +24,8 @@ importers:
         specifier: ^1.169.5
         version: 1.169.5(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0))
       '@tensquads/ui':
-        specifier: github:moeghashim/tensquads-ui#1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e
-        version: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: github:moeghashim/tensquads-ui#f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78
+        version: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -900,8 +900,8 @@ packages:
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
 
-  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e':
-    resolution: {tarball: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e}
+  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78':
+    resolution: {tarball: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78}
     version: 0.1.0
     engines: {node: 26.x, pnpm: 10.x}
     hasBin: true
@@ -1421,6 +1421,9 @@ packages:
   supports-color@10.2.2:
     resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
     engines: {node: '>=18'}
+
+  three@0.187.0:
+    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
@@ -2344,7 +2347,7 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
-  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/1eb5a9620cee0a90b16fa4e5d051e8f9f5c35c1e(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@openuidev/lang-core': 1.1.1(zod@4.6.7)
       '@openuidev/react-lang': 1.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
@@ -2352,6 +2355,7 @@ snapshots:
       '@ui-sdk/react': 0.1.0-beta.25(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+      three: 0.187.0
       zod: 4.6.7
     optionalDependencies:
       '@anthropic-ai/sdk': 1.8.0(zod@4.6.7)
@@ -2769,6 +2773,8 @@ snapshots:
       fast-sha256: 1.3.0
 
   supports-color@10.2.2: {}
+
+  three@0.187.0: {}
 
   tinyglobby@0.2.17:
     dependencies:

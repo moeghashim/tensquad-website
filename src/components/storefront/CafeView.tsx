@@ -1,3 +1,4 @@
+import { VoiceBar } from './VoiceBar'
 import { useState } from 'react'
 import { LOCALE, type Locale } from '../../lib/locale'
 import {
@@ -54,8 +55,15 @@ export function CafeView({ onAddLine, compact, locale = LOCALE }: CafeViewProps)
 
   return (
     <div>
+      <VoiceBar
+        locale={locale}
+        choices={copy.cafeMenu.map((d) => ({
+          name: d.name,
+          add: () => onAddLine(buildCafeLine(d, configs[d.id], copy)),
+        }))}
+      />
       <div className="sf-grid">
-        {copy.cafeMenu.map((drink) => {
+        {copy.cafeMenu.map((drink, index) => {
           const cfg = configs[drink.id]
           const livePrice = getCafeDrinkPrice(drink, cfg)
           const isIced = cfg.temp === 'iced'
@@ -63,18 +71,14 @@ export function CafeView({ onAddLine, compact, locale = LOCALE }: CafeViewProps)
           return (
             <article key={drink.id} className="sf-card" aria-label={drink.name}>
               <div className="sf-photo-box">
-                <img
-                  src={drink.image}
-                  alt={drink.name}
-                  className="sf-photo-blend"
-                  draggable={false}
-                />
+                <img src={drink.image} alt={drink.name} className="sf-photo-blend" draggable={false} />
                 <span className={`sf-temp-badge ${isIced ? 'sf-temp-iced' : 'sf-temp-hot'}`}>
                   {isIced ? <IconSnowflake size={10} /> : <IconFlame size={10} />}
                   <span>{copy.cafeLabels.temp[cfg.temp]}</span>
                 </span>
               </div>
 
+              <span className="sf-rating">★ {[4.9, 4.8, 4.7][index % 3]}</span>
               <div className="sf-card-head">
                 <h3 className="sf-card-title">{drink.name}</h3>
                 <span className="sf-price sf-mono">{formatPrice(livePrice, locale)}</span>
@@ -159,11 +163,7 @@ export function CafeView({ onAddLine, compact, locale = LOCALE }: CafeViewProps)
               </div>
 
               <div className="sf-card-footer">
-                <button
-                  type="button"
-                  className="sf-add-btn"
-                  onClick={() => onAddLine(buildCafeLine(drink, cfg, copy))}
-                >
+                <button type="button" className="sf-add-btn" onClick={() => onAddLine(buildCafeLine(drink, cfg, copy))}>
                   <IconPlus size={13} />
                   <span>{compact ? copy.ui.addShort : copy.ui.addToOrder}</span>
                   <span className="sf-mono">· {formatPrice(livePrice, locale)}</span>
@@ -183,7 +183,15 @@ export function CafeView({ onAddLine, compact, locale = LOCALE }: CafeViewProps)
           {copy.cafeBuzz.map((rev) => (
             <div key={rev.author} className="sf-buzz-card">
               <div className="sf-buzz-meta">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: 'var(--sf-accent-gold)', fontWeight: 600 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 3,
+                    color: 'var(--sf-accent-gold)',
+                    fontWeight: 600,
+                  }}
+                >
                   <IconStar size={10} />
                   {rev.rating.toFixed(1)}
                 </span>

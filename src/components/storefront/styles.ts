@@ -1027,4 +1027,22 @@ button.sf-buzz-card:hover {
   border-color: rgba(248, 113, 113, 0.4);
   background: rgba(239, 68, 68, 0.12);
 }
+.sf-root[data-kiosk=true]{
+  color-scheme:dark;container-type:inline-size;overflow:auto;flex:1;min-height:0;
+}
+.sf-dock{position:sticky;bottom:0;z-index:3}
+.sf-rating{color:var(--sf-accent-gold);font-size:12px;font-variant-numeric:tabular-nums}
+.sf-voice{display:flex;align-items:center;gap:12px;background:#281e19;border-top:1px solid var(--sf-border);padding:10px 16px;box-shadow:0 -6px 26px #10090440}
+.sf-voice>div{flex:1;min-width:0}
+.sf-voice output{display:block;overflow-wrap:anywhere;font-size:14px}
+.sf-voice>span{font-variant-numeric:tabular-nums;font-size:12px;color:var(--sf-text-secondary)}
+.sf-voice input{width:100%;border:1px solid var(--sf-accent);border-radius:10px;background:#18110e;padding:8px;color:white;font-size:16px}
+.sf-voice button{color:inherit;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--sf-border);min-width:40px;height:40px;border-radius:24px}
+.sf-voice .sf-mic{gap:3px;background:var(--sf-accent);width:48px;height:48px;color:#211713}
+.sf-mic i{height:10px;width:3px;background:currentColor;border-radius:3px;animation:sf-wave 1s ease-in-out infinite alternate}
+.sf-mic i:nth-child(even){height:18px;animation-delay:-.6s}
+.sf-mic i:nth-child(3){height:26px;animation-delay:-.3s}
+@keyframes sf-wave{to{transform:scaleY(.45)}}
+@container(max-width:960px){.sf-layout{grid-template-columns:minmax(0,1fr)}}
+@container(max-width:640px){.sf-grid,.sf-buzz-grid{grid-template-columns:minmax(0,1fr)}.sf-body{padding-inline:12px}.sf-voice{padding:8px;gap:6px}}
 `
