@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Squadmate } from '@tensquads/ui/squadmates'
 import { BRAND, LOGO, LOGO_ALT, logoSize, wordSize } from '../../lib/brand'
 import { DIR, LOCALE } from '../../lib/locale'
 import { copy } from './data'
+
+const StudioRailContext = createContext<HTMLDivElement | null>(null)
+export const useStudioRail = () => useContext(StudioRailContext)
 
 const ar = LOCALE === 'ar'
 export const stages = ['idea', 'market', 'website', 'menu', 'launch'] as const
@@ -67,6 +70,7 @@ export function Studio({
   const index = stages.indexOf(stage)
   const [expanded, setExpanded] = useState(false)
   const [open, setOpen] = useState(false)
+  const [railEl, setRailEl] = useState<HTMLDivElement | null>(null)
   const [notes, setNotes] = useState<{ stage: Stage; text: string }[]>([])
   const [draft, setDraft] = useState('')
   const log = useRef<HTMLDivElement>(null)
@@ -100,7 +104,8 @@ export function Studio({
     requestAnimationFrame(() => prompt.current?.focus())
   }
   return (
-    <div className="studio" dir={DIR} data-dev={import.meta.env.DEV} data-expanded={expanded}>
+    <StudioRailContext.Provider value={railEl}>
+      <div className="studio" dir={DIR} data-dev={import.meta.env.DEV} data-expanded={expanded}>
       <header className="studio-top">
         {!expanded && (
           <>
@@ -173,6 +178,7 @@ export function Studio({
                 {labels[index]} · {stage === 'idea' ? progress : copy.ag[agents[index]][0]}
               </small>
               <p>{tips[index]}</p>
+              <div ref={setRailEl} className="studio-rail-slot" />
               {asked.includes(stage) && (
                 <>
                   <p className="studio-user">{prompts[index]}</p>
@@ -230,6 +236,7 @@ export function Studio({
           </aside>
         )}
       </div>
-    </div>
+      </div>
+    </StudioRailContext.Provider>
   )
 }

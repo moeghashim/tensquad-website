@@ -1,6 +1,7 @@
 // Scripted, deterministic launch simulation shown after the final interview answer.
 // Uses @tensquads/ui/react components and the Storefront preview. No network/AI calls.
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ActivityFeed,
   Badge,
@@ -29,7 +30,7 @@ import { Squadmate } from '@tensquads/ui/squadmates'
 import { LOCALE, type Locale } from '../../lib/locale'
 import { Storefront, themeFor, type StorefrontTheme } from '../storefront/Storefront'
 import { copy, type AgentId, type AnswerMap, type ModeId } from './data'
-import type { Stage } from './Studio'
+import { useStudioRail, type Stage } from './Studio'
 import { formatPrice } from '../storefront/data'
 import type { Receipt } from '../storefront/types'
 import { SIM_AR } from './sim.ar'
@@ -126,6 +127,7 @@ export function Simulation({
   const [device, setDevice] = useState<WebsiteBuildDevice>('desktop')
   const [frameLocale, setFrameLocale] = useState<Locale>(LOCALE)
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
+  const railEl = useStudioRail()
   useEffect(() => {
     setSelectedPlaceId(data.mapPlaces[0]?.id ?? null)
     setAppliedInsightIds([])
@@ -579,13 +581,51 @@ export function Simulation({
         </section>
       </div>
     )
+  const angkorSteps = (
+    <div className="studio-steps">
+      <div className="studio-steps-head">
+        <Squadmate agent="angkor" size={30} state={bDone ? 'done' : 'running'} locale={LOCALE} />
+        <div>
+          <strong>{copy.ag.angkor[0]}</strong>
+          <span>{ar ? 'خطوات البناء' : 'Build steps'}</span>
+        </div>
+      </div>
+      <div className="studio-steps-list">
+        {frameSections.map((sec) => {
+          const active = selectedSectionId === sec.id
+          return (
+            <button
+              key={sec.id}
+              type="button"
+              className="studio-step-item"
+              aria-expanded={active}
+              data-state={sec.state}
+              onClick={() => setSelectedSectionId((prev) => (prev === sec.id ? null : sec.id))}
+            >
+              <span className="studio-step-dot" aria-hidden="true">
+                {sec.state === 'done' ? '✓' : sec.state === 'building' ? '…' : ''}
+              </span>
+              <span className="studio-step-copy">
+                <strong>{sec.title}</strong>
+                <span>{sec.tag}</span>
+                {active && sec.why ? <span className="studio-step-why">{sec.why}</span> : null}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
   return (
     <div className="studio-page">
+      {railEl ? createPortal(angkorSteps, railEl) : null}
       <WebsiteBuildFrame
         address={previewUrl}
         labels={{ mobile: ar ? 'الهاتف' : 'Phone' }}
         status={bDone ? 'ready' : 'building'}
         agent="angkor"
+        showSteps={false}
         device={device}
         onDeviceChange={setDevice}
         frameLocale={frameLocale}
