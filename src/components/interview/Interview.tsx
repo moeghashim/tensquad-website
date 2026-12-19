@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Renderer, createParser, type ActionEvent, type ParseResult } from '@openuidev/react-lang'
+import { Squadmate } from '@tensquads/ui/squadmates'
 import {
   STEP_KEYS,
   answerMap,
@@ -285,17 +286,29 @@ export function Interview() {
         restart={restart}
       >
         {active === 'idea' ? (
-          <div className="studio-idea">
-            <strong>
-              {copy.petra} · {progress}
-            </strong>
-            {history.length > 0 && (
-              <details>
-                <summary>{LOCALE === 'ar' ? 'إجاباتك' : 'Your answers'}</summary>
-                <History items={history} />
-              </details>
-            )}
-            {stage}
+          <div className="studio-page">
+            <div className="studio-idea">
+              <div className="studio-idea-head">
+                <strong>
+                  <Squadmate agent="petra" size={24} state="idle" locale={LOCALE} />
+                  {copy.petra}
+                </strong>
+                <span>{progress}</span>
+              </div>
+              {history.length > 0 && <History items={history} />}
+              {stage}
+            </div>
+            <div className="studio-squad-row">
+              {team.map((id) => (
+                <div key={id} className="studio-squad-chip">
+                  <Squadmate agent={id} size={32} state="idle" locale={LOCALE} />
+                  <div>
+                    <strong>{copy.ag[id][0]}</strong>
+                    <span>{copy.ag[id][1]}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
           stage

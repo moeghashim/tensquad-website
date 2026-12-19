@@ -68,11 +68,11 @@ export function QuestionBlock({ text, children }: { text: string; children?: Rea
     <>
       <div
         style={{
-          fontSize: 'clamp(22px,2.6vw,32px)',
-          lineHeight: 1.3,
+          fontSize: 18,
+          lineHeight: 1.4,
           fontWeight: 600,
           color: '#0d0d0d',
-          minHeight: '2.6em',
+          minHeight: '1.4em',
           textWrap: 'pretty',
         }}
       >
@@ -83,7 +83,7 @@ export function QuestionBlock({ text, children }: { text: string; children?: Rea
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 14,
+          gap: 10,
           transition: 'opacity .35s',
           opacity: done ? 1 : 0,
           pointerEvents: done ? 'auto' : 'none',
@@ -146,11 +146,11 @@ export function History({ items }: { items: Array<{ q: string; a: string }> }) {
 }
 
 const chipBaseStyle: CSSProperties = {
-  minHeight: 42,
-  padding: '8px 16px',
+  minHeight: 34,
+  padding: '6px 13px',
   border: 0,
   borderRadius: 999,
-  fontSize: 15,
+  fontSize: 13.5,
   fontWeight: 500,
   textAlign: 'start',
 }
@@ -256,11 +256,11 @@ export function TextField({
       <div
         style={{
           background: '#fff',
-          borderRadius: 20,
-          boxShadow: '0 0 0 1px rgba(13,13,13,.1), 0 12px 32px rgba(13,13,13,.06)',
-          padding: 8,
-          paddingInlineStart: 18,
-          paddingInlineEnd: 8,
+          borderRadius: 14,
+          border: '1px solid #dedede',
+          padding: 5,
+          paddingInlineStart: 14,
+          paddingInlineEnd: 5,
           display: 'flex',
           alignItems: 'center',
           gap: 8,
@@ -280,9 +280,9 @@ export function TextField({
             minWidth: 0,
             border: 0,
             background: 'transparent',
-            lineHeight: '26px',
+            lineHeight: '22px',
             color: '#0d0d0d',
-            padding: '8px 0',
+            padding: '5px 0',
             outline: 'none',
           }}
         />
@@ -292,8 +292,8 @@ export function TextField({
           onClick={onSubmit}
           aria-label={sendLabel}
           style={{
-            width: 44,
-            height: 44,
+            width: 34,
+            height: 34,
             flex: 'none',
             border: 0,
             borderRadius: 999,
