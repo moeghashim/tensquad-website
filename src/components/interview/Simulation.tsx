@@ -13,6 +13,9 @@ import {
   HoursGrid,
   InsightCard,
   ScatterPlot,
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
   StackCell,
   StageTrack,
   StatTile,
@@ -125,6 +128,20 @@ function AgentGlyph({ id, size = 24 }: { id: AgentId; size?: number }) {
 
 const ar = LOCALE === 'ar'
 
+type MarketReportTab = 'overview' | 'pricing' | 'reviews'
+
+const REPORT_TABS: ReadonlyArray<{ id: MarketReportTab; label: string }> = ar
+  ? [
+      { id: 'overview', label: 'نظرة عامة' },
+      { id: 'pricing', label: 'الأسعار والساعات' },
+      { id: 'reviews', label: 'المراجعات والفرص' },
+    ]
+  : [
+      { id: 'overview', label: 'Overview' },
+      { id: 'pricing', label: 'Pricing & hours' },
+      { id: 'reviews', label: 'Reviews & gaps' },
+    ]
+
 export function Simulation({
   answers,
   stage,
@@ -170,6 +187,8 @@ export function Simulation({
   const [sort, setSort] = useState<DataTableSort | null>(null)
   // Selected InsightCard gap ids
   const [appliedInsightIds, setAppliedInsightIds] = useState<string[]>([])
+  // Completed Market report tab switcher
+  const [reportTab, setReportTab] = useState<MarketReportTab>('overview')
 
   // WebsiteBuildFrame controls
   const [device, setDevice] = useState<WebsiteBuildDevice>('desktop')
@@ -180,7 +199,18 @@ export function Simulation({
     setSelectedPlaceId(data.mapPlaces[0]?.id ?? null)
     setAppliedInsightIds([])
     setSort(null)
+    setReportTab('overview')
   }, [data.mapPlaces])
+
+  const changeReportTab = (next: MarketReportTab) => {
+    if (next === reportTab) return
+    setReportTab(next)
+    const work = studio?.workRef?.current
+    if (work && work.scrollTop > 0) {
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      work.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+    }
+  }
 
   const rTotal = data.researchSteps.length + 1 // steps + completed report
   const pTotal = data.plan.length + 1 // 4 weeks + mode line
@@ -466,7 +496,7 @@ export function Simulation({
   if (stage === 'market')
     return (
       <div className="studio-page">
-        <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <section className="studio-market">
           <div className="studio-research-stats" data-st-morph="stats">
             {data.stats.map((s, index) => {
               const revealed = statsLanded[index] && !travel.held.has(index)
@@ -486,155 +516,188 @@ export function Simulation({
             })}
           </div>
 
-          <div data-st-morph="feed">
-            <ActivityFeed
-              heading={simCopy.activityHeading}
-              subtitle={simCopy.activitySubtitle(data.mapAreaLabel)}
-              squadmate="machu"
-              steps={activitySteps}
-              locale={LOCALE}
-            />
-          </div>
-
           {!rDone ? (
-            <div
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap' }}
-            >
-              <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
-                {simCopy.skip}
-              </Button>
-            </div>
+            <>
+              <div data-st-morph="feed">
+                <ActivityFeed
+                  heading={simCopy.activityHeading}
+                  subtitle={simCopy.activitySubtitle(data.mapAreaLabel)}
+                  squadmate="machu"
+                  steps={activitySteps}
+                  locale={LOCALE}
+                />
+              </div>
+              <div
+                style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12, flexWrap: 'wrap' }}
+              >
+                <Button variant="ghost" size="sm" pill onClick={skipCurrent}>
+                  {simCopy.skip}
+                </Button>
+              </div>
+            </>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <Card title={data.mapTitle} subtitle={data.mapSubtitle}>
-                <CompetitorMap
-                  areaLabel={data.mapAreaLabel}
-                  radius={data.mapRadius}
-                  spot={{ position: { x: 50, y: 50 }, label: data.mapSpotLabel }}
-                  places={data.mapPlaces}
-                  selectedId={selectedPlaceId}
-                  onSelectedChange={(id) => {
-                    if (id) setSelectedPlaceId(id)
-                  }}
-                  locale={LOCALE}
-                />
-              </Card>
-
-              <Card title={simCopy.tableTitle} subtitle={simCopy.tableSubtitle}>
-                <div style={{ overflowX: 'auto' }}>
-                  <DataTable
-                    caption={simCopy.tableCaption}
-                    columns={tableColumns}
-                    rows={tableRows}
-                    selectedId={selectedPlaceId ?? undefined}
-                    onRowSelect={setSelectedPlaceId}
-                    sort={sort}
-                    onSortChange={setSort}
-                  />
-                </div>
-              </Card>
-
-              <Card title={data.barsTitle} subtitle={data.barsSubtitle}>
-                <Bars
-                  rows={data.competitors}
-                  style="ranked"
-                  caption={data.barsCaption}
-                  target={data.barsTarget}
-                  locale={LOCALE}
-                />
-              </Card>
-
-              <Card title={data.scatterTitle} subtitle={data.scatterSubtitle}>
-                <ScatterPlot
-                  points={scatterPoints}
-                  xLabel={simCopy.scatterXLabel}
-                  yLabel={simCopy.scatterYLabel}
-                  xDomain={data.scatterXDomain}
-                  yDomain={[3.8, 5.0]}
-                  formatX={formatScatterPrice}
-                  formatY={formatScatterRating}
-                  highlight={data.scatterTarget}
-                  selectedId={selectedPlaceId}
-                  onSelectedChange={(id) => {
-                    if (id) setSelectedPlaceId(id)
-                  }}
-                  label={data.scatterTitle}
-                  locale={LOCALE}
-                />
-              </Card>
-
-              <Card title={data.hoursTitle} subtitle={data.hoursSubtitle}>
-                <HoursGrid
-                  caption={data.hoursCaption}
-                  startHour={data.hoursStart}
-                  endHour={data.hoursEnd}
-                  rows={data.hoursRows}
-                  highlightedRowId="your-spot"
-                  gap={data.hoursGap}
-                  locale={LOCALE}
-                />
-              </Card>
-
-              <Card title={simCopy.reviewThemesTitle} subtitle={data.reviewThemesSubtitle}>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                    gap: 18,
+            <div className="studio-report">
+              <div className="studio-report-bar">
+                <SegmentedControl
+                  value={reportTab}
+                  aria-label={ar ? 'أقسام تقرير السوق' : 'Market report views'}
+                  className="studio-report-tabs"
+                  onValueChange={(next) => {
+                    if (next === 'overview' || next === 'pricing' || next === 'reviews') {
+                      changeReportTab(next)
+                    }
                   }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#414141' }}>
-                      {simCopy.reviewPraiseHeading}
-                    </h3>
-                    <Bars rows={data.reviewPraise} locale={LOCALE} />
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#414141' }}>
-                      {simCopy.reviewComplaintsHeading}
-                    </h3>
-                    <Bars rows={data.reviewComplaints} locale={LOCALE} />
-                  </div>
-                </div>
-              </Card>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#0d0d0d' }}>
-                    {simCopy.insightsTitle}
-                  </h2>
-                  <p style={{ margin: 0, fontSize: 13, fontWeight: 400, color: '#5d5d5d' }}>
-                    {simCopy.insightsSubtitle}
-                  </p>
-                </div>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                    gap: 10,
-                  }}
-                >
-                  {insightsList.map((insight) => (
-                    <InsightCard
-                      key={insight.id}
-                      title={insight.title}
-                      finding={insight.finding}
-                      metric={insight.metric}
-                      squadmate={insight.squadmate}
-                      actionLabel={simCopy.insightActionLabel}
-                      appliedLabel={simCopy.insightAppliedLabel}
-                      applied={appliedInsightIds.includes(insight.id)}
-                      onAppliedChange={() => toggleInsight(insight.id)}
-                      locale={LOCALE}
-                    />
+                  <SegmentedControlIndicator />
+                  {REPORT_TABS.map((tab) => (
+                    <SegmentedControlItem key={tab.id} value={tab.id}>
+                      <span>{tab.label}</span>
+                      {tab.id === 'reviews' && appliedInsightIds.length > 0 && (
+                        <span className="studio-report-tab-badge" aria-label={ar ? `${formatNum(appliedInsightIds.length)} مفعّلة` : `${appliedInsightIds.length} applied`}>
+                          {formatNum(appliedInsightIds.length)}
+                        </span>
+                      )}
+                    </SegmentedControlItem>
                   ))}
-                </div>
+                </SegmentedControl>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 2 }}>
-                <Button variant="solid" size="md" pill onClick={() => goStage('website')}>
-                  {simCopy.continueToBuild}
-                </Button>
+              <div key={reportTab} className="studio-report-panel" data-tab={reportTab}>
+                {reportTab === 'overview' && (
+                  <>
+                    <div className="studio-report-grid studio-report-grid--overview">
+                      <Card title={data.mapTitle} subtitle={data.mapSubtitle}>
+                        <CompetitorMap
+                          areaLabel={data.mapAreaLabel}
+                          radius={data.mapRadius}
+                          spot={{ position: { x: 50, y: 50 }, label: data.mapSpotLabel }}
+                          places={data.mapPlaces}
+                          selectedId={selectedPlaceId}
+                          onSelectedChange={(id) => {
+                            if (id) setSelectedPlaceId(id)
+                          }}
+                          locale={LOCALE}
+                        />
+                      </Card>
+
+                      <Card title={simCopy.tableTitle} subtitle={simCopy.tableSubtitle}>
+                        <div style={{ overflowX: 'auto' }}>
+                          <DataTable
+                            caption={simCopy.tableCaption}
+                            columns={tableColumns}
+                            rows={tableRows}
+                            selectedId={selectedPlaceId ?? undefined}
+                            onRowSelect={setSelectedPlaceId}
+                            sort={sort}
+                            onSortChange={setSort}
+                          />
+                        </div>
+                      </Card>
+                    </div>
+
+                    <div className="studio-report-foot">
+                      <Button variant="ghost" size="sm" pill onClick={() => changeReportTab('pricing')}>
+                        {ar ? 'استكشف الأسعار والساعات ←' : 'Explore pricing & hours →'}
+                      </Button>
+                      <Button variant="solid" size="sm" pill onClick={() => goStage('website')}>
+                        {simCopy.continueToBuild}
+                      </Button>
+                    </div>
+                  </>
+                )}
+
+                {reportTab === 'pricing' && (
+                  <>
+                    <div className="studio-report-grid studio-report-grid--pricing">
+                      <Card title={data.barsTitle} subtitle={data.barsSubtitle}>
+                        <Bars
+                          rows={data.competitors}
+                          style="ranked"
+                          caption={data.barsCaption}
+                          target={data.barsTarget}
+                          locale={LOCALE}
+                        />
+                      </Card>
+
+                      <Card title={data.scatterTitle} subtitle={data.scatterSubtitle}>
+                        <ScatterPlot
+                          points={scatterPoints}
+                          xLabel={simCopy.scatterXLabel}
+                          yLabel={simCopy.scatterYLabel}
+                          xDomain={data.scatterXDomain}
+                          yDomain={[3.8, 5.0]}
+                          formatX={formatScatterPrice}
+                          formatY={formatScatterRating}
+                          highlight={data.scatterTarget}
+                          selectedId={selectedPlaceId}
+                          onSelectedChange={(id) => {
+                            if (id) setSelectedPlaceId(id)
+                          }}
+                          label={data.scatterTitle}
+                          locale={LOCALE}
+                        />
+                      </Card>
+                    </div>
+
+                    <Card title={data.hoursTitle} subtitle={data.hoursSubtitle}>
+                      <HoursGrid
+                        caption={data.hoursCaption}
+                        startHour={data.hoursStart}
+                        endHour={data.hoursEnd}
+                        rows={data.hoursRows}
+                        highlightedRowId="your-spot"
+                        gap={data.hoursGap}
+                        locale={LOCALE}
+                      />
+                    </Card>
+                  </>
+                )}
+
+                {reportTab === 'reviews' && (
+                  <>
+                    <Card title={simCopy.reviewThemesTitle} subtitle={data.reviewThemesSubtitle}>
+                      <div className="studio-review-grid">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          <h3 className="studio-review-heading">{simCopy.reviewPraiseHeading}</h3>
+                          <Bars rows={data.reviewPraise} locale={LOCALE} />
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          <h3 className="studio-review-heading">{simCopy.reviewComplaintsHeading}</h3>
+                          <Bars rows={data.reviewComplaints} locale={LOCALE} />
+                        </div>
+                      </div>
+                    </Card>
+
+                    <div className="studio-insights-block">
+                      <div className="studio-insights-head">
+                        <h2>{simCopy.insightsTitle}</h2>
+                        <p>{simCopy.insightsSubtitle}</p>
+                      </div>
+                      <div className="studio-insights-grid">
+                        {insightsList.map((insight) => (
+                          <InsightCard
+                            key={insight.id}
+                            title={insight.title}
+                            finding={insight.finding}
+                            metric={insight.metric}
+                            squadmate={insight.squadmate}
+                            actionLabel={simCopy.insightActionLabel}
+                            appliedLabel={simCopy.insightAppliedLabel}
+                            applied={appliedInsightIds.includes(insight.id)}
+                            onAppliedChange={() => toggleInsight(insight.id)}
+                            locale={LOCALE}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="studio-report-foot">
+                      <Button variant="solid" size="md" pill onClick={() => goStage('website')}>
+                        {simCopy.continueToBuild}
+                      </Button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -681,47 +744,22 @@ export function Simulation({
           />
 
           <Card title={simCopy.planDetailsTitle} variant="inset">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="studio-plan-grid">
               {data.plan.slice(0, Math.min(pCount, data.plan.length)).map((item) => {
                 const [agentName] = copy.ag[item.agent]
                 return (
-                  <div
-                    key={item.week}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 4,
-                      animation: 'ti-in .3s ease-out',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 8,
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <div key={item.week} className="studio-plan-item">
+                    <div className="studio-plan-item__head">
+                      <div className="studio-plan-item__title">
                         <Badge tone="info">{item.week}</Badge>
-                        <strong style={{ fontSize: 14, fontWeight: 600, color: '#0d0d0d' }}>{item.title}</strong>
+                        <strong>{item.title}</strong>
                       </div>
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          fontSize: 12,
-                          fontWeight: 500,
-                          color: '#5d5d5d',
-                        }}
-                      >
-                        <AgentGlyph id={item.agent} size={20} />
+                      <span className="studio-plan-item__agent">
+                        <AgentGlyph id={item.agent} size={18} />
                         {agentName}
                       </span>
                     </div>
-                    <p style={{ margin: 0, fontSize: 13.5, lineHeight: '20px', color: '#414141' }}>{item.desc}</p>
+                    <p>{item.desc}</p>
                   </div>
                 )
               })}

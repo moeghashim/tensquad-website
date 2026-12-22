@@ -66,6 +66,7 @@ const replies = ar
 
 interface StudioContextValue {
   shellRef: RefObject<HTMLDivElement | null>
+  workRef: RefObject<HTMLElement | null>
   goToStage: (s: Stage) => void
 }
 
@@ -192,7 +193,7 @@ export function Studio({
   const nextLabel = index > 0 && index < stages.length - 1 ? labels[index + 1] : undefined
   const onNext = nextLabel ? () => goToStage(stages[index + 1]) : undefined
 
-  const studioCtx = useMemo(() => ({ shellRef, goToStage }), [stage])
+  const studioCtx = useMemo(() => ({ shellRef, workRef, goToStage }), [stage])
 
   return (
     <StudioContext.Provider value={studioCtx}>

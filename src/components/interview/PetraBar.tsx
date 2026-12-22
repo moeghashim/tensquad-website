@@ -146,16 +146,17 @@ export const PetraBar = memo(function PetraBar({
 
       <div className="studio-petra-bar__row">
         <span className="studio-petra-bar__agent">
-          <Squadmate agent="petra" size={28} state="idle" locale={LOCALE} />
+          <Squadmate agent="petra" size={22} state="idle" locale={LOCALE} />
           <strong>{copy.petra}</strong>
         </span>
-        <p className="studio-petra-bar__message">{latestMessage}</p>
+        <p className="studio-petra-bar__message" title={latestMessage}>{latestMessage}</p>
         <div className="studio-petra-bar__chips">
           <Button
             type="button"
             size="sm"
             pill
             variant="outline"
+            className="studio-petra-bar__chip"
             onClick={() => {
               onAskQuick(stage)
               onOpenChange(true)
@@ -169,13 +170,21 @@ export const PetraBar = memo(function PetraBar({
               size="sm"
               pill
               variant={nextPrimary ? 'solid' : 'outline'}
+              className="studio-petra-bar__chip"
               data-next={nextReady ? 'ready' : 'waiting'}
               onClick={onNext}
             >
               {ar ? `التالي · ${nextLabel}` : `Next · ${nextLabel}`}
             </Button>
           ) : null}
-          <Button type="button" size="sm" pill variant="ghost" onClick={onRestart}>
+          <Button
+            type="button"
+            size="sm"
+            pill
+            variant="ghost"
+            className="studio-petra-bar__chip studio-petra-bar__restart"
+            onClick={onRestart}
+          >
             {copy.again}
           </Button>
         </div>
