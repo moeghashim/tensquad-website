@@ -8,6 +8,7 @@ import {
   HEAT_OPTIONS,
   PATTY_OPTIONS,
   formatPrice,
+  formatRating,
   getBurgerImage,
   getBurgerPrice,
   getStorefrontCopy,
@@ -118,7 +119,7 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
                   aria-label={`${copy.ui.readRaves} · ${burger.name}`}
                 >
                   <IconStar size={10} style={{ color: 'var(--sf-accent)' }} />
-                  <span>{buzz.rating.toFixed(1)}</span>
+                  <span>{formatRating(buzz.rating, locale)}</span>
                 </button>
               </div>
 
@@ -261,7 +262,7 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
               style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--sf-accent)', fontSize: 11 }}
             >
               <IconStar size={10} />
-              {side.rating.toFixed(1)}
+              {formatRating(side.rating, locale)}
             </span>
             <span className="sf-mono" style={{ fontSize: 11, color: 'var(--sf-text-muted)' }}>
               {formatPrice(side.price, locale)}
@@ -288,7 +289,7 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
               style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: 'var(--sf-accent)', fontSize: 11 }}
             >
               <IconStar size={10} />
-              {drink.rating.toFixed(1)}
+              {formatRating(drink.rating, locale)}
             </span>
             <span className="sf-mono" style={{ fontSize: 11, color: 'var(--sf-text-muted)' }}>
               {formatPrice(drink.price, locale)}
@@ -319,7 +320,7 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
                     }}
                   >
                     <IconStar size={10} />
-                    {buzz.rating.toFixed(1)}
+                    {formatRating(buzz.rating, locale)}
                   </span>
                   <span>{b.name}</span>
                 </div>
@@ -378,7 +379,7 @@ export function BurgersView({ onAddLine, compact, locale = LOCALE }: BurgersView
             <div className="sf-stats-grid">
               <div>
                 <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--sf-accent)' }}>
-                  ★ {reviewBuzz.rating.toFixed(1)}
+                  ★ {formatRating(reviewBuzz.rating, locale)}
                 </div>
                 <div style={{ fontSize: 10.5, color: 'var(--sf-text-muted)' }}>
                   {copy.ui.reviewsCount(reviewBuzz.reviewCount)}

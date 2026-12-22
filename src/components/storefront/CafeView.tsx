@@ -7,6 +7,7 @@ import {
   SUGAR_OPTIONS,
   TEMP_OPTIONS,
   formatPrice,
+  formatRating,
   getCafeDrinkPrice,
   getStorefrontCopy,
   type StorefrontCopy,
@@ -78,7 +79,7 @@ export function CafeView({ onAddLine, compact, locale = LOCALE }: CafeViewProps)
                 </span>
               </div>
 
-              <span className="sf-rating">★ {[4.9, 4.8, 4.7][index % 3]}</span>
+              <span className="sf-rating">★ {formatRating([4.9, 4.8, 4.7][index % 3], locale)}</span>
               <div className="sf-card-head">
                 <h3 className="sf-card-title">{drink.name}</h3>
                 <span className="sf-price sf-mono">{formatPrice(livePrice, locale)}</span>
@@ -193,7 +194,7 @@ export function CafeView({ onAddLine, compact, locale = LOCALE }: CafeViewProps)
                   }}
                 >
                   <IconStar size={10} />
-                  {rev.rating.toFixed(1)}
+                  {formatRating(rev.rating, locale)}
                 </span>
                 <span>{rev.itemLabel}</span>
               </div>

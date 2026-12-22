@@ -71,11 +71,22 @@ export function orderTotals(subtotal: number, locale: Locale, tipPercent = 0) {
 }
 
 /** Consistent currency formatter: USD ($) for EN, SAR (ر.س) for AR. */
+export function formatCount(value: number, locale: Locale = LOCALE): string {
+  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG-u-nu-arab' : 'en-US').format(value)
+}
+
+export function formatRating(value: number, locale: Locale = LOCALE): string {
+  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG-u-nu-arab' : 'en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value)
+}
+
 export function formatPrice(amountUsd: number, locale: Locale = LOCALE): string {
   if (locale === 'ar') {
     // Whole riyals: menus in riyals are priced in round numbers.
     const sar = Math.round(amountUsd * 3.75)
-    return `${sar} ر.س`
+    return `${new Intl.NumberFormat('ar-EG-u-nu-arab').format(sar)} ر.س`
   }
   return `$${amountUsd.toFixed(2)}`
 }

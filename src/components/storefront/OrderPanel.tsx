@@ -1,5 +1,5 @@
 import { LOCALE, type Locale } from '../../lib/locale'
-import { TIP_OPTIONS, formatPrice, getStorefrontCopy, orderTotals } from './data'
+import { TIP_OPTIONS, formatCount, formatPrice, getStorefrontCopy, orderTotals } from './data'
 import { IconBag, IconCheckCircle, IconHeart, IconMinus, IconPlus, IconX } from './icons'
 import type { OrderLineItem, StorefrontTheme, TipPercent } from './types'
 
@@ -72,7 +72,7 @@ export function OrderPanel({
                   >
                     <IconMinus size={11} />
                   </button>
-                  <span className="sf-step-qty sf-mono">{item.quantity}</span>
+                  <span className="sf-step-qty sf-mono">{formatCount(item.quantity, locale)}</span>
                   <button
                     type="button"
                     className="sf-step-btn"
@@ -219,7 +219,7 @@ export function ConfirmedStage({
           <div key={item.configKey} className="sf-order-row">
             <div className="sf-order-info">
               <div className="sf-order-name">
-                {item.quantity}× {item.title}
+                {formatCount(item.quantity, locale)}× {item.title}
               </div>
               {item.subtitle && <div className="sf-order-sub">{item.subtitle}</div>}
             </div>

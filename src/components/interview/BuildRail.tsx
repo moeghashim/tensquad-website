@@ -119,9 +119,13 @@ export function buildRailModel(input: BuildRailInput): BuildRailModel {
     idea: ideaAnswers.length ? ideaAnswers.slice(0, 3).join(separator) : input.businessName,
     market:
       market.summaryFindings ||
-      (ar
-        ? `${formatNum(market.appliedCount)} فرص مفعّلة`
-        : `${formatNum(market.appliedCount)} gaps applied`),
+      (market.appliedCount > 0
+        ? ar
+          ? `${formatNum(market.appliedCount)} فرص مفعّلة`
+          : `${formatNum(market.appliedCount)} gaps applied`
+        : ar
+          ? 'التقرير جاهز'
+          : 'Report ready'),
     website: ar
       ? `${formatNum(website.sections.length)} أقسام · ${website.address}`
       : `${formatNum(website.sections.length)} sections · ${website.address}`,
@@ -318,7 +322,7 @@ export const BuildRail = memo(function BuildRail({ model, input, ...props }: Bui
           {
             label: ar ? 'إيصال الطلب' : 'Test receipt',
             value: launch.receipt
-              ? `#${launch.receipt.number} · ${formatPrice(launch.receipt.total, LOCALE)}`
+              ? `#${formatNum(launch.receipt.number)} · ${formatPrice(launch.receipt.total, LOCALE)}`
               : ar
                 ? '#٤٢ · طلب تجريبي'
                 : '#42 · Sample order',

@@ -5,6 +5,7 @@ import {
   DIETARY_RULE_LIST,
   MEXICAN_SPICE_OPTIONS,
   formatPrice,
+  formatRating,
   getDishExclusionReasons,
   getStorefrontCopy,
   type StorefrontCopy,
@@ -157,7 +158,7 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
                       <img src={dish.image} alt={dish.name} className="sf-photo-blend" draggable={false} />
                     </div>
 
-                    <span className="sf-rating">★ {[4.9, 4.8, 4.7][index % 3]}</span>
+                    <span className="sf-rating">★ {formatRating([4.9, 4.8, 4.7][index % 3], locale)}</span>
                     <div className="sf-card-head">
                       <h3 className="sf-card-title">{dish.name}</h3>
                       <span className="sf-price sf-mono">{formatPrice(dish.price, locale)}</span>
@@ -256,7 +257,7 @@ export function CantinaView({ onAddLine, compact, locale = LOCALE }: CantinaView
                   }}
                 >
                   <IconStar size={10} />
-                  {rev.rating.toFixed(1)}
+                  {formatRating(rev.rating, locale)}
                 </span>
                 <span>{rev.itemLabel}</span>
               </div>

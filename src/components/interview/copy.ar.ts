@@ -2,6 +2,8 @@
 
 import type { Copy } from './data'
 
+const arNum = (n: number) => new Intl.NumberFormat('ar-EG-u-nu-arab').format(n)
+
 export const AR: Copy = {
   petra: 'بترا',
   master: 'القائدة',
@@ -68,8 +70,8 @@ export const AR: Copy = {
     () => 'السؤال الأخير. كم يفعل الفريق دون أن يسألك أولًا؟',
     (a) => 'هذا كل ما أحتاجه يا ' + a.name + '. هذا فريقك.',
   ],
-  of: (a, b) => a + ' / ' + b,
-  picked: (n) => (n ? 'اخترت ' + n : 'اختر واحدًا على الأقل'),
+  of: (a, b) => arNum(a) + ' / ' + arNum(b),
+  picked: (n) => (n ? 'اخترت ' + arNum(n) : 'اختر واحدًا على الأقل'),
   joined: (l) => 'انضم إلى الطاولة: ' + l.join('، ') + '. ',
-  squad: (n) => (n ? 'بترا و' + n + ' من الزملاء حول الطاولة' : 'بترا بانتظار فريقك'),
+  squad: (n) => (n ? 'بترا و' + arNum(n) + ' من الزملاء حول الطاولة' : 'بترا بانتظار فريقك'),
 }

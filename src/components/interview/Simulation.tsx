@@ -51,16 +51,16 @@ const STEP_MS = {
 
 const MARKET_SOURCES: Record<'en' | 'ar', ReadonlyArray<readonly [string, string]>> = {
   en: [
-    ['Google Maps', 'Street directories'],
-    ['Review feeds', 'Peak-hour logs'],
-    ['Menu boards', 'Cost benchmarks'],
-    ['Search trends', 'Local social'],
+    ['Maps', 'Listings'],
+    ['Reviews', 'Blogs'],
+    ['Menus', 'Delivery'],
+    ['Websites', 'Social'],
   ],
   ar: [
-    ['خرائط جوجل', 'أدلة الأحياء'],
-    ['تقييمات الضيوف', 'سجلات الذروة'],
-    ['قوائم المنافسين', 'معايير التكلفة'],
-    ['مؤشرات البحث', 'التواصل المحلي'],
+    ['الخرائط', 'الأدلة'],
+    ['المراجعات', 'المدونات'],
+    ['القوائم', 'التوصيل'],
+    ['المواقع', 'المنشورات'],
   ],
 }
 
@@ -93,12 +93,21 @@ const SQUAD_LOCALE = LOCALE === 'ar' ? 'ar' : 'en'
 
 function formatScatterPrice(value: number): string {
   if (LOCALE === 'ar') {
-    return `${Number.isInteger(value) ? value : value.toFixed(1)} ر.س`
+    const formatted = new Intl.NumberFormat('ar-EG-u-nu-arab', {
+      maximumFractionDigits: Number.isInteger(value) ? 0 : 1,
+    }).format(value)
+    return `${formatted} ر.س`
   }
   return `$${value.toFixed(2)}`
 }
 
 function formatScatterRating(value: number): string {
+  if (LOCALE === 'ar') {
+    return new Intl.NumberFormat('ar-EG-u-nu-arab', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(value)
+  }
   return value.toFixed(1)
 }
 
@@ -256,9 +265,13 @@ export function Simulation({
     const doneSources = sources.filter((s) => s.state === 'done').length
     const query = activeStep ? (rDone ? data.mapAreaLabel : activeStep.working) : data.mapAreaLabel
     const sceneStatus = rDone
-      ? ar
-        ? `${formatNum(findings.length)} نتائج جاهزة · ${formatNum(appliedInsightIds.length)} فرص مفعّلة`
-        : `${findings.length} findings ready · ${appliedInsightIds.length} gaps applied`
+      ? appliedInsightIds.length > 0
+        ? ar
+          ? `${formatNum(findings.length)} نتائج جاهزة · ${formatNum(appliedInsightIds.length)} فرص مفعّلة`
+          : `${findings.length} findings ready · ${appliedInsightIds.length} gaps applied`
+        : ar
+          ? `التقرير جاهز · ${formatNum(findings.length)} نتائج`
+          : `Report ready · ${findings.length} findings`
       : ar
         ? `قراءة ${formatNum(doneSources)} من ${formatNum(sources.length)} مصادر`
         : `Read ${doneSources} of ${sources.length} sources`
@@ -337,7 +350,7 @@ export function Simulation({
         id: comp.id,
         cells: {
           name: <StackCell primary={comp.name} secondary={comp.signature} />,
-          rating: `${comp.rating.toFixed(1)} (${comp.reviews})`,
+          rating: `${formatScatterRating(comp.rating)} (${formatNum(comp.reviews)})`,
           price: comp.priceDisplay,
           hours: comp.hours,
         },
@@ -636,7 +649,7 @@ export function Simulation({
           <section className="studio-receipt">
             <header>
               <strong>
-                {ar ? 'تم تأكيد الطلب' : 'Order confirmed'} #{receipt?.number ?? 42}
+                {ar ? 'تم تأكيد الطلب' : 'Order confirmed'} #{formatNum(receipt?.number ?? 42)}
               </strong>
               <button type="button" onClick={() => setClosed(true)}>
                 {ar ? 'إغلاق' : 'Close'}
@@ -647,7 +660,7 @@ export function Simulation({
               <>
                 {receipt.items.map((item) => (
                   <div key={item.configKey}>
-                    {item.quantity} × {item.title}
+                    {formatNum(item.quantity)} × {item.title}
                   </div>
                 ))}
                 <strong>{formatPrice(receipt.total, LOCALE)}</strong>
