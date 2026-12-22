@@ -17,7 +17,11 @@ import {
 } from './data'
 import { getInterviewLibrary } from './openui-library'
 import { Studio, stages, type Stage } from './Studio'
-import { Simulation } from './Simulation'
+import { Simulation, type SimulationSnapshot } from './Simulation'
+import type { BuildRailInput } from './BuildRail'
+import { themeFor } from '../storefront/Storefront'
+import { SIM_AR } from './sim.ar'
+import { SIM_EN } from './sim.en'
 import { LOCALE } from '../../lib/locale'
 import { Choices, ContinueBar, History, InterviewContext, QuestionBlock, TextField } from './parts'
 
@@ -46,6 +50,7 @@ export function Interview() {
   const [active, navigate] = useState<Stage>('idea')
   const [started, setStarted] = useState(false)
   const [demo, setDemo] = useState(0)
+  const [simSnapshot, setSimSnapshot] = useState<SimulationSnapshot | null>(null)
   const liveDown = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const nominatedRef = useRef<AgentId[]>([])
@@ -165,6 +170,7 @@ export function Interview() {
     setJoinedNow([])
     setDraft('')
     setSel([])
+    setSimSnapshot(null)
     setStarted(true)
     navigate('idea')
     if (liveDown.current) {
@@ -248,12 +254,77 @@ export function Interview() {
 
   const history = answers.filter((a) => a.question).map((a) => ({ q: a.question, a: a.label }))
   const progress = copy.of(Math.min(step + 1, STEP_KEYS.length), STEP_KEYS.length)
+  const simAnswers = useMemo(
+    () => ({ name: LOCALE === 'ar' ? 'سارة' : 'Sara', what: copy.what[demo], ...map }),
+    [demo, map],
+  )
+  const answerLabels = useMemo(() => {
+    const out: Partial<Record<StepKey, string>> = {}
+    for (const a of answers) out[a.key] = a.label
+    return out
+  }, [answers])
+  const railInput: BuildRailInput = useMemo(() => {
+    if (simSnapshot) {
+      return {
+        stage: active,
+        answers: map,
+        answerLabels,
+        businessName: simSnapshot.businessName,
+        market: simSnapshot.market,
+        website: simSnapshot.website,
+        launch: simSnapshot.launch,
+      }
+    }
+    const simCopy = LOCALE === 'ar' ? SIM_AR : SIM_EN
+    const theme = themeFor(simAnswers.what ?? '')
+    const themeData = simCopy.themes[theme]
+    const fallbackName = simCopy.deriveBusinessName(simAnswers.name ?? '', theme)
+    return {
+      stage: active,
+      answers: map,
+      answerLabels,
+      businessName: fallbackName,
+      market: {
+        query: themeData.mapAreaLabel,
+        rCount: 0,
+        rTotal: themeData.researchSteps.length + 1,
+        rDone: false,
+        sources: [],
+        sourceCount: 0,
+        findings: [],
+        sceneStatus: LOCALE === 'ar' ? 'في انتظار بدء البحث' : 'Waiting to start research',
+        appliedCount: 0,
+        summaryFindings: '',
+      },
+      website: {
+        address: 'my-store.tensquads.site',
+        bCount: 0,
+        bTotal: themeData.buildSections.length,
+        bDone: false,
+        sections: themeData.buildSections.map((s) => ({
+          id: s.id,
+          title: s.title,
+          tag: s.tag,
+          state: 'queued' as const,
+        })),
+      },
+      launch: {
+        pCount: 1,
+        pTotal: themeData.plan.length + 1,
+        pDone: false,
+        receipt: null,
+        closed: false,
+      },
+    }
+  }, [simSnapshot, active, map, answerLabels, simAnswers])
+
   const stage =
     active !== 'idea' ? (
       <Simulation
         stage={active}
         navigate={navigate}
-        answers={{ name: LOCALE === 'ar' ? 'سارة' : 'Sara', what: copy.what[demo], ...map }}
+        answers={simAnswers}
+        onSnapshot={setSimSnapshot}
       />
     ) : isFinal ? (
       <button onClick={() => navigate('market')}>{LOCALE === 'ar' ? 'دراسة السوق' : 'Explore market'}</button>
@@ -284,6 +355,8 @@ export function Interview() {
         }}
         progress={progress}
         restart={restart}
+        ideaHistory={history}
+        railInput={railInput}
       >
         {active === 'idea' ? (
           <div className="studio-page">

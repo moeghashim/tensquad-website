@@ -24,8 +24,8 @@ importers:
         specifier: ^1.169.5
         version: 1.169.5(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0))
       '@tensquads/ui':
-        specifier: github:moeghashim/tensquads-ui#f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78
-        version: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: https://github.com/moeghashim/tensquads-ui/releases/download/v0.27.0/tensquads-ui.tgz
+        version: https://github.com/moeghashim/tensquads-ui/releases/download/v0.27.0/tensquads-ui.tgz(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -900,10 +900,10 @@ packages:
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
 
-  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78':
-    resolution: {tarball: https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78}
-    version: 0.1.0
-    engines: {node: 26.x, pnpm: 10.x}
+  '@tensquads/ui@https://github.com/moeghashim/tensquads-ui/releases/download/v0.27.0/tensquads-ui.tgz':
+    resolution: {integrity: sha512-UT/geE9AJ0kzBXuvY+PiFq2atoERH7dKhmiYWkepOEIldttn1uHzO8FMs2ya0iSK2m2hUGcrzssaCwy+HJ4Y2A==, tarball: https://github.com/moeghashim/tensquads-ui/releases/download/v0.27.0/tensquads-ui.tgz}
+    version: 0.27.0
+    engines: {node: '>=20.20'}
     hasBin: true
     peerDependencies:
       '@anthropic-ai/sdk': 1.10.0
@@ -1047,14 +1047,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ui-sdk/core@0.1.0-beta.25':
-    resolution: {integrity: sha512-hKF2mFYdD+nzW8j6M38wXeLPWz/EP1D3DsoXN0XEjnRxTXNgTJvoAiL+MOl7xoqMPqMGQAeKx2shNeRB0xh7yg==}
+  '@ui-sdk/core@0.1.0-beta.26':
+    resolution: {integrity: sha512-VP0AQxU2PBtFuVSXFUew4p80KVy0HuQY9rDKTgqO6C3ipRDeVSEsG7gX/nT3pJmm0Lb0ecXF6aJnURHsvcUuqw==}
 
-  '@ui-sdk/react@0.1.0-beta.25':
-    resolution: {integrity: sha512-v6gJ/VvMJRU0ZjKA6NJ5tqICrembZ4WC8VMY+Yzc+SbnWAZvM3WqKs8v1Q9/UqnWdTaGE4Gfdm8OcgPdfJS+cw==}
+  '@ui-sdk/react@0.1.0-beta.26':
+    resolution: {integrity: sha512-Msmdanp+He6IDc8A45BkzHRaLkXZ9yi3v4PTxl6/+0WJYcLjhPiTUlFEcYUmUFK0ixP6/TBp07ImihhbWYwuTg==}
     peerDependencies:
       '@types/react': '>=19.2.10'
-      '@ui-sdk/core': ^0.1.0-beta.25
+      '@ui-sdk/core': ^0.1.0-beta.26
       react: '>=19'
       react-dom: '>=19'
     peerDependenciesMeta:
@@ -2347,12 +2347,12 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
-  '@tensquads/ui@https://codeload.github.com/moeghashim/tensquads-ui/tar.gz/f1eb67f63b69ede7c6d4121ffb2d915d3a4fbc78(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tensquads/ui@https://github.com/moeghashim/tensquads-ui/releases/download/v0.27.0/tensquads-ui.tgz(@anthropic-ai/sdk@1.8.0(zod@4.6.7))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@openuidev/lang-core': 1.1.1(zod@4.6.7)
       '@openuidev/react-lang': 1.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@ui-sdk/core': 0.1.0-beta.25
-      '@ui-sdk/react': 0.1.0-beta.25(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@ui-sdk/core': 0.1.0-beta.26
+      '@ui-sdk/react': 0.1.0-beta.26(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.26)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       three: 0.187.0
@@ -2441,11 +2441,11 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@ui-sdk/core@0.1.0-beta.25': {}
+  '@ui-sdk/core@0.1.0-beta.26': {}
 
-  '@ui-sdk/react@0.1.0-beta.25(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@ui-sdk/react@0.1.0-beta.26(@types/react@19.3.0)(@ui-sdk/core@0.1.0-beta.26)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ui-sdk/core': 0.1.0-beta.25
+      '@ui-sdk/core': 0.1.0-beta.26
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:

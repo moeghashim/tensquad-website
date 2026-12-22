@@ -1,7 +1,6 @@
 // Scripted, deterministic launch simulation shown after the final interview answer.
 // Uses @tensquads/ui/react components and the Storefront preview. No network/AI calls.
-import { useEffect, useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityFeed,
   Badge,
@@ -21,7 +20,10 @@ import {
   type ActivityFeedStep,
   type DataTableColumn,
   type DataTableRow,
+  type DataTableSort,
   type ScatterPlotPoint,
+  type SearchActivityFinding,
+  type SearchActivitySource,
   type WebsiteBuildDevice,
   type WebsiteBuildSection,
   type WebsiteBuildSectionState,
@@ -30,19 +32,44 @@ import { Squadmate } from '@tensquads/ui/squadmates'
 import { LOCALE, type Locale } from '../../lib/locale'
 import { Storefront, themeFor, type StorefrontTheme } from '../storefront/Storefront'
 import { copy, type AgentId, type AnswerMap, type ModeId } from './data'
-import { useStudioRail, type Stage } from './Studio'
+import { useStudio, type Stage } from './Studio'
 import { formatPrice } from '../storefront/data'
 import type { Receipt } from '../storefront/types'
 import { SIM_AR } from './sim.ar'
 import { SIM_EN, type SimCopy, type SimStageId } from './sim.en'
+import type { LaunchRailSnapshot, MarketRailSnapshot, WebsiteRailSnapshot } from './BuildRail'
+import { useFindingTravel } from './finding-travel'
+import { transitionStage } from './stage-transition'
 
 const simCopy: SimCopy = LOCALE === 'ar' ? SIM_AR : SIM_EN
 
 const STEP_MS = {
-  research: 800,
+  research: 950,
   plan: 780,
   build: 720,
 } as const
+
+const MARKET_SOURCES: Record<'en' | 'ar', ReadonlyArray<readonly [string, string]>> = {
+  en: [
+    ['Google Maps', 'Street directories'],
+    ['Review feeds', 'Peak-hour logs'],
+    ['Menu boards', 'Cost benchmarks'],
+    ['Search trends', 'Local social'],
+  ],
+  ar: [
+    ['خرائط جوجل', 'أدلة الأحياء'],
+    ['تقييمات الضيوف', 'سجلات الذروة'],
+    ['قوائم المنافسين', 'معايير التكلفة'],
+    ['مؤشرات البحث', 'التواصل المحلي'],
+  ],
+}
+
+export interface SimulationSnapshot {
+  readonly businessName: string
+  readonly market: MarketRailSnapshot
+  readonly website: WebsiteRailSnapshot
+  readonly launch: LaunchRailSnapshot
+}
 
 /** Derive a clean ASCII subdomain slug from owner + theme. */
 function deriveSlug(owner: string, theme: StorefrontTheme): string {
@@ -75,6 +102,10 @@ function formatScatterRating(value: number): string {
   return value.toFixed(1)
 }
 
+function formatNum(n: number): string {
+  return new Intl.NumberFormat(LOCALE === 'ar' ? 'ar-EG-u-nu-arab' : 'en-US').format(n)
+}
+
 function AgentGlyph({ id, size = 24 }: { id: AgentId; size?: number }) {
   return (
     <span aria-hidden="true" style={{ display: 'inline-flex', flex: 'none' }}>
@@ -84,15 +115,22 @@ function AgentGlyph({ id, size = 24 }: { id: AgentId; size?: number }) {
 }
 
 const ar = LOCALE === 'ar'
+
 export function Simulation({
   answers,
   stage,
   navigate,
+  onSnapshot,
 }: {
   answers: AnswerMap
   stage: Stage
   navigate: (stage: Stage) => void
+  onSnapshot?: (snapshot: SimulationSnapshot) => void
 }) {
+  const studio = useStudio()
+  const fallbackRef = useRef<HTMLDivElement>(null)
+  const shellRef = studio?.shellRef ?? fallbackRef
+
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [closed, setClosed] = useState(false)
   const [phone, setPhone] = useState(false)
@@ -120,6 +158,7 @@ export function Simulation({
 
   // Research map, table, and scatter plot shared host-controlled selection
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(() => data.mapPlaces[0]?.id ?? null)
+  const [sort, setSort] = useState<DataTableSort | null>(null)
   // Selected InsightCard gap ids
   const [appliedInsightIds, setAppliedInsightIds] = useState<string[]>([])
 
@@ -127,10 +166,11 @@ export function Simulation({
   const [device, setDevice] = useState<WebsiteBuildDevice>('desktop')
   const [frameLocale, setFrameLocale] = useState<Locale>(LOCALE)
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null)
-  const railEl = useStudioRail()
+
   useEffect(() => {
     setSelectedPlaceId(data.mapPlaces[0]?.id ?? null)
     setAppliedInsightIds([])
+    setSort(null)
   }, [data.mapPlaces])
 
   const rTotal = data.researchSteps.length + 1 // steps + completed report
@@ -141,12 +181,18 @@ export function Simulation({
   const pDone = pCount >= pTotal
   const bDone = bCount >= bTotal
 
-  // Phase 0 progressive reveal
+  // Phase 0 progressive reveal (last step transitions smoothly into report)
   useEffect(() => {
     if (stage !== 'market' || rDone) return
-    const id = setTimeout(() => setRCount((n) => Math.min(rTotal, n + 1)), STEP_MS.research)
+    const id = setTimeout(() => {
+      if (rCount + 1 >= rTotal) {
+        transitionStage(shellRef.current, 'report', () => setRCount(rTotal))
+      } else {
+        setRCount((n) => Math.min(rTotal, n + 1))
+      }
+    }, STEP_MS.research)
     return () => clearTimeout(id)
-  }, [stage, rCount, rDone, rTotal])
+  }, [stage, rCount, rDone, rTotal, shellRef])
 
   // Phase 1 progressive reveal
   useEffect(() => {
@@ -163,13 +209,78 @@ export function Simulation({
   }, [stage, bCount, bDone, bTotal])
 
   const skipCurrent = () => {
-    if (stage === 'market') setRCount(rTotal)
-    else if (stage === 'launch') setPCount(pTotal)
-    else if (stage === 'website') setBCount(bTotal)
+    if (stage === 'market') {
+      transitionStage(shellRef.current, 'report', () => setRCount(rTotal))
+    } else if (stage === 'launch') {
+      setPCount(pTotal)
+    } else if (stage === 'website') {
+      setBCount(bTotal)
+    }
   }
+
   const toggleInsight = (id: string) => {
     setAppliedInsightIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
   }
+
+  const statsLanded = useMemo(
+    () => data.stats.map((_, index) => rDone || index < rCount),
+    [data.stats, rCount, rDone],
+  )
+
+  const travel = useFindingTravel(shellRef, stage === 'market' && !rDone, statsLanded)
+
+  const searchSnapshot: MarketRailSnapshot = useMemo(() => {
+    const sourcePairs = MARKET_SOURCES[ar ? 'ar' : 'en']
+    const sources: SearchActivitySource[] = []
+    data.researchSteps.forEach((step, stepIndex) => {
+      const pair = sourcePairs[stepIndex] ?? sourcePairs[0]
+      const isDone = rDone || stepIndex < rCount
+      const isReading = !isDone && stepIndex === rCount
+      const state = isDone ? 'done' : isReading ? 'reading' : 'queued'
+      pair.forEach((label, idx) => {
+        sources.push({ id: `${step.id}-src-${idx}`, label, state })
+      })
+    })
+
+    const findings: SearchActivityFinding[] = data.researchSteps
+      .slice(0, rDone ? data.researchSteps.length : Math.min(rCount, data.researchSteps.length))
+      .map((step) => ({
+        id: step.id,
+        label:
+          step.count !== undefined && step.countLabel
+            ? `${formatNum(step.count)} ${step.countLabel}`
+            : step.done,
+      }))
+
+    const activeStep = data.researchSteps[Math.min(rCount, data.researchSteps.length - 1)]
+    const doneSources = sources.filter((s) => s.state === 'done').length
+    const query = activeStep ? (rDone ? data.mapAreaLabel : activeStep.working) : data.mapAreaLabel
+    const sceneStatus = rDone
+      ? ar
+        ? `${formatNum(findings.length)} نتائج جاهزة · ${formatNum(appliedInsightIds.length)} فرص مفعّلة`
+        : `${findings.length} findings ready · ${appliedInsightIds.length} gaps applied`
+      : ar
+        ? `قراءة ${formatNum(doneSources)} من ${formatNum(sources.length)} مصادر`
+        : `Read ${doneSources} of ${sources.length} sources`
+
+    const summaryFindings = findings
+      .slice(0, 2)
+      .map((f) => f.label)
+      .join(ar ? '، ' : ' · ')
+
+    return {
+      query,
+      rCount,
+      rTotal,
+      rDone,
+      sources,
+      sourceCount: doneSources || (rDone ? sources.length : Math.min(sources.length, rCount * 2 + 1)),
+      findings,
+      sceneStatus,
+      appliedCount: appliedInsightIds.length,
+      summaryFindings,
+    }
+  }, [data.researchSteps, data.mapAreaLabel, rCount, rTotal, rDone, appliedInsightIds.length])
 
   const activitySteps: ActivityFeedStep[] = useMemo(
     () =>
@@ -201,16 +312,28 @@ export function Simulation({
   const tableColumns: DataTableColumn[] = useMemo(
     () => [
       { key: 'name', label: simCopy.tableCols.name },
-      { key: 'rating', label: simCopy.tableCols.rating },
-      { key: 'price', label: simCopy.tableCols.price, align: 'end' },
+      { key: 'rating', label: simCopy.tableCols.rating, sortable: true },
+      { key: 'price', label: simCopy.tableCols.price, align: 'end', sortable: true },
       { key: 'hours', label: simCopy.tableCols.hours },
     ],
     [],
   )
 
+  const sortedCompetitors = useMemo(() => {
+    const list = [...data.competitorMeta]
+    if (!sort) return list
+    const dir = sort.direction === 'asc' ? 1 : -1
+    list.sort((a, b) => {
+      if (sort.key === 'rating') return (a.rating - b.rating) * dir
+      if (sort.key === 'price') return (a.price - b.price) * dir
+      return 0
+    })
+    return list
+  }, [data.competitorMeta, sort])
+
   const tableRows: DataTableRow[] = useMemo(
     () =>
-      data.competitorMeta.map((comp) => ({
+      sortedCompetitors.map((comp) => ({
         id: comp.id,
         cells: {
           name: <StackCell primary={comp.name} secondary={comp.signature} />,
@@ -219,7 +342,7 @@ export function Simulation({
           hours: comp.hours,
         },
       })),
-    [data.competitorMeta],
+    [sortedCompetitors],
   )
 
   const scatterPoints: ScatterPlotPoint[] = useMemo(
@@ -272,14 +395,44 @@ export function Simulation({
     [frameData.buildSections, bCount, bDone, theme, frameBusinessName, owner, frameLocale, device],
   )
 
+  const websiteSnapshot: WebsiteRailSnapshot = useMemo(
+    () => ({
+      address: previewUrl,
+      bCount,
+      bTotal,
+      bDone,
+      sections: frameSections.map((s) => ({ id: s.id, title: s.title, tag: s.tag, state: s.state })),
+    }),
+    [previewUrl, bCount, bTotal, bDone, frameSections],
+  )
+
+  const launchSnapshot: LaunchRailSnapshot = useMemo(
+    () => ({ pCount, pTotal, pDone, receipt, closed }),
+    [pCount, pTotal, pDone, receipt, closed],
+  )
+
+  useEffect(() => {
+    onSnapshot?.({
+      businessName,
+      market: searchSnapshot,
+      website: websiteSnapshot,
+      launch: launchSnapshot,
+    })
+  }, [onSnapshot, businessName, searchSnapshot, websiteSnapshot, launchSnapshot])
+
+  const goStage = (next: Stage) => {
+    if (studio?.goToStage) studio.goToStage(next)
+    else navigate(next)
+  }
+
   if (stage === 'menu')
     return (
       <div className="studio-menu" data-phone={phone}>
         <div className="studio-devices">
-          <button aria-pressed={!phone} onClick={() => setPhone(false)}>
+          <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>
             {ar ? 'سطح المكتب' : 'Desktop'}
           </button>
-          <button aria-pressed={phone} onClick={() => setPhone(true)}>
+          <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>
             {ar ? 'الهاتف' : 'Phone'}
           </button>
         </div>
@@ -291,22 +444,44 @@ export function Simulation({
           onConfirm={(order) => {
             setReceipt(order)
             setClosed(false)
-            navigate('launch')
+            goStage('launch')
           }}
         />
       </div>
     )
+
   if (stage === 'market')
     return (
       <div className="studio-page">
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <ActivityFeed
-            heading={simCopy.activityHeading}
-            subtitle={simCopy.activitySubtitle(data.mapAreaLabel)}
-            squadmate="machu"
-            steps={activitySteps}
-            locale={LOCALE}
-          />
+          <div className="studio-research-stats" data-st-morph="stats">
+            {data.stats.map((s, index) => {
+              const revealed = statsLanded[index] && !travel.held.has(index)
+              const arrived = travel.arrived.has(index)
+              return (
+                <div key={s.label} data-arrived={arrived ? '' : undefined} data-landed={revealed ? 'true' : 'false'}>
+                  <StatTile
+                    label={s.label}
+                    value={revealed ? s.value : '—'}
+                    unit={revealed ? s.unit : undefined}
+                    foot={s.foot}
+                    delta={revealed ? s.delta : undefined}
+                    aria-live="off"
+                  />
+                </div>
+              )
+            })}
+          </div>
+
+          <div data-st-morph="feed">
+            <ActivityFeed
+              heading={simCopy.activityHeading}
+              subtitle={simCopy.activitySubtitle(data.mapAreaLabel)}
+              squadmate="machu"
+              steps={activitySteps}
+              locale={LOCALE}
+            />
+          </div>
 
           {!rDone ? (
             <div
@@ -317,19 +492,7 @@ export function Simulation({
               </Button>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, animation: 'ti-in .35s ease-out' }}>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                  gap: 10,
-                }}
-              >
-                {data.stats.map((s) => (
-                  <StatTile key={s.label} label={s.label} value={s.value} unit={s.unit} foot={s.foot} delta={s.delta} />
-                ))}
-              </div>
-
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <Card title={data.mapTitle} subtitle={data.mapSubtitle}>
                 <CompetitorMap
                   areaLabel={data.mapAreaLabel}
@@ -352,6 +515,8 @@ export function Simulation({
                     rows={tableRows}
                     selectedId={selectedPlaceId ?? undefined}
                     onRowSelect={setSelectedPlaceId}
+                    sort={sort}
+                    onSortChange={setSort}
                   />
                 </div>
               </Card>
@@ -454,7 +619,7 @@ export function Simulation({
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 2 }}>
-                <Button variant="solid" size="md" pill onClick={() => navigate('website')}>
+                <Button variant="solid" size="md" pill onClick={() => goStage('website')}>
                   {simCopy.continueToBuild}
                 </Button>
               </div>
@@ -463,6 +628,7 @@ export function Simulation({
         </section>
       </div>
     )
+
   if (stage === 'launch')
     return (
       <div className="studio-page">
@@ -472,7 +638,9 @@ export function Simulation({
               <strong>
                 {ar ? 'تم تأكيد الطلب' : 'Order confirmed'} #{receipt?.number ?? 42}
               </strong>
-              <button onClick={() => setClosed(true)}>{ar ? 'إغلاق' : 'Close'}</button>
+              <button type="button" onClick={() => setClosed(true)}>
+                {ar ? 'إغلاق' : 'Close'}
+              </button>
             </header>
             <p>{ar ? 'الاستلام خلال ١٢ دقيقة · فرع العليا' : 'Estimated pickup in 12 minutes · Olaya counter'}</p>
             {receipt ? (
@@ -581,45 +749,9 @@ export function Simulation({
         </section>
       </div>
     )
-  const angkorSteps = (
-    <div className="studio-steps">
-      <div className="studio-steps-head">
-        <Squadmate agent="angkor" size={30} state={bDone ? 'done' : 'running'} locale={LOCALE} />
-        <div>
-          <strong>{copy.ag.angkor[0]}</strong>
-          <span>{ar ? 'خطوات البناء' : 'Build steps'}</span>
-        </div>
-      </div>
-      <div className="studio-steps-list">
-        {frameSections.map((sec) => {
-          const active = selectedSectionId === sec.id
-          return (
-            <button
-              key={sec.id}
-              type="button"
-              className="studio-step-item"
-              aria-expanded={active}
-              data-state={sec.state}
-              onClick={() => setSelectedSectionId((prev) => (prev === sec.id ? null : sec.id))}
-            >
-              <span className="studio-step-dot" aria-hidden="true">
-                {sec.state === 'done' ? '✓' : sec.state === 'building' ? '…' : ''}
-              </span>
-              <span className="studio-step-copy">
-                <strong>{sec.title}</strong>
-                <span>{sec.tag}</span>
-                {active && sec.why ? <span className="studio-step-why">{sec.why}</span> : null}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
 
   return (
     <div className="studio-page">
-      {railEl ? createPortal(angkorSteps, railEl) : null}
       <WebsiteBuildFrame
         address={previewUrl}
         labels={{ mobile: ar ? 'الهاتف' : 'Phone' }}
@@ -646,7 +778,7 @@ export function Simulation({
           </Button>
         </div>
       ) : (
-        <Button onClick={() => navigate('menu')}>{ar ? 'جرّب القائمة' : 'Try the menu'}</Button>
+        <Button onClick={() => goStage('menu')}>{ar ? 'جرّب القائمة' : 'Try the menu'}</Button>
       )}
     </div>
   )

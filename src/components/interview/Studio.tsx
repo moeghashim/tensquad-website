@@ -1,11 +1,18 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  Drawer,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerContent,
+  DrawerTitle,
+} from '@tensquads/ui/react'
 import { Squadmate } from '@tensquads/ui/squadmates'
 import { BRAND, LOGO, LOGO_ALT, logoSize, wordSize } from '../../lib/brand'
 import { DIR, LOCALE } from '../../lib/locale'
 import { copy } from './data'
-
-const StudioRailContext = createContext<HTMLDivElement | null>(null)
-export const useStudioRail = () => useContext(StudioRailContext)
+import { BuildRail, buildRailModel, type BuildRailInput } from './BuildRail'
+import { PetraBar, type PetraNote } from './PetraBar'
+import { transitionStage, type StageMotion } from './stage-transition'
 
 const ar = LOCALE === 'ar'
 export const stages = ['idea', 'market', 'website', 'menu', 'launch'] as const
@@ -14,6 +21,7 @@ export const labels = ar
   ? ['الفكرة', 'السوق', 'الموقع', 'القائمة', 'الإطلاق']
   : ['Idea', 'Market', 'Website', 'Menu', 'Launch']
 const agents = ['petra', 'machu', 'angkor', 'pisa', 'rio'] as const
+
 const tips = ar
   ? [
       'أخبرني عن مشروعك وسأجهّز ملخصك مع الفريق.',
@@ -29,6 +37,7 @@ const tips = ar
       'Try Pisa’s menu. Tap the waveform for a simulated order or type a dish name.',
       'Rio has prepared your four-week rollout. Check the test receipt and review each week.',
     ]
+
 const prompts = ar
   ? ['بماذا أبدأ؟', 'كيف أختار فرصة؟', 'ماذا أراجع؟', 'كيف أعدّل الطلب؟', 'ما الخطوة الأولى؟']
   : [
@@ -38,6 +47,7 @@ const prompts = ar
       'How do I edit an order?',
       'What comes first?',
     ]
+
 const replies = ar
   ? [
       'ابدأ باسمك ثم صف ما تبيعه. يمكنك اختيار مثال وتعديله.',
@@ -54,189 +64,277 @@ const replies = ar
       'Place a test order on your phone and confirm pickup timing with your team before announcing opening day.',
     ]
 
+interface StudioContextValue {
+  shellRef: RefObject<HTMLDivElement | null>
+  goToStage: (s: Stage) => void
+}
+
+const StudioContext = createContext<StudioContextValue | null>(null)
+export const useStudio = () => useContext(StudioContext)
+
 export function Studio({
   stage,
   navigate,
   progress,
   restart,
+  ideaHistory,
+  railInput,
   children,
 }: {
   stage: Stage
   navigate: (s: Stage) => void
   progress: string
   restart: () => void
+  ideaHistory: ReadonlyArray<{ q: string; a: string }>
+  railInput: BuildRailInput
   children: ReactNode
 }) {
   const index = stages.indexOf(stage)
   const [expanded, setExpanded] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [railEl, setRailEl] = useState<HTMLDivElement | null>(null)
-  const [notes, setNotes] = useState<{ stage: Stage; text: string }[]>([])
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [barOpen, setBarOpen] = useState(false)
+  const [notes, setNotes] = useState<PetraNote[]>([])
   const [draft, setDraft] = useState('')
-  const log = useRef<HTMLDivElement>(null)
   const [asked, setAsked] = useState<Stage[]>([])
-  const work = useRef<HTMLElement>(null)
-  const toggle = useRef<HTMLButtonElement>(null)
-  const prompt = useRef<HTMLButtonElement>(null)
+
+  const shellRef = useRef<HTMLDivElement>(null)
+  const workRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const petraInputRef = useRef<HTMLInputElement>(null)
+  const pendingFocusPetra = useRef(false)
+
   const preview = stage === 'website' || stage === 'menu'
   const ask = ar ? 'اسأل بترا' : 'Ask Petra'
-  useEffect(() => {
-    setExpanded(false)
-    setOpen(false)
-    work.current?.scrollTo(0, 0)
-  }, [stage])
-  useEffect(() => {
-    function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setExpanded(false)
-        setOpen(false)
-      }
-    }
-    window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
-  }, [])
-  useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [notes, asked, stage, open])
-  function showHelper() {
-    setExpanded(false)
-    setOpen(true)
-    requestAnimationFrame(() => prompt.current?.focus())
+
+  const railModel = useMemo(() => buildRailModel(railInput), [railInput])
+
+  const goToStage = (next: Stage) => {
+    if (next === stage) return
+    const nextIndex = stages.indexOf(next)
+    const motion: StageMotion = nextIndex > index ? 'forward' : 'back'
+    transitionStage(shellRef.current, motion, () => {
+      setExpanded(false)
+      setSheetOpen(false)
+      navigate(next)
+    })
   }
+
+  const handleRestart = () => {
+    transitionStage(shellRef.current, 'back', () => {
+      setNotes([])
+      setDraft('')
+      setAsked([])
+      setBarOpen(false)
+      setSheetOpen(false)
+      setExpanded(false)
+      restart()
+    })
+  }
+
+  const toggleExpand = (nextExpanded: boolean) => {
+    transitionStage(shellRef.current, nextExpanded ? 'expand' : 'collapse', () => {
+      setExpanded(nextExpanded)
+      if (nextExpanded) setSheetOpen(false)
+    })
+    if (!nextExpanded) {
+      requestAnimationFrame(() => toggleRef.current?.focus())
+    }
+  }
+
+  const showPetraFromExpanded = () => {
+    pendingFocusPetra.current = true
+    transitionStage(shellRef.current, 'collapse', () => {
+      setExpanded(false)
+    })
+  }
+
+  useEffect(() => {
+    if (!expanded && pendingFocusPetra.current) {
+      pendingFocusPetra.current = false
+      const id = window.setTimeout(() => petraInputRef.current?.focus(), 0)
+      return () => window.clearTimeout(id)
+    }
+  }, [expanded])
+
+  useEffect(() => {
+    setExpanded(false)
+    setSheetOpen(false)
+    workRef.current?.scrollTo(0, 0)
+  }, [stage])
+
+  useEffect(() => {
+    function onEscape(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return
+      if (expanded) toggleExpand(false)
+      else if (sheetOpen) setSheetOpen(false)
+    }
+    window.addEventListener('keydown', onEscape)
+    return () => window.removeEventListener('keydown', onEscape)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expanded, sheetOpen])
+
+  const activeAgentState = useMemo(() => {
+    if (stage === 'market') return railInput.market.rDone ? 'done' : 'running'
+    if (stage === 'website') return railInput.website.bDone ? 'done' : 'running'
+    if (stage === 'launch') return railInput.launch.pDone ? 'done' : 'running'
+    return 'idle'
+  }, [stage, railInput.market.rDone, railInput.website.bDone, railInput.launch.pDone])
+
+  const nextReady =
+    stage === 'market'
+      ? railInput.market.rDone
+      : stage === 'website'
+        ? railInput.website.bDone
+        : stage === 'menu'
+          ? true
+          : false
+
+  const nextLabel = index > 0 && index < stages.length - 1 ? labels[index + 1] : undefined
+  const onNext = nextLabel ? () => goToStage(stages[index + 1]) : undefined
+
+  const studioCtx = useMemo(() => ({ shellRef, goToStage }), [stage])
+
   return (
-    <StudioRailContext.Provider value={railEl}>
-      <div className="studio" dir={DIR} data-dev={import.meta.env.DEV} data-expanded={expanded}>
-      <header className="studio-top">
-        {!expanded && (
-          <>
-            <a href="/preview" className="studio-logo">
-              <img src={LOGO.src} alt={LOGO_ALT} {...logoSize(26)} />
-              {LOGO.word && <img src={LOGO.word.src} alt={BRAND} {...wordSize(26)} />}
-            </a>
-            <nav>
-              {stages.map((id, i) => (
-                <button key={id} aria-current={stage === id ? 'step' : undefined} onClick={() => navigate(id)}>
-                  <Squadmate agent={agents[i]} size={22} state="idle" locale={LOCALE} />
-                  {labels[i]}
-                </button>
-              ))}
-            </nav>
-            <button
-              className="studio-mobile"
-              aria-expanded={open}
-              onClick={() => (open ? setOpen(false) : showHelper())}
-            >
-              {ask}
-            </button>
-            <a className="ti-exit" href="/preview">
-              {copy.exit}
-            </a>
-          </>
-        )}
-        {expanded && (
-          <>
-            <button
-              onClick={() => {
-                setExpanded(false)
-                requestAnimationFrame(() => toggle.current?.focus())
-              }}
-            >
-              {ar ? 'العودة للتقسيم' : 'Back to split'}
-            </button>
-            <strong>{labels[index]}</strong>
-            <button onClick={showHelper}>{ask}</button>
-          </>
-        )}
-      </header>
-      <div className="studio-body">
-        <main ref={work} data-stage={stage}>
-          {preview && !expanded && (
-            <div className="studio-toolbar">
-              <span dir="ltr">
-                {BRAND} / {labels[index]}
-              </span>
-              <button ref={toggle} onClick={() => setExpanded(true)}>
-                {ar ? 'صفحة كاملة' : 'Full page'} ↗
-              </button>
-            </div>
-          )}
-          {children}
-        </main>
-        {!expanded && (
-          <aside data-open={open}>
-            <header>
-              <Squadmate agent="petra" size={36} state="idle" locale={LOCALE} />
-              <strong>
-                {copy.petra} · {copy.master}
-              </strong>
-              <button className="studio-mobile" onClick={() => setOpen(false)}>
-                {ar ? 'إغلاق' : 'Close'}
-              </button>
-            </header>
-            <div className="studio-log" ref={log} aria-live="polite">
-              <small>
-                {labels[index]} · {stage === 'idea' ? progress : copy.ag[agents[index]][0]}
-              </small>
-              <p>{tips[index]}</p>
-              <div ref={setRailEl} className="studio-rail-slot" />
-              {asked.includes(stage) && (
-                <>
-                  <p className="studio-user">{prompts[index]}</p>
-                  <p>{replies[index]}</p>
-                </>
-              )}
-              {notes
-                .filter((n) => n.stage === stage)
-                .map((note, i) => (
-                  <div key={i}>
-                    <p className="studio-user">{note.text}</p>
-                    <p>{ar ? 'أضفت ملاحظتك لهذه المرحلة.' : 'I’ve added your note to this stage.'}</p>
-                  </div>
+    <StudioContext.Provider value={studioCtx}>
+      <div
+        ref={shellRef}
+        className="studio"
+        dir={DIR}
+        data-dev={import.meta.env.DEV}
+        data-expanded={expanded}
+        data-stage={stage}
+      >
+        <header className="studio-top">
+          {!expanded && (
+            <>
+              <a href="/preview" className="studio-logo">
+                <img src={LOGO.src} alt={LOGO_ALT} {...logoSize(26)} />
+                {LOGO.word && <img src={LOGO.word.src} alt={BRAND} {...wordSize(26)} />}
+              </a>
+              <nav aria-label={ar ? 'مراحل الإعداد' : 'Setup stages'}>
+                {stages.map((id, i) => (
+                  <button
+                    key={id}
+                    type="button"
+                    data-stage={id}
+                    aria-current={stage === id ? 'step' : undefined}
+                    onClick={() => goToStage(id)}
+                  >
+                    <Squadmate
+                      agent={agents[i]}
+                      size={22}
+                      state={i < index ? 'done' : i === index ? activeAgentState : 'idle'}
+                      locale={LOCALE}
+                    />
+                    {labels[i]}
+                  </button>
                 ))}
+              </nav>
+              <a className="ti-exit" href="/preview">
+                {copy.exit}
+              </a>
+            </>
+          )}
+          {expanded && (
+            <>
+              <button type="button" onClick={() => toggleExpand(false)}>
+                {ar ? 'العودة للتقسيم' : 'Back to split'}
+              </button>
+              <strong>{labels[index]}</strong>
+              <button type="button" onClick={showPetraFromExpanded}>
+                {ask}
+              </button>
+            </>
+          )}
+        </header>
+
+        <div className="studio-body">
+          {!expanded && (
+            <button
+              type="button"
+              className="studio-status-strip"
+              aria-label={railModel.stripName}
+              aria-expanded={sheetOpen}
+              onClick={() => setSheetOpen(true)}
+            >
+              <span className="studio-status-strip__meter" aria-hidden="true">
+                {railModel.stages.map((item) => (
+                  <span
+                    key={item.id}
+                    data-state={item.state}
+                    style={
+                      item.state === 'running'
+                        ? { ['--st-strip-fill' as string]: `${Math.round(railModel.progress * 100)}%` }
+                        : undefined
+                    }
+                  />
+                ))}
+              </span>
+              <span className="studio-status-strip__title">{railModel.title}</span>
+              <span className="studio-status-strip__step">{railModel.stepText}</span>
+            </button>
+          )}
+
+          <div className="studio-workspace" data-preview={preview ? 'true' : undefined}>
+            {preview && !expanded && (
+              <div className="studio-toolbar">
+                <span dir="ltr">
+                  {BRAND} / {labels[index]}
+                </span>
+                <button ref={toggleRef} type="button" onClick={() => toggleExpand(true)}>
+                  {ar ? 'صفحة كاملة' : 'Full page'} ↗
+                </button>
+              </div>
+            )}
+
+            <main ref={workRef} className="studio-work-content" data-stage={stage}>
+              {children}
+            </main>
+
+            {stage !== 'idea' && !expanded && (
+              <PetraBar
+                stage={stage}
+                tip={tips[index]}
+                quickPrompt={prompts[index]}
+                quickReply={replies[index]}
+                ideaHistory={ideaHistory}
+                asked={asked}
+                onAskQuick={(s) => setAsked((prev) => (prev.includes(s) ? prev : [...prev, s]))}
+                notes={notes}
+                onAddNote={(text) => setNotes((prev) => [...prev, { stage, text }])}
+                draft={draft}
+                onDraftChange={setDraft}
+                open={barOpen}
+                onOpenChange={setBarOpen}
+                nextLabel={nextLabel}
+                onNext={onNext}
+                nextReady={nextReady}
+                onRestart={handleRestart}
+                inputRef={petraInputRef}
+              />
+            )}
+          </div>
+
+          {!expanded && (
+            <aside className="studio-rail" aria-label={railModel.heading}>
+              <BuildRail model={railModel} input={railInput} />
+            </aside>
+          )}
+        </div>
+
+        <Drawer open={sheetOpen} onOpenChange={setSheetOpen} side="inline-end">
+          <DrawerBackdrop />
+          <DrawerContent className="studio-status-sheet">
+            <div className="studio-status-sheet__head">
+              <DrawerTitle>{railModel.heading}</DrawerTitle>
+              <DrawerClose className="studio-status-sheet__close">
+                {ar ? 'إغلاق' : 'Close'}
+              </DrawerClose>
             </div>
-            <footer>
-              <button ref={prompt} onClick={() => setAsked((prev) => (prev.includes(stage) ? prev : [...prev, stage]))}>
-                {prompts[index]}
-              </button>
-              {index > 0 && index < 4 && (
-                <button onClick={() => navigate(stages[index + 1])}>
-                  {ar ? 'التالي' : 'Next'} · {labels[index + 1]}
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  setNotes([])
-                  setDraft('')
-                  setAsked([])
-                  setOpen(false)
-                  restart()
-                }}
-              >
-                {copy.again}
-              </button>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  if (!draft.trim()) return
-                  setNotes((prev) => [...prev, { stage, text: draft.trim() }])
-                  setDraft('')
-                }}
-              >
-                <input
-                  placeholder={ar ? 'أضف ملاحظة لبترا' : 'Leave Petra a note'}
-                  aria-label={ask}
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                />
-                <button aria-label={copy.send} disabled={!draft.trim()}>
-                  ↑
-                </button>
-              </form>
-            </footer>
-          </aside>
-        )}
+            <BuildRail model={railModel} input={railInput} />
+          </DrawerContent>
+        </Drawer>
       </div>
-      </div>
-    </StudioRailContext.Provider>
+    </StudioContext.Provider>
   )
 }

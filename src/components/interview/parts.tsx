@@ -254,10 +254,10 @@ export function TextField({
         />
       ) : null}
       <div
+        className="studio-composer"
         style={{
           background: '#fff',
           borderRadius: 14,
-          border: '1px solid #dedede',
           padding: 5,
           paddingInlineStart: 14,
           paddingInlineEnd: 5,
@@ -267,7 +267,7 @@ export function TextField({
         }}
       >
         <input
-          className="ti-input"
+          className="ti-input studio-composer__input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
