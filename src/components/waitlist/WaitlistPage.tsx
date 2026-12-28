@@ -3,8 +3,9 @@ import { useLaunchMotion } from './useLaunchMotion'
 import { BRAND, LOGO, LOGO_ALT, logoSize, wordSize } from '../../lib/brand'
 import { LOCALE } from '../../lib/locale'
 import { SignupForm } from './SignupForm'
+import { HeroStage } from './HeroStage'
 import { Showcase } from './Showcase'
-import { CONCEPT_PHOTOS, CONCEPT_RATINGS, localizeDigits, money } from './format'
+import { localizeDigits } from './format'
 import { launchSquad, Portrait, tint, upcomingSquad } from './squad'
 import { copy } from './copy'
 
@@ -29,7 +30,6 @@ function jumpToForm() {
 export function WaitlistPage() {
   const page = useRef<HTMLDivElement>(null)
   const [activeConcept, setActiveConcept] = useState(0)
-  const concept = copy.concepts[activeConcept]
   useLaunchMotion(page)
 
   return (
@@ -64,58 +64,7 @@ export function WaitlistPage() {
             </div>
           </div>
 
-          <div className="wl-hero-stage" aria-label={copy.choose}>
-            <div className="wl-stage-switcher" role="group" aria-label={copy.choose}>
-              {copy.concepts.map(({ shortLabel }, i) => (
-                <button
-                  key={shortLabel}
-                  type="button"
-                  aria-pressed={activeConcept === i}
-                  onClick={() => setActiveConcept(i)}
-                >
-                  {shortLabel}
-                </button>
-              ))}
-            </div>
-
-            <div className="wl-stage-prompt">
-              <div className="wl-stage-petra">
-                <Portrait slug="petra" bust />
-              </div>
-              <span key={`prompt-${activeConcept}`}>“{concept.heroPrompt}”</span>
-            </div>
-
-            <div className="wl-stage-card" key={`card-${activeConcept}`}>
-              <img src={CONCEPT_PHOTOS[activeConcept][0]} alt={concept.dishes[0]} />
-              <div className="wl-stage-card-scrim" aria-hidden="true" />
-              <div className="wl-stage-direct">{copy.directBadge}</div>
-              <div className="wl-stage-footer">
-                <div>
-                  <span className="wl-stage-shop">{concept.shop}</span>
-                  <strong>{concept.dishes[0]}</strong>
-                </div>
-                <div className="wl-stage-price">
-                  <span className="wl-stage-rating">★ {localizeDigits(CONCEPT_RATINGS[activeConcept][0])}</span>
-                  <bdi>{money(concept.prices[0])}</bdi>
-                </div>
-              </div>
-            </div>
-
-            <div className="wl-stage-chips" key={`chips-${activeConcept}`}>
-              <div className="wl-float-chip wl-chip-machu">
-                <Portrait slug="machu" bust />
-                <span>{concept.heroChips.machu}</span>
-              </div>
-              <div className="wl-float-chip wl-chip-angkor">
-                <Portrait slug="angkor" bust />
-                <span>{concept.heroChips.angkor}</span>
-              </div>
-              <div className="wl-float-chip wl-chip-greenwich">
-                <Portrait slug="greenwich" bust />
-                <span>{concept.heroChips.greenwich}</span>
-              </div>
-            </div>
-          </div>
+          <HeroStage active={activeConcept} onSelect={setActiveConcept} />
         </section>
 
         {/* Before vs. With Your Squad Contrast Strip */}
