@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { APP_ICON, BRAND } from '../../lib/brand'
 import { copy } from './copy'
+import { localizeDigits } from './format'
 import { launchSquad, Portrait } from './squad'
 
 type TicketProps = {
@@ -65,7 +66,7 @@ export function SignupTicket({ email, spot, alreadySignedUp, onReset }: TicketPr
         <div className="wl-stub">
           <div className="wl-serial">
             <img src={APP_ICON} alt={BRAND} width="26" height="26" />
-            <span>{copy.batch} · <bdi dir="ltr">#{String(spot).padStart(3, '0')}</bdi></span>
+            <span>{copy.batch} · <bdi dir="ltr">#{localizeDigits(String(spot).padStart(3, '0'))}</bdi></span>
             <span className="wl-status">{alreadySignedUp ? copy.reserved : copy.confirmed}</span>
           </div>
           <strong>{copy.pass}</strong>
