@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { BRAND, FAVICON } from '../../lib/brand'
+import { APP_ICON, BRAND } from '../../lib/brand'
 import { copy } from './copy'
 import { launchSquad, Portrait } from './squad'
 
@@ -64,7 +64,7 @@ export function SignupTicket({ email, spot, alreadySignedUp, onReset }: TicketPr
       <div className="wl-pass">
         <div className="wl-stub">
           <div className="wl-serial">
-            <img src={FAVICON} alt={BRAND} width="26" height="26" />
+            <img src={APP_ICON} alt={BRAND} width="26" height="26" />
             <span>{copy.batch} · <bdi dir="ltr">#{String(spot).padStart(3, '0')}</bdi></span>
             <span className="wl-status">{alreadySignedUp ? copy.reserved : copy.confirmed}</span>
           </div>

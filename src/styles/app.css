@@ -898,6 +898,9 @@ section[id]{scroll-margin-top:calc(var(--hm-nav-h) + 24px)}
   .studio-composer{transition:none!important}
 }
 /* Dark theme support for the Studio shell (matches @tensquads/ui [data-theme="dark"] tokens) */
+.studio-logo-dark{display:none}
+[data-theme="dark"] .studio-logo-light{display:none}
+[data-theme="dark"] .studio-logo-dark{display:block}
 [data-theme="dark"] .studio,[data-theme="dark"] .studio-work-content{color:#ededed;background:#101010}
 [data-theme="dark"] .studio-top,[data-theme="dark"] .studio-toolbar,[data-theme="dark"] .studio-petra-bar,[data-theme="dark"] .studio-status-strip,[data-theme="dark"] .studio-status-sheet{background:#161616;border-color:#262626;color:#ededed}
 [data-theme="dark"] .studio-rail{background:#141414;border-color:#262626;color:#ededed}

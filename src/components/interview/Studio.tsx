@@ -209,7 +209,8 @@ export function Studio({
           {!expanded && (
             <>
               <a href="/preview" className="studio-logo">
-                <img src={LOGO.src} alt={LOGO_ALT} {...logoSize(26)} />
+                <img src={LOGO.src} alt={LOGO_ALT} className={LOGO.darkSrc ? 'studio-logo-light' : undefined} {...logoSize(26)} />
+                {LOGO.darkSrc && <img src={LOGO.darkSrc} alt={LOGO_ALT} className="studio-logo-dark" {...logoSize(26)} />}
                 {LOGO.word && <img src={LOGO.word.src} alt={BRAND} {...wordSize(26)} />}
               </a>
               <nav aria-label={ar ? 'مراحل الإعداد' : 'Setup stages'}>
