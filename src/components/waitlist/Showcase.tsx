@@ -29,17 +29,17 @@ function Market({ concept }: { concept: Concept }) {
           <small>{copy.nearby}</small>
         </div>
         <svg width="78" height="78" viewBox="-40 -40 80 80" aria-hidden="true">
-          <g fill="none" stroke="rgba(117, 232, 181, 0.25)">
+          <g fill="none" stroke="rgba(13,13,13,.1)">
             {[12, 24, 36].map(r => <circle key={r} r={r} />)}
             <path d="M-36 0H36M0-36V36" />
           </g>
-          <path className="wl-sweep" fill="rgba(40, 182, 124, 0.36)" d="M0 0V-36A36 36 0 0 1 32 -16Z" />
-          <g className="wl-pins" fill="#5fe2ab" stroke="#0d261c" strokeWidth="1.5">
+          <path className="wl-sweep" fill="rgba(4,184,76,.14)" d="M0 0V-36A36 36 0 0 1 32 -16Z" />
+          <g className="wl-pins" fill="#00a240" stroke="#fff" strokeWidth="1.5">
             <circle cx="-19" cy="-12" r="4" />
             <circle cx="17" cy="-19" r="4" />
             <circle cx="12" cy="16" r="4" />
           </g>
-          <circle r="4" fill="#d3f0df" />
+          <circle r="4" fill="#0d0d0d" />
         </svg>
       </div>
       <div className="wl-chart">

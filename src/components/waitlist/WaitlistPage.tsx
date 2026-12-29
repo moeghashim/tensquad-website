@@ -9,7 +9,7 @@ import { localizeDigits } from './format'
 import { launchSquad, Portrait, tint, upcomingSquad } from './squad'
 import { copy } from './copy'
 
-const DARK_MARK = LOCALE === 'ar' ? '/logo/bannaa-icon.svg' : '/logo/logo-dark.svg'
+const LIGHT_MARK = LOCALE === 'ar' ? '/logo/bannaa-icon.svg' : '/logo/logo.svg'
 
 function Brand({ size }: { size: number }) {
   return (
@@ -42,11 +42,8 @@ export function WaitlistPage() {
       </header>
 
       <main className="wl-wrap">
-        {/* Electric Asymmetric Dark-Stage Hero */}
+        {/* Light Asymmetric Hero + Live Execution Console */}
         <section className="wl-intro" id="join">
-          <div className="wl-hero-glow" aria-hidden="true" />
-          <div className="wl-hero-grid-bg" aria-hidden="true" />
-
           <div className="wl-hero-copy">
             <span className="wl-hero-badge">{copy.badge}</span>
             <h1>
@@ -92,7 +89,7 @@ export function WaitlistPage() {
               <div className="wl-compare-head">
                 <h3>{copy.squadLabel}</h3>
                 <span className="wl-compare-brand">
-                  <img src={DARK_MARK} alt="" width="20" height="20" />
+                  <img src={LIGHT_MARK} alt="" width="20" height="20" />
                   {copy.squadTag}
                 </span>
               </div>
@@ -152,13 +149,12 @@ export function WaitlistPage() {
           </div>
         </section>
 
-        {/* Dramatic Closing "Step Through the Doorway" Waitlist Card */}
+        {/* Closing Waitlist Band */}
         <section className="wl-close" data-reveal="">
-          <div className="wl-close-glow" aria-hidden="true" />
           <div className="wl-close-mark">
-            <img src={DARK_MARK} alt={BRAND} width="64" height="64" />
+            <img src={LIGHT_MARK} alt={BRAND} width="64" height="64" />
           </div>
-          <span className="wl-eyebrow wl-eyebrow-dark">{copy.closingEyebrow}</span>
+          <span className="wl-eyebrow">{copy.closingEyebrow}</span>
           <h2>{copy.closing}</h2>
           <p>{copy.invite}</p>
           <SignupForm />
